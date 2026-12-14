@@ -5,6 +5,11 @@ $googleEnabled = $googleEnabled ?? false;
 $formError = \App\Core\View::errors();
 ?>
 <section class="card auth-card">
+    <header class="auth-card__header">
+        <p><?= e(__('Welcome back')) ?></p>
+        <h2><?= e(__('Sign in to Order Karo')) ?></h2>
+        <span><?= e(__('Use your account to browse the menu and manage your orders.')) ?></span>
+    </header>
     <form method="post" action="<?= e(url('/sign-in')) ?>" novalidate>
         <?= csrf_field() ?>
         <div class="field">

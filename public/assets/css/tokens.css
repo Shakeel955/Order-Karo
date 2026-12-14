@@ -173,7 +173,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
         color-scheme: dark;
         --neutral-50: #171A18;
         --neutral-100: #202420;

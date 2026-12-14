@@ -25,7 +25,7 @@ final class TableService
     public static function tables(bool $includeInactive = false): array
     {
         $rows = Database::fetchAll(
-            'SELECT t.*, a.name AS area_name FROM cafe_tables t LEFT JOIN table_areas a ON a.id = t.area_id' . ($includeInactive ? '' : ' WHERE t.is_active = 1') . ' ORDER BY a.sort_order, a.name, t.number'
+            'SELECT t.*, a.name AS area_name FROM cafe_tables t LEFT JOIN table_areas a ON a.id = t.area_id' . ($includeInactive ? '' : ' WHERE t.is_active = TRUE') . ' ORDER BY a.sort_order, a.name, t.number'
         );
         // Natural order so A2 comes before A10.
         usort($rows, fn (array $a, array $b) => strnatcasecmp((string) $a['number'], (string) $b['number']));
@@ -74,8 +74,8 @@ final class TableService
         if ($old === null) {
             throw new DomainException('That table does not exist.');
         }
-        Database::update('cafe_tables', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
-        AuditLog::record($active ? 'table_reactivated' : 'table_deactivated', 'cafe_table', $id, ['is_active' => (int) $old['is_active']], ['is_active' => $active ? 1 : 0]);
+        Database::update('cafe_tables', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
+        AuditLog::record($active ? 'table_reactivated' : 'table_deactivated', 'cafe_table', $id,         ['is_active' => (int) $old['is_active']], ['is_active' => $active]);
     }
 
     /** Deletes a never-used table; used tables are deactivated (ADM-08). */
@@ -141,7 +141,7 @@ final class TableService
     public static function board(bool $staffView): array
     {
         $tables = Database::fetchAll(
-            'SELECT t.id, t.number, t.is_active, a.name AS area_name FROM cafe_tables t LEFT JOIN table_areas a ON a.id = t.area_id WHERE t.is_active = 1 ORDER BY a.sort_order, a.name, t.number'
+            'SELECT t.id, t.number, t.is_active, a.name AS area_name FROM cafe_tables t LEFT JOIN table_areas a ON a.id = t.area_id WHERE t.is_active = TRUE ORDER BY a.sort_order, a.name, t.number'
         );
         $activeOrders = Database::fetchAll(
             "SELECT table_id, status, SUM(total_paisa) AS total_paisa, COUNT(*) AS order_count, MIN(number) AS number, MAX(id) AS latest_id

@@ -20,7 +20,7 @@ final class GroupOrderService
     {
         $table = null;
         if ($tableNumber !== null && trim($tableNumber) !== '') {
-            $table = Database::fetch('SELECT * FROM cafe_tables WHERE number = ? AND is_active = 1', [trim($tableNumber)])
+            $table = Database::fetch('SELECT * FROM cafe_tables WHERE number = ? AND is_active = TRUE', [trim($tableNumber)])
                 ?? throw new DomainException('Table ' . trim($tableNumber) . ' is not an active table.');
         }
         return Database::transaction(function () use ($host, $table): array {
@@ -37,7 +37,7 @@ final class GroupOrderService
                 'last_activity_at' => now_utc(),
                 'created_at' => now_utc(),
             ]);
-            Database::insert('group_members', [
+            Database::insertNoId('group_members', [
                 'group_id' => $id, 'user_id' => (int) $host['id'], 'joined_at' => now_utc(),
             ]);
             AuditLog::record('group_created', 'group', $id, null, [
@@ -63,7 +63,7 @@ final class GroupOrderService
             if ($count >= Settings::int('group_member_limit')) {
                 throw new DomainException('This group is full (' . Settings::int('group_member_limit') . ' members).');
             }
-            Database::insert('group_members', [
+            Database::insertNoId('group_members', [
                 'group_id' => (int) $group['id'], 'user_id' => (int) $user['id'], 'joined_at' => now_utc(),
             ]);
             self::touch((int) $group['id']);

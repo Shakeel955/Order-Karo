@@ -32,9 +32,9 @@ final class MenuService
 
     public static function categories(bool $includeInactive = false): array
     {
-        $where = $includeInactive ? '' : 'WHERE c.is_active = 1';
+        $where = $includeInactive ? '' : 'WHERE c.is_active = TRUE';
         return Database::fetchAll(
-            "SELECT c.*, (SELECT COUNT(*) FROM menu_items mi WHERE mi.category_id = c.id AND mi.is_active = 1) AS item_count
+            "SELECT c.*, (SELECT COUNT(*) FROM menu_items mi WHERE mi.category_id = c.id AND mi.is_active = TRUE) AS item_count
              FROM menu_categories c $where ORDER BY c.sort_order, c.name"
         );
     }
@@ -70,10 +70,10 @@ final class MenuService
         if ($old === null) {
             throw new DomainException('That category does not exist.');
         }
-        Database::update('menu_categories', ['is_hidden' => $hidden ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('menu_categories', ['is_hidden' => $hidden, 'updated_at' => now_utc()], ['id' => $id]);
         // A hidden category and its items disappear from the customer menu at once (P1-MENU-01).
         Database::update('menu_items', ['updated_at' => now_utc()], ['category_id' => $id]);
-        AuditLog::record('category_hidden_changed', 'menu_category', $id, ['is_hidden' => (int) $old['is_hidden']], ['is_hidden' => $hidden ? 1 : 0]);
+        AuditLog::record('category_hidden_changed', 'menu_category', $id, ['is_hidden' => (int) $old['is_hidden']], ['is_hidden' => $hidden]);
     }
 
     /** Deactivate hides the record everywhere; restore brings it back (ADM-01, ADM-06). */
@@ -83,8 +83,8 @@ final class MenuService
         if ($old === null) {
             throw new DomainException('That category does not exist.');
         }
-        Database::update('menu_categories', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
-        AuditLog::record($active ? 'category_restored' : 'category_deactivated', 'menu_category', $id, ['is_active' => (int) $old['is_active']], ['is_active' => $active ? 1 : 0]);
+        Database::update('menu_categories', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
+        AuditLog::record($active ? 'category_restored' : 'category_deactivated', 'menu_category', $id, ['is_active' => (int) $old['is_active']], ['is_active' => $active]);
     }
 
     /** Deletes only a never-used category; one with items is refused and Deactivate is offered (ADM-08, ADM-09). */
@@ -116,7 +116,7 @@ final class MenuService
             $params[] = $categoryId;
         }
         if (!$includeInactive) {
-            $where[] = 'mi.is_active = 1';
+            $where[] = 'mi.is_active = TRUE';
         }
         return Database::fetchAll(
             'SELECT mi.*, c.name AS category_name FROM menu_items mi
@@ -171,7 +171,7 @@ final class MenuService
                 'price_paisa' => $price,
                 'fulfilment_source' => $source,
                 'availability' => in_array($input['availability'] ?? '', ['app_and_counter', 'counter_only'], true) ? $input['availability'] : 'app_and_counter',
-                'is_counter_shelf' => !empty($input['is_counter_shelf']) ? 1 : 0,
+                'is_counter_shelf' => !empty($input['is_counter_shelf']),
                 'barcode' => trim((string) ($input['barcode'] ?? '')) ?: null,
                 'name_ur' => array_key_exists('name_ur', $input) ? (trim((string) $input['name_ur']) ?: null) : ($old['name_ur'] ?? null),
                 'description_ur' => array_key_exists('description_ur', $input) ? (trim((string) $input['description_ur']) ?: null) : ($old['description_ur'] ?? null),
@@ -217,11 +217,11 @@ final class MenuService
         }
         Database::delete('menu_item_option_groups', ['item_id' => $itemId]);
         foreach ($groups as $order => $groupId) {
-            Database::insert('menu_item_option_groups', ['item_id' => $itemId, 'group_id' => $groupId, 'sort_order' => $order]);
+            Database::insertNoId('menu_item_option_groups', ['item_id' => $itemId, 'group_id' => $groupId, 'sort_order' => $order]);
         }
         Database::delete('menu_item_tags', ['item_id' => $itemId]);
         foreach ($tags as $tagId) {
-            Database::insert('menu_item_tags', ['item_id' => $itemId, 'tag_id' => $tagId]);
+            Database::insertNoId('menu_item_tags', ['item_id' => $itemId, 'tag_id' => $tagId]);
         }
     }
 
@@ -292,10 +292,10 @@ final class MenuService
                 'created_by' => Auth::id(), 'created_at' => now_utc(), 'updated_at' => now_utc(),
             ]);
             foreach (Database::fetchAll('SELECT group_id FROM menu_item_option_groups WHERE item_id = ?', [$item['id']]) as $i => $row) {
-                Database::insert('menu_item_option_groups', ['item_id' => $newId, 'group_id' => (int) $row['group_id'], 'sort_order' => $i]);
+                Database::insertNoId('menu_item_option_groups', ['item_id' => $newId, 'group_id' => (int) $row['group_id'], 'sort_order' => $i]);
             }
             foreach (Database::fetchAll('SELECT tag_id FROM menu_item_tags WHERE item_id = ?', [$item['id']]) as $row) {
-                Database::insert('menu_item_tags', ['item_id' => $newId, 'tag_id' => (int) $row['tag_id']]);
+                Database::insertNoId('menu_item_tags', ['item_id' => $newId, 'tag_id' => (int) $row['tag_id']]);
             }
             AuditLog::record('item_duplicated', 'menu_item', $newId, null, ['from' => (int) $item['id'], 'name' => $name]);
             return $newId;
@@ -314,8 +314,8 @@ final class MenuService
         if ($old === null) {
             throw new DomainException('That item does not exist.');
         }
-        Database::update('menu_items', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
-        AuditLog::record($active ? 'item_restored' : 'item_deactivated', 'menu_item', $id, self::itemSnapshot($old), ['is_active' => $active ? 1 : 0]);
+        Database::update('menu_items', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
+        AuditLog::record($active ? 'item_restored' : 'item_deactivated', 'menu_item', $id, self::itemSnapshot($old), ['is_active' => $active]);
     }
 
     /** Manual sold-out toggle. Kitchen Staff use the same column (P1-KDS-07, BR-09). */
@@ -325,9 +325,9 @@ final class MenuService
         if ($old === null) {
             throw new DomainException('That item does not exist.');
         }
-        Database::update('menu_items', ['manual_sold_out' => $soldOut ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('menu_items', ['manual_sold_out' => $soldOut, 'updated_at' => now_utc()], ['id' => $id]);
         \App\Core\Events::push('menu.changed', ['item_id' => $id, 'sold_out' => $soldOut], 'all');
-        AuditLog::record('item_sold_out_changed', 'menu_item', $id, ['manual_sold_out' => (int) $old['manual_sold_out']], ['manual_sold_out' => $soldOut ? 1 : 0], $actorName === null ? null : ['name' => $actorName]);
+        AuditLog::record('item_sold_out_changed', 'menu_item', $id, ['manual_sold_out' => (int) $old['manual_sold_out']], ['manual_sold_out' => $soldOut], $actorName === null ? null : ['name' => $actorName]);
     }
 
     /** Deletes only a never-ordered item (ADM-08). */
@@ -381,9 +381,9 @@ final class MenuService
 
     public static function optionGroups(bool $includeInactive = false): array
     {
-        $groups = Database::fetchAll('SELECT * FROM option_groups' . ($includeInactive ? '' : ' WHERE is_active = 1') . ' ORDER BY sort_order, name');
+        $groups = Database::fetchAll('SELECT * FROM option_groups' . ($includeInactive ? '' : ' WHERE is_active = TRUE') . ' ORDER BY sort_order, name');
         foreach ($groups as &$group) {
-            $group['options'] = Database::fetchAll('SELECT * FROM options WHERE group_id = ?' . ($includeInactive ? '' : ' AND is_active = 1') . ' ORDER BY sort_order, name', [(int) $group['id']]);
+            $group['options'] = Database::fetchAll('SELECT * FROM options WHERE group_id = ?' . ($includeInactive ? '' : ' AND is_active = TRUE') . ' ORDER BY sort_order, name', [(int) $group['id']]);
         }
         return $groups;
     }
@@ -403,7 +403,7 @@ final class MenuService
                 $max = (int) Database::value('SELECT COALESCE(MAX(sort_order), -1) FROM option_groups');
                 $newId = Database::insert('option_groups', [
                     'name' => $name, 'name_ur' => trim((string) ($input['name_ur'] ?? '')) ?: null, 'selection' => (string) $input['selection'],
-                    'is_required' => !empty($input['is_required']) ? 1 : 0,
+                    'is_required' => !empty($input['is_required']),
                     'created_by' => Auth::id(), 'created_at' => now_utc(), 'updated_at' => now_utc(), 'sort_order' => $max + 1,
                 ]);
                 AuditLog::record('option_group_created', 'option_group', $newId, null, ['name' => $name]);
@@ -418,9 +418,9 @@ final class MenuService
             }
             Database::update('option_groups', [
                 'name' => $name, 'name_ur' => array_key_exists('name_ur', $input) ? (trim((string) $input['name_ur']) ?: null) : ($old['name_ur'] ?? null), 'selection' => (string) $input['selection'],
-                'is_required' => !empty($input['is_required']) ? 1 : 0, 'updated_at' => now_utc(),
+                'is_required' => !empty($input['is_required']), 'updated_at' => now_utc(),
             ], ['id' => $id]);
-            AuditLog::record('option_group_updated', 'option_group', $id, ['name' => $old['name'], 'selection' => $old['selection'], 'is_required' => (int) $old['is_required']], ['name' => $name, 'selection' => $input['selection'], 'is_required' => !empty($input['is_required']) ? 1 : 0]);
+            AuditLog::record('option_group_updated', 'option_group', $id, ['name' => $old['name'], 'selection' => $old['selection'], 'is_required' => (int) $old['is_required']], ['name' => $name, 'selection' => $input['selection'], 'is_required' => !empty($input['is_required'])]);
             return $id;
         });
     }
@@ -465,7 +465,7 @@ final class MenuService
         }
         if ((int) $option['used'] > 0) {
             // Past orders keep their option copies, so the option row itself is deactivated (BR-17).
-            Database::update('options', ['is_active' => 0], ['id' => $id]);
+            Database::update('options', ['is_active' => false], ['id' => $id]);
             AuditLog::record('option_deactivated', 'option', $id, null, ['reason' => 'used in past orders']);
             return;
         }
@@ -479,8 +479,8 @@ final class MenuService
         if ($old === null) {
             throw new DomainException('That option group does not exist.');
         }
-        Database::update('option_groups', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
-        AuditLog::record($active ? 'option_group_restored' : 'option_group_deactivated', 'option_group', $id, null, ['is_active' => $active ? 1 : 0]);
+        Database::update('option_groups', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
+        AuditLog::record($active ? 'option_group_restored' : 'option_group_deactivated', 'option_group', $id, null, ['is_active' => $active]);
     }
 
     /** Deletes only a group no item offers (ADM-08). */
@@ -557,10 +557,10 @@ final class MenuService
      */
     public static function catalog(bool $counter = false, string $q = '', ?int $categoryId = null, ?int $tagId = null): array
     {
-        $where = ['mi.is_active = 1', 'c.is_active = 1'];
+        $where = ['mi.is_active = TRUE', 'c.is_active = TRUE'];
         $params = [];
         if (!$counter) {
-            $where[] = 'c.is_hidden = 0';
+            $where[] = 'c.is_hidden = FALSE';
             $where[] = "mi.availability <> 'counter_only'";
         }
         if ($q !== '') {
@@ -623,7 +623,7 @@ final class MenuService
         $items = Database::fetchAll(
             'SELECT mi.*, c.name AS category_name FROM menu_items mi
              JOIN menu_categories c ON c.id = mi.category_id
-             WHERE mi.is_active = 1 AND c.is_active = 1 AND mi.is_counter_shelf = 1
+             WHERE mi.is_active = TRUE AND c.is_active = TRUE AND mi.is_counter_shelf = TRUE
              ORDER BY c.sort_order, mi.sort_order, mi.name'
         );
         return self::withTagsAndGroups($items);
@@ -632,7 +632,7 @@ final class MenuService
     /** Barcode lookup for the counter (CTR-03). Null means "Item not found". */
     public static function byBarcode(string $barcode): ?array
     {
-        $id = Database::value('SELECT id FROM menu_items WHERE barcode = ? AND is_active = 1', [trim($barcode)]);
+        $id = Database::value('SELECT id FROM menu_items WHERE barcode = ? AND is_active = TRUE', [trim($barcode)]);
         return $id === null ? null : self::itemForSale((int) $id, true);
     }
 
@@ -655,7 +655,7 @@ final class MenuService
         foreach (Database::fetchAll(
             "SELECT miog.item_id, g.id, g.name, g.selection, g.is_required
              FROM menu_item_option_groups miog JOIN option_groups g ON g.id = miog.group_id
-             WHERE miog.item_id IN ($marks) AND g.is_active = 1 ORDER BY miog.sort_order, g.sort_order, g.name",
+             WHERE miog.item_id IN ($marks) AND g.is_active = TRUE ORDER BY miog.sort_order, g.sort_order, g.name",
             $ids
         ) as $row) {
             $groups[(int) $row['item_id']][(int) $row['id']] = [
@@ -674,7 +674,7 @@ final class MenuService
             $gmarks = implode(',', array_fill(0, count($gids), '?'));
             $options = [];
             foreach (Database::fetchAll(
-                "SELECT * FROM options WHERE group_id IN ($gmarks) AND is_active = 1 ORDER BY sort_order, name",
+                "SELECT * FROM options WHERE group_id IN ($gmarks) AND is_active = TRUE ORDER BY sort_order, name",
                 $gids
             ) as $option) {
                 $options[(int) $option['group_id']][] = [

@@ -39,8 +39,8 @@ final class MenuController extends Controller
         if ($tab === 'deactivated') {
             $data['deactivated'] = [
                 'items' => array_values(array_filter(self::searchItems($q, null, true), fn (array $i) => !(int) $i['is_active'])),
-                'categories' => \App\Core\Database::fetchAll("SELECT c.*, (SELECT COUNT(*) FROM menu_items mi WHERE mi.category_id = c.id) AS item_count FROM menu_categories c WHERE c.is_active = 0 ORDER BY c.name"),
-                'groups' => \App\Core\Database::fetchAll("SELECT g.*, (SELECT COUNT(*) FROM menu_item_option_groups miog WHERE miog.group_id = g.id) AS item_count FROM option_groups g WHERE g.is_active = 0 ORDER BY g.name"),
+                'categories' => \App\Core\Database::fetchAll("SELECT c.*, (SELECT COUNT(*) FROM menu_items mi WHERE mi.category_id = c.id) AS item_count FROM menu_categories c WHERE c.is_active = FALSE ORDER BY c.name"),
+                'groups' => \App\Core\Database::fetchAll("SELECT g.*, (SELECT COUNT(*) FROM menu_item_option_groups miog WHERE miog.group_id = g.id) AS item_count FROM option_groups g WHERE g.is_active = FALSE ORDER BY g.name"),
             ];
         }
         $editGroupId = (int) $request->query('edit', 0);
@@ -68,7 +68,7 @@ final class MenuController extends Controller
             $params[] = $categoryId;
         }
         if (!$includeInactive) {
-            $where[] = 'mi.is_active = 1';
+            $where[] = 'mi.is_active = TRUE';
         }
         return \App\Core\Database::fetchAll(
             'SELECT mi.*, c.name AS category_name FROM menu_items mi JOIN menu_categories c ON c.id = mi.category_id
@@ -295,7 +295,7 @@ final class MenuController extends Controller
             }
             $rows[] = [
                 'name' => $name, 'category' => $categoryName, 'price' => str_replace(',', '', $price),
-                'source' => $source ?: 'kitchen', 'description' => $description, 'shelf' => in_array(strtolower($shelf), ['yes', '1', 'true'], true) ? 1 : 0,
+                'source' => $source ?: 'kitchen', 'description' => $description, 'shelf' => in_array(strtolower($shelf), ['yes', '1', 'true'], true),
                 'availability' => strtolower($shelf) === 'counter only' ? 'counter_only' : 'app_and_counter',
                 'category_id' => $categoryId, 'valid' => $reason === null, 'reason' => $reason,
             ];

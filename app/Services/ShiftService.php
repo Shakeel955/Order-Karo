@@ -161,7 +161,7 @@ final class ShiftService
                  WHERE id = ? AND status = 'open'",
                 [
                     $force ? 'force_closed' : 'closed', $countedCashPaisa, $expected,
-                    $difference, trim((string) $note) ?: null, $flagged ? 1 : 0,
+                    $difference, trim((string) $note) ?: null, $flagged,
                     now_utc(), (int) $actor['id'], $forceReason, (int) $shift['id'],
                 ]
             )->rowCount();

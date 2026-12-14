@@ -18,7 +18,7 @@ final class Seeder
     {
         $now = now_utc();
         foreach (['customer' => 'Customer', 'order_taker' => 'Order Taker', 'kitchen_staff' => 'Kitchen Staff', 'admin' => 'Admin'] as $code => $name) {
-            Database::run('INSERT IGNORE INTO roles (code, name) VALUES (?, ?)', [$code, $name]);
+            Database::insertIgnore('roles', ['code' => $code, 'name' => $name]);
         }
         $methods = [
             ['id_password', 'Student ID or username with password', 'All four roles', 1],
@@ -27,28 +27,30 @@ final class Seeder
             ['google', 'Sign in with Google', 'Any Google account the user links', 4],
         ];
         // Payment method switches (P3-GW-02) and expense categories (P3-EXP-02).
-        if (Database::value("SHOW TABLES LIKE 'payment_methods'") !== null) {
+        if (Database::tableExists('payment_methods')) {
             $paymentMethods = [
                 ['card', 'Card (online)', 1], ['cash', 'Cash at counter', 2],
                 ['bank_transfer', 'Bank transfer', 3], ['wallet', 'Wallet', 4],
                 ['jazzcash', 'JazzCash', 5], ['easypaisa', 'Easypaisa', 6],
             ];
             foreach ($paymentMethods as [$code, $name, $order]) {
-                Database::run(
-                    'INSERT INTO payment_methods (code, name, is_enabled, sort_order) VALUES (?, ?, 1, ?)
-                     ON DUPLICATE KEY UPDATE name = VALUES(name)',
-                    [$code, $name, $order]
+                Database::upsert(
+                    'payment_methods',
+                    ['code' => $code, 'name' => $name, 'is_enabled' => true, 'sort_order' => $order],
+                    ['code'],
+                    ['name']
                 );
             }
         }
-        if (Database::value("SHOW TABLES LIKE 'expense_categories'") !== null) {
+        if (Database::tableExists('expense_categories')) {
             ExpenseService::ensureDefaults();
         }
         foreach ($methods as [$code, $name, $description, $order]) {
-            Database::run(
-                'INSERT INTO login_methods (code, name, description, is_enabled, sort_order) VALUES (?, ?, ?, 1, ?)
-                 ON DUPLICATE KEY UPDATE name = VALUES(name), description = VALUES(description)',
-                [$code, $name, $description, $order]
+            Database::upsert(
+                'login_methods',
+                ['code' => $code, 'name' => $name, 'description' => $description, 'is_enabled' => true, 'sort_order' => $order],
+                ['code'],
+                ['name', 'description']
             );
         }
     }
@@ -94,7 +96,7 @@ final class Seeder
             "UPDATE users SET pin_hash = COALESCE(pin_hash, ?) WHERE username = 'hira'",
             [password_hash('1234', PASSWORD_DEFAULT)]
         );
-        if (Database::value("SHOW TABLES LIKE 'stock_items'") === null) {
+        if (!Database::tableExists('stock_items')) {
             return;
         }
         if ((int) Database::value('SELECT COUNT(*) FROM stock_items') > 0) {
@@ -173,7 +175,7 @@ final class Seeder
         PromoService::savePromo([
             'code' => 'WELCOME10', 'kind' => 'percent', 'value' => 10,
             'per_customer_limit' => 3, 'minimum_order_paisa' => 20000,
-            'combine_with_account_discount' => 1, 'combine_with_happy_hour' => 1,
+            'combine_with_account_discount' => true, 'combine_with_happy_hour' => true,
         ], null, $admin);
         PurchasingService::saveSupplier([
             'name' => 'Fresh Foods Wholesale', 'contact' => '0300-1234567',
@@ -207,7 +209,7 @@ final class Seeder
         $optionIds = [];
         foreach ($groups as $name => [$selection, $required, $options]) {
             $groupIds[$name] = Database::insert('option_groups', [
-                'name' => $name, 'selection' => $selection, 'is_required' => $required ? 1 : 0,
+                'name' => $name, 'selection' => $selection,                 'is_required' => $required,
                 'created_at' => $now, 'updated_at' => $now,
             ]);
             foreach ($options as $index => [$optionName, $paisa]) {
@@ -249,18 +251,18 @@ final class Seeder
                     'description' => $description,
                     'price_paisa' => $paisa,
                     'fulfilment_source' => $source,
-                    'manual_sold_out' => !empty($extra['sold_out']) ? 1 : 0,
-                    'is_counter_shelf' => !empty($extra['shelf']) ? 1 : 0,
+                    'manual_sold_out' => !empty($extra['sold_out']),
+                    'is_counter_shelf' => !empty($extra['shelf']),
                     'barcode' => $extra['barcode'] ?? null,
                     'sort_order' => $index,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ]);
                 foreach ($itemTags as $tag) {
-                    Database::insert('menu_item_tags', ['item_id' => $itemId, 'tag_id' => $tags[$tag]]);
+                    Database::insertNoId('menu_item_tags', ['item_id' => $itemId, 'tag_id' => $tags[$tag]]);
                 }
                 foreach ($extra['groups'] ?? [] as $groupOrder => $group) {
-                    Database::insert('menu_item_option_groups', ['item_id' => $itemId, 'group_id' => $groupIds[$group], 'sort_order' => $groupOrder]);
+                    Database::insertNoId('menu_item_option_groups', ['item_id' => $itemId, 'group_id' => $groupIds[$group], 'sort_order' => $groupOrder]);
                 }
             }
         }

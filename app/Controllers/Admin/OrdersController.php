@@ -31,7 +31,7 @@ final class OrdersController extends Controller
             'filters' => $filters,
             'tables' => Database::fetchAll('SELECT number FROM cafe_tables ORDER BY number'),
             'staff' => Database::fetchAll(
-                "SELECT id, full_name, role FROM users WHERE role <> 'customer' AND is_active = 1 ORDER BY full_name"
+                "SELECT id, full_name, role FROM users WHERE role <> 'customer' AND is_active = TRUE ORDER BY full_name"
             ),
             'unreadNotifications' => NotificationService::unreadCount(),
         ]);

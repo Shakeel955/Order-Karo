@@ -60,7 +60,7 @@ final class CheckoutController extends Controller
             'tables' => Database::fetchAll(
                 'SELECT t.number, a.name AS area_name FROM cafe_tables t
                  LEFT JOIN table_areas a ON a.id = t.area_id
-                 WHERE t.is_active = 1 ORDER BY a.sort_order, a.name, t.number'
+                 WHERE t.is_active = TRUE ORDER BY a.sort_order, a.name, t.number'
             ),
             'orderingTable' => Session::get('ordering_table'),
             'orderingMode' => Session::get('ordering_mode', Session::get('ordering_table') ? 'table' : 'counter'),

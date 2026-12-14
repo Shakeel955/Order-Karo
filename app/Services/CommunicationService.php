@@ -138,7 +138,7 @@ final class CommunicationService
             'created_at' => now_utc(),
         ]);
         // The author has obviously read their own note.
-        Database::insert('handover_note_reads', ['note_id' => $id, 'user_id' => (int) $author['id'], 'read_at' => now_utc()]);
+        Database::insertNoId('handover_note_reads', ['note_id' => $id, 'user_id' => (int) $author['id'], 'read_at' => now_utc()]);
         AuditLog::record('handover_note_added', 'handover_note', $id, null, ['audience' => $audience, 'body' => $body]);
         Events::push('handover.added', ['id' => $id, 'audience' => $audience], 'staff');
         return Database::fetch('SELECT * FROM handover_notes WHERE id = ?', [$id]);
@@ -166,9 +166,9 @@ final class CommunicationService
     {
         $pending = self::pendingHandover($user);
         foreach ($pending as $note) {
-            Database::run(
-                'INSERT IGNORE INTO handover_note_reads (note_id, user_id, read_at) VALUES (?, ?, ?)',
-                [(int) $note['id'], (int) $user['id'], now_utc()]
+            Database::insertIgnore(
+                'handover_note_reads',
+                ['note_id' => (int) $note['id'], 'user_id' => (int) $user['id'], 'read_at' => now_utc()]
             );
         }
         if ($pending !== []) {

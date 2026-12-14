@@ -19,7 +19,7 @@ final class ExpenseService
     {
         self::ensureDefaults();
         return Database::fetchAll(
-            'SELECT * FROM expense_categories ' . ($includeInactive ? '' : 'WHERE is_active = 1') . ' ORDER BY name'
+            'SELECT * FROM expense_categories ' . ($includeInactive ? '' : 'WHERE is_active = TRUE') . ' ORDER BY name'
         );
     }
 
@@ -27,9 +27,9 @@ final class ExpenseService
     {
         if ((int) Database::value('SELECT COUNT(*) FROM expense_categories') === 0) {
             foreach (self::DEFAULT_CATEGORIES as $name) {
-                Database::run(
-                    'INSERT IGNORE INTO expense_categories (name, created_at, updated_at) VALUES (?, ?, ?)',
-                    [$name, now_utc(), now_utc()]
+                Database::insertIgnore(
+                    'expense_categories',
+                    ['name' => $name, 'created_at' => now_utc(), 'updated_at' => now_utc()]
                 );
             }
         }
@@ -54,7 +54,7 @@ final class ExpenseService
 
     public static function setCategoryActive(int $id, bool $active, array $actor): void
     {
-        Database::update('expense_categories', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('expense_categories', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'expense_category_restored' : 'expense_category_deactivated', 'expense_category', $id);
     }
 

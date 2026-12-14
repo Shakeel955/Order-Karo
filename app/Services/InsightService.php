@@ -163,7 +163,7 @@ final class InsightService
                               JOIN payments p ON p.order_id = o.id AND p.status = 'paid'
                               WHERE oi.menu_item_id = mi.id AND p.confirmed_at >= ?), 0) AS sold
              FROM menu_items mi JOIN menu_categories c ON c.id = mi.category_id
-             WHERE mi.is_active = 1 ORDER BY sold, mi.name",
+             WHERE mi.is_active = TRUE ORDER BY sold, mi.name",
             [$since]
         );
         $slow = [];

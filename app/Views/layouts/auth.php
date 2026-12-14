@@ -11,7 +11,7 @@ $flashes = Session::flashes();
 $toast = $flashes['toast'] ?? null;
 ?>
 <!doctype html>
-<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>">
+<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,7 @@ $toast = $flashes['toast'] ?? null;
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/auth.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="auth-page">
 <div class="auth-shell">

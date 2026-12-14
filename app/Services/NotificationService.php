@@ -95,20 +95,20 @@ final class NotificationService
         return Database::fetchAll(
             "SELECT n.*, u.full_name AS read_by_name FROM notifications n
              LEFT JOIN users u ON u.id = n.read_by_user_id
-             WHERE n.audience = 'admin'" . ($unreadOnly ? ' AND n.is_read = 0' : '')
+             WHERE n.audience = 'admin'" . ($unreadOnly ? ' AND n.is_read = FALSE' : '')
             . ' ORDER BY n.is_read, n.created_at DESC, n.id DESC LIMIT ' . (int) $limit
         );
     }
 
     public static function unreadCount(): int
     {
-        return (int) Database::value("SELECT COUNT(*) FROM notifications WHERE audience = 'admin' AND is_read = 0");
+        return (int) Database::value("SELECT COUNT(*) FROM notifications WHERE audience = 'admin' AND is_read = FALSE");
     }
 
     public static function markRead(int $id, array $admin): void
     {
         Database::run(
-            'UPDATE notifications SET is_read = 1, read_by_user_id = ?, read_at = ? WHERE id = ? AND is_read = 0',
+            'UPDATE notifications SET is_read = TRUE, read_by_user_id = ?, read_at = ? WHERE id = ? AND is_read = FALSE',
             [(int) $admin['id'], now_utc(), $id]
         );
     }
@@ -116,7 +116,7 @@ final class NotificationService
     public static function markAllRead(array $admin): int
     {
         return Database::run(
-            "UPDATE notifications SET is_read = 1, read_by_user_id = ?, read_at = ? WHERE audience = 'admin' AND is_read = 0",
+            "UPDATE notifications SET is_read = TRUE, read_by_user_id = ?, read_at = ? WHERE audience = 'admin' AND is_read = FALSE",
             [(int) $admin['id'], now_utc()]
         )->rowCount();
     }
@@ -180,7 +180,7 @@ final class NotificationService
     {
         return Database::fetchAll(
             "SELECT * FROM notifications WHERE audience = 'user' AND user_id = ?"
-            . ($unreadOnly ? ' AND is_read = 0' : '')
+            . ($unreadOnly ? ' AND is_read = FALSE' : '')
             . ' ORDER BY is_read, created_at DESC, id DESC LIMIT ' . (int) $limit,
             [$userId]
         );
@@ -189,7 +189,7 @@ final class NotificationService
     public static function unreadCountForUser(int $userId): int
     {
         return (int) Database::value(
-            "SELECT COUNT(*) FROM notifications WHERE audience = 'user' AND user_id = ? AND is_read = 0",
+            "SELECT COUNT(*) FROM notifications WHERE audience = 'user' AND user_id = ? AND is_read = FALSE",
             [$userId]
         );
     }
@@ -197,8 +197,8 @@ final class NotificationService
     public static function markReadForUser(int $id, int $userId): void
     {
         Database::run(
-            "UPDATE notifications SET is_read = 1, read_by_user_id = ?, read_at = ?
-             WHERE id = ? AND audience = 'user' AND user_id = ? AND is_read = 0",
+            "UPDATE notifications SET is_read = TRUE, read_by_user_id = ?, read_at = ?
+             WHERE id = ? AND audience = 'user' AND user_id = ? AND is_read = FALSE",
             [$userId, now_utc(), $id, $userId]
         );
     }
@@ -206,8 +206,8 @@ final class NotificationService
     public static function markAllReadForUser(int $userId): int
     {
         return Database::run(
-            "UPDATE notifications SET is_read = 1, read_by_user_id = ?, read_at = ?
-             WHERE audience = 'user' AND user_id = ? AND is_read = 0",
+            "UPDATE notifications SET is_read = TRUE, read_by_user_id = ?, read_at = ?
+             WHERE audience = 'user' AND user_id = ? AND is_read = FALSE",
             [$userId, now_utc(), $userId]
         )->rowCount();
     }

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title">
+  <title id="title">Crispy burger illustration</title>
+  <defs>
+    <linearGradient id="bun" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFC75A"/><stop offset="1" stop-color="#D99032"/></linearGradient>
+    <linearGradient id="patty" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7A3F24"/><stop offset="1" stop-color="#3A2018"/></linearGradient>
+  </defs>
+  <ellipse cx="160" cy="210" rx="116" ry="18" fill="#201611" opacity=".18"/>
+  <path d="M65 113c8-55 45-80 95-80s87 25 95 80z" fill="url(#bun)"/>
+  <path d="M54 125c18-15 194-15 212 0l-12 26H66z" fill="#62A05A"/>
+  <path d="M64 145h192l-10 29H74z" fill="#F4D04B"/>
+  <path d="M61 166h198c-5 34-41 50-99 50s-94-16-99-50z" fill="url(#bun)"/>
+  <path d="M72 154c22-23 176-23 198 0l-16 24H88z" fill="url(#patty)"/>
+  <g fill="#FFF2C2" opacity=".8"><circle cx="105" cy="67" r="4"/><circle cx="139" cy="55" r="4"/><circle cx="180" cy="58" r="4"/><circle cx="214" cy="75" r="4"/><circle cx="159" cy="75" r="4"/></g>
+</svg>

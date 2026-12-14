@@ -37,7 +37,7 @@ final class KitchenController extends Controller
             'menuItems' => Database::fetchAll(
                 'SELECT mi.id, mi.name, mi.manual_sold_out, mi.auto_sold_out, c.name AS category_name
                  FROM menu_items mi JOIN menu_categories c ON c.id = mi.category_id
-                 WHERE mi.is_active = 1 AND c.is_active = 1 ORDER BY c.sort_order, mi.sort_order, mi.name'
+                 WHERE mi.is_active = TRUE AND c.is_active = TRUE ORDER BY c.sort_order, mi.sort_order, mi.name'
             ),
             'isAdmin' => $isAdmin,
         ];
@@ -164,7 +164,7 @@ final class KitchenController extends Controller
             'menuItems' => Database::fetchAll(
                 'SELECT mi.id, mi.name, c.name AS category_name FROM menu_items mi
                  JOIN menu_categories c ON c.id = mi.category_id
-                 WHERE mi.is_active = 1 AND c.is_active = 1 ORDER BY c.sort_order, mi.sort_order, mi.name'
+                 WHERE mi.is_active = TRUE AND c.is_active = TRUE ORDER BY c.sort_order, mi.sort_order, mi.name'
             ),
             'isAdmin' => $isAdmin,
         ];

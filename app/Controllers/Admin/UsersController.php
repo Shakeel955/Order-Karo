@@ -58,9 +58,9 @@ final class UsersController extends Controller
             $params[] = $role;
         }
         if ($status === 'active') {
-            $where[] = 'is_active = 1';
+            $where[] = 'is_active = TRUE';
         } elseif ($status === 'inactive') {
-            $where[] = 'is_active = 0';
+            $where[] = 'is_active = FALSE';
         } elseif ($status === 'pending') {
             $where[] = 'approval_status = ?';
             $params[] = 'pending';
@@ -125,7 +125,7 @@ final class UsersController extends Controller
             'mobile_verified_at' => null,
             'password_hash' => password_hash((string) $input['password'], PASSWORD_DEFAULT),
             // Accounts the Admin creates start with a temporary password (P1-AUTH-05).
-            'must_change_password' => 1,
+            'must_change_password' => true,
             'approval_status' => 'approved',
             'created_by' => Auth::id(),
             'created_at' => now_utc(),
@@ -200,10 +200,11 @@ final class UsersController extends Controller
                 $enabled = array_map('strval', (array) $request->input('login_method', []));
                 foreach (Database::fetchAll('SELECT code FROM login_methods') as $method) {
                     $on = in_array($method['code'], $enabled, true);
-                    Database::run(
-                        'INSERT INTO user_login_methods (user_id, method_code, is_enabled) VALUES (?, ?, ?)
-                         ON DUPLICATE KEY UPDATE is_enabled = VALUES(is_enabled)',
-                        [(int) $id, $method['code'], $on ? 1 : 0]
+                    Database::upsert(
+                        'user_login_methods',
+                        ['user_id' => (int) $id, 'method_code' => $method['code'], 'is_enabled' => $on],
+                        ['user_id', 'method_code'],
+                        ['is_enabled']
                     );
                 }
                 AuditLog::record('user_login_methods_changed', 'user', (int) $id, null, ['enabled' => $enabled]);
@@ -222,10 +223,10 @@ final class UsersController extends Controller
         if ((int) $user['id'] === Auth::id()) {
             throw new \App\Core\DomainException('You cannot deactivate your own account while signed in.');
         }
-        Database::update('users', ['is_active' => 0, 'deactivated_at' => now_utc(), 'updated_at' => now_utc()], ['id' => (int) $id]);
+        Database::update('users', ['is_active' => false, 'deactivated_at' => now_utc(), 'updated_at' => now_utc()], ['id' => (int) $id]);
         // Open sessions end within one minute: the next request sees the revoked account (P1-AUTH-03).
         Database::run('UPDATE sessions SET revoked_at = ?, revoked_by = ? WHERE user_id = ? AND revoked_at IS NULL', [now_utc(), Auth::id(), (int) $id]);
-        AuditLog::record('user_deactivated', 'user', (int) $id, ['is_active' => 1], ['is_active' => 0]);
+        AuditLog::record('user_deactivated', 'user', (int) $id, ['is_active' => true], ['is_active' => false]);
         return $this->redirect('/admin/users', 'The user was deactivated and their sessions ended.');
     }
 
@@ -235,8 +236,8 @@ final class UsersController extends Controller
         if (!Database::exists('SELECT 1 FROM users WHERE id = ?', [(int) $id])) {
             $this->notFound('No such user.');
         }
-        Database::update('users', ['is_active' => 1, 'deactivated_at' => null, 'updated_at' => now_utc()], ['id' => (int) $id]);
-        AuditLog::record('user_reactivated', 'user', (int) $id, ['is_active' => 0], ['is_active' => 1]);
+        Database::update('users', ['is_active' => true, 'deactivated_at' => null, 'updated_at' => now_utc()], ['id' => (int) $id]);
+        AuditLog::record('user_reactivated', 'user', (int) $id, ['is_active' => false], ['is_active' => true]);
         return $this->redirect('/admin/users', 'The user was reactivated.');
     }
 
@@ -249,7 +250,7 @@ final class UsersController extends Controller
             $this->notFound('No such user.');
         }
         $temporary = 'Temp' . random_int(100000, 999999) . '!';
-        Database::update('users', ['password_hash' => password_hash($temporary, PASSWORD_DEFAULT), 'must_change_password' => 1, 'failed_sign_ins' => 0, 'locked_until' => null], ['id' => (int) $id]);
+        Database::update('users', ['password_hash' => password_hash($temporary, PASSWORD_DEFAULT), 'must_change_password' => true, 'failed_sign_ins' => 0, 'locked_until' => null], ['id' => (int) $id]);
         Database::run('UPDATE sessions SET revoked_at = ?, revoked_by = ? WHERE user_id = ? AND revoked_at IS NULL', [now_utc(), Auth::id(), (int) $id]);
         AuditLog::record('password_reset_by_admin', 'user', (int) $id);
         Session::flash('toast', ['type' => 'success', 'message' => "Password reset. Temporary password: $temporary — give it to the user; a new one must be set at first sign-in."]);
@@ -317,13 +318,13 @@ final class UsersController extends Controller
             throw new \App\Core\DomainException('Give a reason for blocking ordering. The customer sees it when they try to order.');
         }
         Database::update('users', [
-            'order_blocked' => $blocked ? 1 : 0,
+            'order_blocked' => $blocked,
             'order_block_reason' => $blocked ? mb_substr($reason, 0, 200) : null,
             'updated_at' => now_utc(),
         ], ['id' => (int) $id]);
         AuditLog::record($blocked ? 'user_order_blocked' : 'user_order_unblocked', 'user', (int) $id,
             ['order_blocked' => (int) ($user['order_blocked'] ?? 0), 'reason' => $user['order_block_reason'] ?? null],
-            ['order_blocked' => $blocked ? 1 : 0, 'reason' => $blocked ? $reason : null]);
+            ['order_blocked' => $blocked, 'reason' => $blocked ? $reason : null]);
         return $this->back($request, '/admin/users',
             $blocked
                 ? 'Ordering is blocked for ' . $user['full_name'] . '. They can still sign in and see past orders.'
@@ -391,7 +392,7 @@ final class UsersController extends Controller
                 'student_id' => $row['student_id'],
                 'class_name' => $row['class'] !== '' ? $row['class'] : null,
                 'password_hash' => password_hash($temporary, PASSWORD_DEFAULT),
-                'must_change_password' => 1,
+                'must_change_password' => true,
                 'approval_status' => 'approved',
                 'created_by' => Auth::id(),
                 'created_at' => now_utc(),

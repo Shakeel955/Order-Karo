@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title">
+  <title id="title">Chocolate dessert illustration</title>
+  <defs><linearGradient id="cake" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#6D3A2C"/><stop offset="1" stop-color="#321D19"/></linearGradient></defs>
+  <ellipse cx="160" cy="208" rx="114" ry="18" fill="#201611" opacity=".16"/>
+  <path d="M63 106h194l-17 93H80z" fill="#F3D1AA"/>
+  <path d="M75 122h170l-11 59H86z" fill="url(#cake)"/>
+  <path d="M58 101c11-32 44-50 102-50s91 18 102 50c-17 21-187 21-204 0z" fill="#4A2A22"/>
+  <path d="M77 100c17-24 50-36 83-36s66 12 83 36c-19 15-147 15-166 0z" fill="#7A4734"/>
+  <g fill="#F8B752"><circle cx="112" cy="89" r="8"/><circle cx="157" cy="75" r="8"/><circle cx="202" cy="89" r="8"/></g>
+  <path d="M119 51c17-28 43-31 58-8-19 12-39 15-58 8z" fill="#FFF4D6"/>
+</svg>

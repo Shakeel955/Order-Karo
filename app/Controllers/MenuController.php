@@ -39,7 +39,7 @@ final class MenuController extends Controller
                 : __('Order at your table or collect at the counter.'),
             'catalog' => MenuService::catalog(false, $q, $categoryId ? (int) $categoryId : null, $tagId ? (int) $tagId : null),
             'categories' => Database::fetchAll(
-                'SELECT * FROM menu_categories WHERE is_active = 1 AND is_hidden = 0 ORDER BY sort_order, name'
+                'SELECT * FROM menu_categories WHERE is_active = TRUE AND is_hidden = FALSE ORDER BY sort_order, name'
             ),
             'tags' => MenuService::tags(),
             'q' => $q,

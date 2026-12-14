@@ -175,7 +175,7 @@ final class WalletService
     public static function cashTopUp(array $taker, int $studentUserId, int $amountPaisa, string $pin): array
     {
         self::assertTopUpAmount($amountPaisa);
-        $student = Database::fetch("SELECT * FROM users WHERE id = ? AND role = 'customer' AND is_active = 1", [$studentUserId])
+        $student = Database::fetch("SELECT * FROM users WHERE id = ? AND role = 'customer' AND is_active = TRUE", [$studentUserId])
             ?? throw new DomainException('That student account does not exist.');
         $shift = ShiftService::requireOpenShift($taker);
         PinService::verify($taker, $pin);

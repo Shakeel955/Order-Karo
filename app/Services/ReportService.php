@@ -327,7 +327,7 @@ final class ReportService
             'online_paisa' => $online,
             'wallet_topups_paisa' => $walletTopUps,
             'open_shifts' => (int) Database::value("SELECT COUNT(*) FROM shifts WHERE status = 'open'"),
-            'flagged_shifts' => (int) Database::value('SELECT COUNT(*) FROM shifts WHERE flagged = 1 AND closed_at >= ?', [$start]),
+            'flagged_shifts' => (int) Database::value('SELECT COUNT(*) FROM shifts WHERE flagged = TRUE AND closed_at >= ?', [$start]),
             'low_stock' => count(array_filter(StockService::items(), fn ($i) => $i['is_low'])),
             'pending_purchase_orders' => (int) Database::value(
                 "SELECT COUNT(*) FROM purchase_orders WHERE status IN ('draft', 'sent', 'partly_received')"
@@ -340,7 +340,7 @@ final class ReportService
             'approvals_waiting' => ApprovalService::waitingCount(),
             'flagged_feedback' => FeedbackService::flaggedCount(),
             'stock_problems' => (int) Database::value(
-                "SELECT COUNT(*) FROM orders WHERE stock_problem = 1 AND status IN ('confirmed', 'preparing', 'ready')"
+                "SELECT COUNT(*) FROM orders WHERE stock_problem = TRUE AND status IN ('confirmed', 'preparing', 'ready')"
             ),
         ];
     }
@@ -465,7 +465,7 @@ final class ReportService
             'day_of_week' => max(0, min(6, (int) ($input['day_of_week'] ?? 1))),
             'time_local' => preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', (string) ($input['time_local'] ?? ''))
                 ? (string) $input['time_local'] : '08:00',
-            'is_active' => !isset($input['is_active']) || !empty($input['is_active']) ? 1 : 0,
+            'is_active' => !isset($input['is_active']) || !empty($input['is_active']),
             'updated_at' => now_utc(),
         ];
         if ($id === null) {

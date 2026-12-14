@@ -221,7 +221,7 @@ final class OrderService
         $customer = null;
         if ($studentId !== null && trim($studentId) !== '') {
             $customer = Database::fetch(
-                "SELECT * FROM users WHERE student_id = ? AND role = 'customer' AND is_active = 1",
+                "SELECT * FROM users WHERE student_id = ? AND role = 'customer' AND is_active = TRUE",
                 [trim($studentId)]
             );
             if ($customer === null) {
@@ -345,7 +345,7 @@ final class OrderService
                 'total_paisa' => $total,
                 'scheduled_for' => $head['scheduled_for'] ?? null,
                 'queue_entry_at' => $head['queue_entry_at'] ?? null,
-                'is_preorder' => !empty($head['scheduled_for']) ? 1 : 0,
+                'is_preorder' => !empty($head['scheduled_for']),
                 'group_id' => $head['group_id'] ?? null,
                 'promo_code_id' => isset($pricing['promo']['id']) ? (int) $pricing['promo']['id'] : null,
                 'promo_discount_paisa' => $pricing['promo_discount_paisa'] ?? 0,
@@ -354,7 +354,7 @@ final class OrderService
                 'account_discount_paisa' => $pricing['account_discount_paisa'] ?? 0,
                 'happy_hour_discount_paisa' => $pricing['happy_hour_discount_paisa'] ?? 0,
                 'tax_rate_bp' => $pricing['tax_rate_bp'] ?? 0,
-                'prices_include_tax' => !empty($pricing['prices_include_tax']) ? 1 : 0,
+                'prices_include_tax' => !empty($pricing['prices_include_tax']),
                 'offline_client_id' => $head['offline_client_id'] ?? null,
                 'provisional_number' => $head['provisional_number'] ?? null,
                 'customer_note' => $head['customer_note'],
@@ -381,7 +381,7 @@ final class OrderService
                     'line_total_paisa' => ($unit + (int) $line['options_paisa']) * (int) $line['quantity'],
                     'note' => $line['note'],
                     'fulfilment_source' => $line['fulfilment_source'] ?? $item['fulfilment_source'],
-                    'is_counter_shelf' => (int) ($item['is_counter_shelf'] ?? 0),
+                    'is_counter_shelf' => (bool) ($item['is_counter_shelf'] ?? false),
                     'status' => 'pending',
                     'sort_order' => $index,
                 ]);
@@ -413,7 +413,7 @@ final class OrderService
     private static function nextNumber(): string
     {
         $date = Clock::today();
-        Database::run('INSERT IGNORE INTO order_counters (order_date, last_number) VALUES (?, 0)', [$date]);
+        Database::insertIgnore('order_counters', ['order_date' => $date, 'last_number' => 0]);
         $row = Database::fetch('SELECT last_number FROM order_counters WHERE order_date = ? FOR UPDATE', [$date]);
         $next = (int) $row['last_number'] + 1;
         Database::update('order_counters', ['last_number' => $next], ['order_date' => $date]);
@@ -426,7 +426,7 @@ final class OrderService
         if ($number === null || trim($number) === '') {
             return null;
         }
-        return Database::fetch('SELECT * FROM cafe_tables WHERE number = ? AND is_active = 1', [trim($number)]);
+        return Database::fetch('SELECT * FROM cafe_tables WHERE number = ? AND is_active = TRUE', [trim($number)]);
     }
 
     // ---------- Lifecycle ----------
@@ -465,11 +465,11 @@ final class OrderService
         }
         // Guarded update: only the row still in the old status moves, so two
         // screens acting at once cannot both win the same transition.
-        $changed = Database::run(
-            'UPDATE orders SET ' . implode(', ', array_map(fn ($c) => "`$c` = ?", array_keys($fields)))
-            . ' WHERE id = ? AND status = ?',
-            [...array_values($fields), (int) $order['id'], $from]
-        )->rowCount();
+        $changed = Database::update(
+            'orders',
+            $fields,
+            ['id' => (int) $order['id'], 'status' => $from]
+        );
         if ($changed === 0) {
             throw new DomainException('Order ' . $order['number'] . ' just changed on another screen. Refresh and try again.');
         }
@@ -770,8 +770,8 @@ final class OrderService
         }
         $counts = Database::fetch(
             "SELECT COUNT(*) AS total,
-                    SUM(status = 'ready') AS ready,
-                    SUM(status IN ('preparing', 'ready')) AS started
+                    SUM(CASE WHEN status = 'ready' THEN 1 ELSE 0 END) AS ready,
+                    SUM(CASE WHEN status IN ('preparing', 'ready') THEN 1 ELSE 0 END) AS started
              FROM order_items WHERE order_id = ?",
             [$orderId]
         );
@@ -930,10 +930,13 @@ final class OrderService
     public static function kitchenBoard(): array
     {
         $redMinutes = Settings::int('red_after_minutes');
+        $ageMinutes = Database::driver() === 'pgsql'
+            ? "EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - COALESCE(confirmed_at, placed_at))) / 60"
+            : "TIMESTAMPDIFF(MINUTE, COALESCE(confirmed_at, placed_at), UTC_TIMESTAMP())";
         $orders = Database::fetchAll(
             "SELECT * FROM orders WHERE status IN ('confirmed', 'preparing')
              ORDER BY is_rush DESC, is_preorder DESC,
-                      (TIMESTAMPDIFF(MINUTE, COALESCE(confirmed_at, placed_at), UTC_TIMESTAMP()) >= ?) DESC,
+                      ($ageMinutes >= ?) DESC,
                       COALESCE(group_id, id), placed_at, id",
             [$redMinutes]
         );
@@ -1035,9 +1038,12 @@ final class OrderService
         $ids = array_map(fn (array $o) => (int) $o['id'], $orders);
         $marks = implode(',', array_fill(0, count($ids), '?'));
         $summary = [];
+        $itemsSummary = Database::driver() === 'pgsql'
+            ? "STRING_AGG(quantity::text || ' × ' || name, ', ' ORDER BY sort_order)"
+            : "GROUP_CONCAT(CONCAT(quantity, ' × ', name) ORDER BY sort_order SEPARATOR ', ')";
         foreach (Database::fetchAll(
             "SELECT order_id, SUM(quantity) AS item_count,
-                    GROUP_CONCAT(CONCAT(quantity, ' × ', name) ORDER BY sort_order SEPARATOR ', ') AS items_summary
+                    $itemsSummary AS items_summary
              FROM order_items WHERE order_id IN ($marks) GROUP BY order_id",
             $ids
         ) as $row) {
@@ -1092,7 +1098,7 @@ final class OrderService
         if (in_array($order['status'], ['completed', 'cancelled', 'refunded'], true)) {
             throw new DomainException('Order ' . $order['number'] . ' is ' . status_label($order['status']) . ' and cannot be marked rush.');
         }
-        Database::update('orders', ['is_rush' => $rush ? 1 : 0, 'updated_at' => now_utc()], ['id' => $orderId]);
+        Database::update('orders', ['is_rush' => $rush, 'updated_at' => now_utc()], ['id' => $orderId]);
         AuditLog::record($rush ? 'order_marked_rush' : 'order_rush_removed', 'order', $orderId, null,
             ['number' => $order['number']]);
         $order = self::byId($orderId);
@@ -1156,7 +1162,7 @@ final class OrderService
         $tables = Database::fetchAll(
             'SELECT t.*, a.name AS area_name FROM cafe_tables t
              LEFT JOIN table_areas a ON a.id = t.area_id
-             WHERE t.is_active = 1 ORDER BY a.sort_order, a.name, t.number'
+             WHERE t.is_active = TRUE ORDER BY a.sort_order, a.name, t.number'
         );
         foreach ($tables as &$table) {
             $orders = Database::fetchAll(
@@ -1188,7 +1194,7 @@ final class OrderService
         if (MenuService::itemForSale($menuItemId) === null) {
             throw new DomainException('That item is not on the menu.');
         }
-        Database::insert('favourites', [
+        Database::insertNoId('favourites', [
             'user_id' => (int) $customer['id'],
             'menu_item_id' => $menuItemId,
             'created_at' => now_utc(),
@@ -1258,7 +1264,7 @@ final class OrderService
             foreach (Database::fetchAll(
                 'SELECT o.id FROM order_item_options oio
                  JOIN menu_item_option_groups miog ON miog.item_id = ?
-                 JOIN options o ON o.group_id = miog.group_id AND o.name = oio.option_name AND o.is_active = 1
+                 JOIN options o ON o.group_id = miog.group_id AND o.name = oio.option_name AND o.is_active = TRUE
                  JOIN option_groups g ON g.id = o.group_id AND g.name = oio.group_name
                  WHERE oio.order_item_id = ?',
                 [(int) $item['menu_item_id'], (int) $item['id']]
@@ -1343,7 +1349,7 @@ final class OrderService
         $studentId = trim((string) ($payload['student_id'] ?? ''));
         if ($studentId !== '') {
             $customer = Database::fetch(
-                "SELECT * FROM users WHERE student_id = ? AND role = 'customer' AND is_active = 1",
+                "SELECT * FROM users WHERE student_id = ? AND role = 'customer' AND is_active = TRUE",
                 [$studentId]
             );
         }

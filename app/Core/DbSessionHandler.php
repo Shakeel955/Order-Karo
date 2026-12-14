@@ -32,12 +32,20 @@ final class DbSessionHandler implements SessionHandlerInterface, SessionUpdateTi
     {
         $meta = Session::description();
         $now = now_utc();
-        Database::run(
-            'INSERT INTO sessions (id, user_id, screen, ip_address, user_agent, payload, last_activity_at, created_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE payload = VALUES(payload), user_id = VALUES(user_id), screen = VALUES(screen),
-                 last_activity_at = VALUES(last_activity_at)',
-            [Session::keyFor($id), $meta['user_id'], $meta['screen'], $meta['ip'], $meta['user_agent'], $data, $now, $now]
+        Database::upsert(
+            'sessions',
+            [
+                'id' => Session::keyFor($id),
+                'user_id' => $meta['user_id'],
+                'screen' => $meta['screen'],
+                'ip_address' => $meta['ip'],
+                'user_agent' => $meta['user_agent'],
+                'payload' => $data,
+                'last_activity_at' => $now,
+                'created_at' => $now,
+            ],
+            ['id'],
+            ['payload', 'user_id', 'screen', 'last_activity_at']
         );
         return true;
     }

@@ -30,8 +30,13 @@ final class Request
         $path = is_string($path) ? rawurldecode($path) : '/';
 
         // SCRIPT_NAME is /order-karo/index.php when Apache serves the app from a subfolder.
+        // Vercel can expose a nested request path as SCRIPT_NAME, so an explicit
+        // APP_BASE_PATH must win when it is configured.
         $scriptDir = str_replace('\\', '/', dirname((string) ($server['SCRIPT_NAME'] ?? '/index.php')));
-        $basePath = in_array($scriptDir, ['/', '.', '\\'], true) ? '' : rtrim($scriptDir, '/');
+        $configuredBasePath = Env::get('APP_BASE_PATH');
+        $basePath = $configuredBasePath !== null
+            ? rtrim($configuredBasePath, '/')
+            : (in_array($scriptDir, ['/', '.', '\\'], true) ? '' : rtrim($scriptDir, '/'));
         if ($basePath !== '' && str_starts_with(strtolower($path), strtolower($basePath))) {
             $path = substr($path, strlen($basePath));
         }

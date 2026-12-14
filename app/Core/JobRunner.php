@@ -51,7 +51,7 @@ final class JobRunner
             'verifications_resolved' => 0, 'groups_closed' => 0,
             'long_shifts' => 0, 'fraud_flags' => 0,
         ];
-        if (Database::value("SHOW TABLES LIKE 'orders'") !== null && class_exists(\App\Services\OrderService::class)) {
+        if (Database::tableExists('orders') && class_exists(\App\Services\OrderService::class)) {
             $result['expired'] = \App\Services\OrderService::expireUnpaid();
             $result['preorders_released'] = \App\Services\OrderService::releaseDuePreorders();
             $result['alerts'] = class_exists(\App\Services\NotificationService::class)
@@ -75,7 +75,7 @@ final class JobRunner
                 Logger::exception($e);
             }
         }
-        $result['events_pruned'] = Database::value("SHOW TABLES LIKE 'events'") !== null ? Events::prune() : 0;
+        $result['events_pruned'] = Database::tableExists('events') ? Events::prune() : 0;
         return $result;
     }
 }

@@ -1,6 +1,7 @@
 # Local configuration (copy .env.example to .env)
 .env
 .env.testing
+credentials.txt
 
 # Uploaded files and generated data
 public/uploads/*
@@ -18,3 +19,5 @@ Thumbs.db
 .DS_Store
 storage/reports/*
 !storage/reports/.gitkeep
+
+.vercel

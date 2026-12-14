@@ -4,6 +4,11 @@ $googleEnabled = $googleEnabled ?? false;
 $errors = \App\Core\View::errors();
 ?>
 <section class="card auth-card">
+    <header class="auth-card__header">
+        <p><?= e(__('Start ordering')) ?></p>
+        <h2><?= e(__('Create your account')) ?></h2>
+        <span><?= e(__('A few details are all you need to begin.')) ?></span>
+    </header>
     <form method="post" action="<?= e(url('/sign-up')) ?>" id="signup-form" novalidate>
         <?= csrf_field() ?>
         <div class="field">

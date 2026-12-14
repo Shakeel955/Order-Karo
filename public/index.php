@@ -11,6 +11,10 @@ define('BASE_PATH', dirname(__DIR__));
 // files directly and keep app routing from interpreting asset paths as base paths.
 $requestPath = parse_url((string) ($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $requestPath = is_string($requestPath) ? rawurldecode($requestPath) : '/';
+$scriptDir = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/index.php')));
+if ($scriptDir !== '/' && $scriptDir !== '.' && str_starts_with($requestPath, $scriptDir . '/')) {
+    $requestPath = substr($requestPath, strlen($scriptDir));
+}
 $publicFile = realpath(__DIR__ . '/' . ltrim($requestPath, '/'));
 $publicRoot = realpath(__DIR__);
 if ($publicFile !== false && $publicRoot !== false

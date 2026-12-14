@@ -2,7 +2,7 @@
 /** Minimal layout for error templates rendered through Controller::view(). */
 ?>
 <!doctype html>
-<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="ltr" data-base="<?= e(\App\Core\App::basePath()) ?>">
+<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="ltr" data-base="<?= e(\App\Core\App::basePath()) ?>" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="error-page">
 <main class="error-card">

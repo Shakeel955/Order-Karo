@@ -18,7 +18,7 @@ final class PromoService
     public static function combos(bool $includeInactive = false): array
     {
         $rows = Database::fetchAll(
-            'SELECT * FROM combos ' . ($includeInactive ? '' : 'WHERE is_active = 1') . ' ORDER BY sort_order, name'
+            'SELECT * FROM combos ' . ($includeInactive ? '' : 'WHERE is_active = TRUE') . ' ORDER BY sort_order, name'
         );
         foreach ($rows as &$row) {
             $row['components'] = self::comboComponents((int) $row['id']);
@@ -85,7 +85,7 @@ final class PromoService
                 'description' => trim((string) ($input['description'] ?? '')) ?: null,
                 'description_ur' => trim((string) ($input['description_ur'] ?? '')) ?: null,
                 'price_paisa' => $price,
-                'is_active' => !isset($input['is_active']) || !empty($input['is_active']) ? 1 : 0,
+                'is_active' => !isset($input['is_active']) || !empty($input['is_active']),
                 'sort_order' => (int) ($input['sort_order'] ?? 0),
                 'updated_at' => now_utc(),
             ];
@@ -113,7 +113,7 @@ final class PromoService
 
     public static function setComboActive(int $id, bool $active, array $actor): void
     {
-        Database::update('combos', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('combos', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'combo_restored' : 'combo_deactivated', 'combo', $id);
     }
 
@@ -177,7 +177,7 @@ final class PromoService
              FROM promo_codes p
              LEFT JOIN menu_items mi ON mi.id = p.menu_item_id
              LEFT JOIN menu_categories c ON c.id = p.category_id '
-            . ($includeInactive ? '' : 'WHERE p.is_active = 1')
+            . ($includeInactive ? '' : 'WHERE p.is_active = TRUE')
             . ' ORDER BY p.code'
         );
     }
@@ -207,9 +207,9 @@ final class PromoService
             'minimum_order_paisa' => max(0, (int) ($input['minimum_order_paisa'] ?? 0)),
             'menu_item_id' => !empty($input['menu_item_id']) ? (int) $input['menu_item_id'] : null,
             'category_id' => !empty($input['category_id']) ? (int) $input['category_id'] : null,
-            'combine_with_account_discount' => !empty($input['combine_with_account_discount']) ? 1 : 0,
-            'combine_with_happy_hour' => !empty($input['combine_with_happy_hour']) ? 1 : 0,
-            'is_active' => !isset($input['is_active']) || !empty($input['is_active']) ? 1 : 0,
+            'combine_with_account_discount' => !empty($input['combine_with_account_discount']),
+            'combine_with_happy_hour' => !empty($input['combine_with_happy_hour']),
+            'is_active' => !isset($input['is_active']) || !empty($input['is_active']),
             'updated_at' => now_utc(),
         ];
         if ($fields['starts_at'] !== null && $fields['ends_at'] !== null && $fields['ends_at'] <= $fields['starts_at']) {
@@ -230,7 +230,7 @@ final class PromoService
 
     public static function setPromoActive(int $id, bool $active, array $actor): void
     {
-        Database::update('promo_codes', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('promo_codes', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'promo_restored' : 'promo_deactivated', 'promo_code', $id);
     }
 
@@ -295,10 +295,15 @@ final class PromoService
 
     public static function recordUse(array $promo, int $orderId, ?int $userId, int $discountPaisa): void
     {
-        Database::run(
-            'INSERT IGNORE INTO promo_uses (promo_code_id, order_id, user_id, discount_paisa, created_at)
-             VALUES (?, ?, ?, ?, ?)',
-            [(int) $promo['id'], $orderId, $userId, $discountPaisa, now_utc()]
+        Database::insertIgnore(
+            'promo_uses',
+            [
+                'promo_code_id' => (int) $promo['id'],
+                'order_id' => $orderId,
+                'user_id' => $userId,
+                'discount_paisa' => $discountPaisa,
+                'created_at' => now_utc(),
+            ]
         );
     }
 
@@ -316,7 +321,7 @@ final class PromoService
             'SELECT h.*, mi.name AS item_name, c.name AS category_name FROM happy_hours h
              LEFT JOIN menu_items mi ON mi.id = h.menu_item_id
              LEFT JOIN menu_categories c ON c.id = h.category_id '
-            . ($includeInactive ? '' : 'WHERE h.is_active = 1')
+            . ($includeInactive ? '' : 'WHERE h.is_active = TRUE')
             . ' ORDER BY h.start_time, h.name'
         );
     }
@@ -348,7 +353,7 @@ final class PromoService
             'days' => implode(',', $days),
             'start_time' => $start,
             'end_time' => $end,
-            'is_active' => !isset($input['is_active']) || !empty($input['is_active']) ? 1 : 0,
+            'is_active' => !isset($input['is_active']) || !empty($input['is_active']),
             'updated_at' => now_utc(),
         ];
         return Database::transaction(function () use ($fields, $id, $actor, $name): int {
@@ -366,7 +371,7 @@ final class PromoService
 
     public static function setHappyHourActive(int $id, bool $active, array $actor): void
     {
-        Database::update('happy_hours', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('happy_hours', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'happy_hour_restored' : 'happy_hour_deactivated', 'happy_hour', $id);
     }
 

@@ -80,17 +80,38 @@ try {
     if ($password !== '') {
         $env['MYSQL_PWD'] = $password;
     }
-    $process = proc_open($command, [0 => ['file', $path, 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
+    $sql = (string) file_get_contents($path);
+    $sql = preg_replace(
+        '/\/\*!\d+\s+DEFINER=`[^`]*`(?:@`[^`]*`)?\*\/\s*/',
+        '',
+        $sql
+    ) ?? $sql;
+    $process = proc_open($command, [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, null, $env);
     if (!is_resource($process)) {
         fwrite(STDERR, "The mysql client could not be started. Check MYSQL_PATH in .env.\n");
         exit(1);
     }
+    $offset = 0;
+    $length = strlen($sql);
+    while ($offset < $length) {
+        $written = @fwrite($pipes[0], substr($sql, $offset, 8192));
+        if ($written === false || $written === 0) {
+            break;
+        }
+        $offset += $written;
+    }
+    fclose($pipes[0]);
     stream_get_contents($pipes[1]);
     fclose($pipes[1]);
     $stderr = (string) stream_get_contents($pipes[2]);
     fclose($pipes[2]);
-    if (proc_close($process) !== 0) {
-        fwrite(STDERR, 'Restore failed: ' . trim($stderr) . "\n");
+    $exit = proc_close($process);
+    if ($exit !== 0 || $offset < $length) {
+        $detail = trim($stderr);
+        if ($detail === '' && $offset < $length) {
+            $detail = 'mysql client closed the input before the backup was fully restored';
+        }
+        fwrite(STDERR, 'Restore failed: ' . $detail . "\n");
         exit(1);
     }
     $pdo = Database::connect($database);

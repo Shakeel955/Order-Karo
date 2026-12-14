@@ -100,7 +100,7 @@ final class CartService
             Database::update('cart_items', [
                 'quantity' => $newQuantity,
                 'added_unit_paisa' => $unit,
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'updated_at' => now_utc(),
             ], ['id' => (int) $existing['id']]);
         } else {
@@ -112,7 +112,7 @@ final class CartService
                 'option_ids' => implode(',', $sortedIds),
                 'line_key' => $lineKey,
                 'added_unit_paisa' => $unit,
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'created_at' => now_utc(),
                 'updated_at' => now_utc(),
             ]);
@@ -152,7 +152,7 @@ final class CartService
             Database::update('cart_items', [
                 'quantity' => min(self::MAX_QUANTITY, (int) $existing['quantity'] + $quantity),
                 'added_unit_paisa' => (int) $combo['price_paisa'],
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'updated_at' => now_utc(),
             ], ['id' => (int) $existing['id']]);
         } else {
@@ -166,7 +166,7 @@ final class CartService
                 'option_ids' => '',
                 'line_key' => $lineKey,
                 'added_unit_paisa' => (int) $combo['price_paisa'],
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'created_at' => now_utc(),
                 'updated_at' => now_utc(),
             ]);
@@ -192,7 +192,7 @@ final class CartService
                 'quantity' => $quantity === null ? (int) $line['quantity'] : max(1, min(self::MAX_QUANTITY, $quantity)),
                 'note' => $note === null ? $line['note'] : (trim($note) ?: null),
                 'added_unit_paisa' => (int) $combo['price_paisa'],
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'updated_at' => now_utc(),
             ], ['id' => $lineId]);
             return self::cart($userId);
@@ -220,7 +220,7 @@ final class CartService
                 Database::update('cart_items', [
                     'quantity' => min(self::MAX_QUANTITY, (int) $twin['quantity'] + $newQuantity),
                     'added_unit_paisa' => $unit,
-                    'price_accepted' => 1,
+                    'price_accepted' => true,
                     'updated_at' => now_utc(),
                 ], ['id' => (int) $twin['id']]);
                 Database::delete('cart_items', ['id' => $lineId]);
@@ -233,7 +233,7 @@ final class CartService
             'option_ids' => implode(',', $sortedIds),
             'line_key' => $lineKey,
             'added_unit_paisa' => $unit,
-            'price_accepted' => 1,
+            'price_accepted' => true,
             'updated_at' => now_utc(),
         ], ['id' => $lineId]);
         return self::cart($userId);
@@ -287,7 +287,7 @@ final class CartService
         foreach (self::cart($userId)['lines'] as $line) {
             Database::update('cart_items', [
                 'added_unit_paisa' => $line['unit_paisa'],
-                'price_accepted' => 1,
+                'price_accepted' => true,
                 'updated_at' => now_utc(),
             ], ['id' => (int) $line['id']]);
         }

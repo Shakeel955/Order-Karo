@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title">
+  <title id="title">Loaded fries illustration</title>
+  <defs><linearGradient id="fries" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFD75A"/><stop offset="1" stop-color="#E0962C"/></linearGradient></defs>
+  <ellipse cx="160" cy="212" rx="102" ry="17" fill="#201611" opacity=".16"/>
+  <path d="M80 119h160l-23 92H103z" fill="#C9483B"/>
+  <path d="M96 111h128l-14 79H110z" fill="#EF6A4D"/>
+  <g fill="url(#fries)" stroke="#D77A28" stroke-width="3">
+    <rect x="104" y="36" width="22" height="108" rx="8" transform="rotate(-10 115 90)"/>
+    <rect x="136" y="26" width="22" height="120" rx="8" transform="rotate(5 147 86)"/>
+    <rect x="169" y="32" width="22" height="112" rx="8" transform="rotate(12 180 88)"/>
+    <rect x="201" y="43" width="22" height="104" rx="8" transform="rotate(18 212 95)"/>
+  </g>
+  <g fill="#58A65A"><circle cx="127" cy="145" r="10"/><circle cx="168" cy="137" r="9"/><circle cx="207" cy="149" r="10"/></g>
+  <g fill="#FFF2C2"><circle cx="150" cy="161" r="7"/><circle cx="190" cy="170" r="7"/></g>
+</svg>

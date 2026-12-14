@@ -18,7 +18,7 @@ final class PurchasingService
     public static function suppliers(bool $includeInactive = false): array
     {
         $rows = Database::fetchAll(
-            'SELECT * FROM suppliers ' . ($includeInactive ? '' : 'WHERE is_active = 1') . ' ORDER BY name'
+            'SELECT * FROM suppliers ' . ($includeInactive ? '' : 'WHERE is_active = TRUE') . ' ORDER BY name'
         );
         foreach ($rows as &$row) {
             $row['items'] = Database::fetchAll(
@@ -46,7 +46,7 @@ final class PurchasingService
                 'name' => $name,
                 'contact' => trim((string) ($input['contact'] ?? '')) ?: null,
                 'payment_terms' => trim((string) ($input['payment_terms'] ?? '')) ?: null,
-                'is_active' => !isset($input['is_active']) || !empty($input['is_active']) ? 1 : 0,
+                'is_active' => !isset($input['is_active']) || !empty($input['is_active']),
                 'updated_at' => now_utc(),
             ];
             if ($id === null) {
@@ -59,9 +59,9 @@ final class PurchasingService
             }
             foreach (array_unique(array_map('intval', $stockItemIds)) as $stockId) {
                 if ($stockId > 0 && Database::exists('SELECT 1 FROM stock_items WHERE id = ?', [$stockId])) {
-                    Database::run(
-                        'INSERT IGNORE INTO supplier_items (supplier_id, stock_item_id) VALUES (?, ?)',
-                        [$id, $stockId]
+                    Database::insertIgnore(
+                        'supplier_items',
+                        ['supplier_id' => $id, 'stock_item_id' => $stockId]
                     );
                 }
             }
@@ -72,7 +72,7 @@ final class PurchasingService
 
     public static function setSupplierActive(int $id, bool $active, array $actor): void
     {
-        Database::update('suppliers', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('suppliers', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'supplier_restored' : 'supplier_deactivated', 'supplier', $id);
     }
 
@@ -136,7 +136,7 @@ final class PurchasingService
     /** $lines: [['stock_item_id','quantity'(units),'expected_unit_cost_paisa'], ...] */
     public static function createPurchaseOrder(int $supplierId, array $lines, ?string $note, array $actor): array
     {
-        if (!Database::exists('SELECT 1 FROM suppliers WHERE id = ? AND is_active = 1', [$supplierId])) {
+        if (!Database::exists('SELECT 1 FROM suppliers WHERE id = ? AND is_active = TRUE', [$supplierId])) {
             throw new DomainException('Choose an active supplier.');
         }
         $clean = self::cleanLines($lines);

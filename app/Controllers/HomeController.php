@@ -37,11 +37,16 @@ final class HomeController extends Controller
             'SELECT mi.id, mi.name, mi.name_ur, mi.description, mi.description_ur, mi.price_paisa, mi.thumb_path, mi.image_path, c.name AS category_name
              FROM menu_items mi
              JOIN menu_categories c ON c.id = mi.category_id
-             WHERE mi.is_active = 1 AND c.is_active = 1 AND c.is_hidden = 0 AND mi.manual_sold_out = 0 AND mi.auto_sold_out = 0 AND mi.availability <> \'counter_only\'
+             WHERE mi.is_active = TRUE AND c.is_active = TRUE AND c.is_hidden = FALSE AND mi.manual_sold_out = FALSE AND mi.auto_sold_out = FALSE AND mi.availability <> \'counter_only\'
              ORDER BY mi.sort_order LIMIT 5'
         );
+        $categories = Database::fetchAll(
+            'SELECT id, name FROM menu_categories
+             WHERE is_active = TRUE AND is_hidden = FALSE
+             ORDER BY sort_order, name'
+        );
         $tableFromLink = $request->query('table');
-        $validTable = $tableFromLink !== null && Database::exists('SELECT 1 FROM cafe_tables WHERE number = ? AND is_active = 1', [(string) $tableFromLink])
+        $validTable = $tableFromLink !== null && Database::exists('SELECT 1 FROM cafe_tables WHERE number = ? AND is_active = TRUE', [(string) $tableFromLink])
             ? (string) $tableFromLink : null;
         if ($validTable !== null) {
             \App\Core\Session::put('ordering_table', $validTable);
@@ -53,6 +58,7 @@ final class HomeController extends Controller
             'activeNav' => 'home',
             'lastOrder' => $lastOrder,
             'popular' => $popular,
+            'categories' => $categories,
             'tableFromLink' => $validTable,
             'walletBalance' => \App\Services\WalletService::balance($userId),
             'loyaltyPoints' => \App\Services\LoyaltyService::balance($userId),

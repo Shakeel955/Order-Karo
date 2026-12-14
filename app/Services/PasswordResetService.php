@@ -117,7 +117,7 @@ final class PasswordResetService
             }
             Database::update('users', [
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-                'must_change_password' => 0,
+                'must_change_password' => false,
                 'failed_sign_ins' => 0,
                 'locked_until' => null,
             ], ['id' => (int) $user['id']]);

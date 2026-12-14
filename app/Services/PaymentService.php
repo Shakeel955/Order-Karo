@@ -74,10 +74,11 @@ final class PaymentService
             throw new DomainException('That payment method does not exist.');
         }
         $name = payment_method_label($code);
-        Database::run(
-            'INSERT INTO payment_methods (code, name, is_enabled, sort_order) VALUES (?, ?, ?, ?)
-             ON DUPLICATE KEY UPDATE is_enabled = VALUES(is_enabled)',
-            [$code, $name, $enabled ? 1 : 0, array_search($code, self::METHODS, true)]
+        Database::upsert(
+            'payment_methods',
+            ['code' => $code, 'name' => $name, 'is_enabled' => $enabled, 'sort_order' => array_search($code, self::METHODS, true)],
+            ['code'],
+            ['is_enabled']
         );
         AuditLog::record('payment_method_' . ($enabled ? 'enabled' : 'disabled'), 'payment_method', $code);
     }
@@ -180,7 +181,7 @@ final class PaymentService
                 throw new DomainException('This payment attempt is no longer pending. Please start payment again.');
             }
             if ($confirmationType === 'manual') {
-                Database::update('orders', ['manual_confirmation' => 1], ['id' => (int) $order['id']]);
+                Database::update('orders', ['manual_confirmation' => true], ['id' => (int) $order['id']]);
             }
             $payment = self::byId((int) $fresh['id']);
             self::recordEvent($payment, 'paid', [

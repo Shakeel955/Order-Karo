@@ -38,7 +38,7 @@ final class StockService
     {
         $rows = Database::fetchAll(
             'SELECT s.*, COALESCE((SELECT SUM(m.quantity_milli) FROM stock_movements m WHERE m.stock_item_id = s.id), 0) AS on_hand_milli
-             FROM stock_items s ' . ($includeInactive ? '' : 'WHERE s.is_active = 1') . ' ORDER BY s.name'
+             FROM stock_items s ' . ($includeInactive ? '' : 'WHERE s.is_active = TRUE') . ' ORDER BY s.name'
         );
         foreach ($rows as &$row) {
             $row['on_hand_milli'] = (int) $row['on_hand_milli'];
@@ -82,7 +82,7 @@ final class StockService
             'name' => $name,
             'unit' => $unit,
             'low_threshold_milli' => self::toMilli($input['low_threshold']),
-            'is_perishable' => !empty($input['is_perishable']) ? 1 : 0,
+            'is_perishable' => !empty($input['is_perishable']),
             'updated_at' => now_utc(),
         ];
         return Database::transaction(function () use ($fields, $id, $actor, $input): int {
@@ -111,9 +111,9 @@ final class StockService
     public static function setItemActive(int $id, bool $active, array $actor): void
     {
         $item = self::item($id) ?? throw new DomainException('That stock item does not exist.');
-        Database::update('stock_items', ['is_active' => $active ? 1 : 0, 'updated_at' => now_utc()], ['id' => $id]);
+        Database::update('stock_items', ['is_active' => $active, 'updated_at' => now_utc()], ['id' => $id]);
         AuditLog::record($active ? 'stock_item_restored' : 'stock_item_deactivated', 'stock_item', $id,
-            ['is_active' => (int) $item['is_active']], ['is_active' => $active ? 1 : 0]);
+            ['is_active' => (int) $item['is_active']], ['is_active' => $active]);
     }
 
     public static function deleteItem(int $id, array $actor): void
@@ -291,7 +291,7 @@ final class StockService
                 Database::delete('recipe_ingredients', ['recipe_id' => $recipeId]);
             }
             foreach ($clean as $stockId => $milli) {
-                Database::insert('recipe_ingredients', [
+                Database::insertNoId('recipe_ingredients', [
                     'recipe_id' => $recipeId, 'stock_item_id' => $stockId, 'quantity_milli' => $milli,
                 ]);
             }
@@ -325,7 +325,7 @@ final class StockService
         Database::transaction(function () use ($optionId, $clean, $option): void {
             Database::delete('option_ingredients', ['option_id' => $optionId]);
             foreach ($clean as $stockId => $milli) {
-                Database::insert('option_ingredients', [
+                Database::insertNoId('option_ingredients', [
                     'option_id' => $optionId, 'stock_item_id' => $stockId, 'quantity_milli' => $milli,
                 ]);
             }
@@ -476,7 +476,7 @@ final class StockService
         }
         Database::update('orders', [
             'stock_deducted_at' => now_utc(),
-            'stock_problem' => $problem ? 1 : 0,
+            'stock_problem' => $problem,
         ], ['id' => $orderId]);
         if ($problem) {
             NotificationService::notifyAdmin(
@@ -569,7 +569,7 @@ final class StockService
      */
     public static function refreshAutoSoldOut(): void
     {
-        $items = Database::fetchAll('SELECT id, fulfilment_source, stock_item_id, auto_sold_out FROM menu_items WHERE is_active = 1');
+        $items = Database::fetchAll('SELECT id, fulfilment_source, stock_item_id, auto_sold_out FROM menu_items WHERE is_active = TRUE');
         foreach ($items as $item) {
             $soldOut = false;
             if ($item['fulfilment_source'] === 'inventory' && !empty($item['stock_item_id'])) {
@@ -584,7 +584,7 @@ final class StockService
                 }
             }
             if ((int) $item['auto_sold_out'] !== ($soldOut ? 1 : 0)) {
-                Database::update('menu_items', ['auto_sold_out' => $soldOut ? 1 : 0], ['id' => (int) $item['id']]);
+                Database::update('menu_items', ['auto_sold_out' => $soldOut], ['id' => (int) $item['id']]);
                 Events::push('menu.changed', ['menu_item_id' => (int) $item['id'], 'auto_sold_out' => $soldOut], 'all');
             }
         }

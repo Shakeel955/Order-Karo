@@ -23,26 +23,42 @@ final class Database
         return self::$pdo;
     }
 
+    public static function driver(): string
+    {
+        return strtolower((string) Env::get('DB_DRIVER', 'mysql'));
+    }
+
     /** Opens a connection. Without a database name it connects to the server only (used by setup). */
     public static function connect(?string $database = null): PDO
     {
-        $dsn = sprintf(
-            'mysql:host=%s;port=%s;charset=utf8mb4',
-            Env::get('DB_HOST', '127.0.0.1'),
-            Env::get('DB_PORT', '3306')
-        );
-        if ($database !== null && $database !== '') {
-            $dsn .= ';dbname=' . $database;
-        }
+        $driver = self::driver();
+        $database ??= (string) Env::get('DB_DATABASE', $driver === 'pgsql' ? 'postgres' : 'order_karo');
+        $dsn = $driver === 'pgsql'
+            ? sprintf(
+                'pgsql:host=%s;port=%s;dbname=%s;sslmode=%s',
+                Env::get('DB_HOST', '127.0.0.1'),
+                Env::get('DB_PORT', '5432'),
+                $database,
+                Env::get('DB_SSLMODE', 'require')
+            )
+            : sprintf(
+                'mysql:host=%s;port=%s;charset=utf8mb4',
+                Env::get('DB_HOST', '127.0.0.1'),
+                Env::get('DB_PORT', '3306')
+            ) . ($database !== '' ? ';dbname=' . $database : '');
         $pdo = new PDO($dsn, Env::get('DB_USERNAME', 'root'), (string) Env::get('DB_PASSWORD', ''), [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
+            PDO::ATTR_EMULATE_PREPARES => $driver === 'pgsql',
             PDO::ATTR_STRINGIFY_FETCHES => false,
         ]);
-        // XAMPP's MariaDB runs without strict mode. Turn it on so a bad value is rejected
-        // with an error instead of being silently cut or changed. Times are UTC (NFR-14).
-        $pdo->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION', time_zone = '+00:00'");
+        if ($driver === 'pgsql') {
+            $pdo->exec("SET TIME ZONE 'UTC'");
+        } else {
+            // XAMPP's MariaDB runs without strict mode. Turn it on so a bad value is rejected
+            // with an error instead of being silently cut or changed. Times are UTC (NFR-14).
+            $pdo->exec("SET SESSION sql_mode = 'STRICT_ALL_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION', time_zone = '+00:00'");
+        }
         return $pdo;
     }
 
@@ -91,6 +107,17 @@ final class Database
         return (int) self::value("SELECT EXISTS($sql)", $params) === 1;
     }
 
+    public static function tableExists(string $table): bool
+    {
+        if (self::driver() === 'pgsql') {
+            return self::exists(
+                "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ?",
+                [$table]
+            );
+        }
+        return self::value('SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?', [$table]) !== null;
+    }
+
     public static function insert(string $table, array $data): int
     {
         $sql = sprintf(
@@ -99,8 +126,62 @@ final class Database
             implode(', ', array_map(self::name(...), array_keys($data))),
             implode(', ', array_fill(0, count($data), '?'))
         );
+        if (self::driver() === 'pgsql') {
+            return (int) self::value($sql . ' RETURNING id', array_values($data));
+        }
         self::run($sql, array_values($data));
         return (int) self::pdo()->lastInsertId();
+    }
+
+    /** Inserts a row into a table without an identity/serial id column. */
+    public static function insertNoId(string $table, array $data): void
+    {
+        $columns = array_keys($data);
+        $sql = sprintf(
+            'INSERT INTO %s (%s) VALUES (%s)',
+            self::name($table),
+            implode(', ', array_map(self::name(...), $columns)),
+            implode(', ', array_fill(0, count($columns), '?'))
+        );
+        self::run($sql, array_values($data));
+    }
+
+    public static function insertIgnore(string $table, array $data): int
+    {
+        $columns = array_keys($data);
+        $sql = self::driver() === 'pgsql'
+            ? 'INSERT INTO ' . self::name($table) . ' (' . implode(', ', array_map(self::name(...), $columns))
+                . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ') ON CONFLICT DO NOTHING'
+            : 'INSERT IGNORE INTO ' . self::name($table) . ' (' . implode(', ', array_map(self::name(...), $columns))
+                . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+        return self::run($sql, array_values($data))->rowCount();
+    }
+
+    /** Inserts a row or updates the listed columns when the conflict key already exists. */
+    public static function upsert(
+        string $table,
+        array $data,
+        array $conflictColumns,
+        array $updateColumns
+    ): int {
+        $columns = array_keys($data);
+        $insert = 'INSERT INTO ' . self::name($table) . ' (' . implode(', ', array_map(self::name(...), $columns))
+            . ') VALUES (' . implode(', ', array_fill(0, count($columns), '?')) . ')';
+        if (self::driver() === 'pgsql') {
+            $updates = implode(', ', array_map(
+                fn (string $column): string => self::name($column) . ' = EXCLUDED.' . self::name($column),
+                $updateColumns
+            ));
+            $conflicts = implode(', ', array_map(self::name(...), $conflictColumns));
+            $sql = $insert . ' ON CONFLICT (' . $conflicts . ') DO UPDATE SET ' . $updates;
+        } else {
+            $updates = implode(', ', array_map(
+                fn (string $column): string => self::name($column) . ' = VALUES(' . self::name($column) . ')',
+                $updateColumns
+            ));
+            $sql = $insert . ' ON DUPLICATE KEY UPDATE ' . $updates;
+        }
+        return self::run($sql, array_values($data))->rowCount();
     }
 
     public static function update(string $table, array $data, array $where): int
@@ -185,6 +266,6 @@ final class Database
         if (!preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $identifier)) {
             throw new \InvalidArgumentException("Unsafe SQL identifier: $identifier");
         }
-        return '`' . $identifier . '`';
+        return self::driver() === 'pgsql' ? '"' . $identifier . '"' : '`' . $identifier . '`';
     }
 }

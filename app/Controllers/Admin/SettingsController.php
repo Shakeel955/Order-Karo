@@ -142,9 +142,9 @@ final class SettingsController extends Controller
                 continue;
             }
             Database::transaction(function () use ($method, $nowEnabled): void {
-                Database::update('login_methods', ['is_enabled' => $nowEnabled ? 1 : 0], ['code' => $method['code']]);
+                Database::update('login_methods', ['is_enabled' => $nowEnabled], ['code' => $method['code']]);
                 AuditLog::record('login_method_changed', 'login_method', $method['code'],
-                    ['is_enabled' => (int) $method['is_enabled']], ['is_enabled' => $nowEnabled ? 1 : 0]);
+                    ['is_enabled' => (int) $method['is_enabled']], ['is_enabled' => $nowEnabled]);
             });
         }
     }

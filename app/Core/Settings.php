@@ -54,10 +54,11 @@ final class Settings
                     continue;
                 }
                 $json = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
-                Database::run(
-                    'INSERT INTO settings (setting_key, setting_value, updated_by, updated_at) VALUES (?, ?, ?, ?)
-                     ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by), updated_at = VALUES(updated_at)',
-                    [$key, $json, Auth::id(), now_utc()]
+                Database::upsert(
+                    'settings',
+                    ['setting_key' => $key, 'setting_value' => $json, 'updated_by' => Auth::id(), 'updated_at' => now_utc()],
+                    ['setting_key'],
+                    ['setting_value', 'updated_by', 'updated_at']
                 );
                 AuditLog::record('settings_changed', 'setting', $key, ['value' => self::$values[$key]], ['value' => $value]);
                 self::$values[$key] = $value;

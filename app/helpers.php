@@ -196,6 +196,9 @@ function image_url(?string $path): ?string
     if ($path === null || $path === '') {
         return null;
     }
+    if (str_starts_with($path, 'assets/')) {
+        return url('/' . ltrim($path, '/'));
+    }
     $uploadUrl = rtrim((string) \App\Core\Env::get('UPLOAD_URL', '/uploads'), '/');
     if (preg_match('#^https?://#', $uploadUrl)) {
         return $uploadUrl . '/' . ltrim($path, '/');

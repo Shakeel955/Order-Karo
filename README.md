@@ -228,6 +228,43 @@ crontab -e
 * * * * * cd /srv/order-karo && docker compose run --rm jobs >> /var/log/order-karo-jobs.log 2>&1
 ```
 
+## Vercel + Supabase deployment
+
+The app can run on Vercel with the included community PHP runtime and use Supabase
+PostgreSQL. The existing PostgreSQL schema is in
+`database/migrations-pgsql/001_full_schema.sql`.
+
+1. Create a Supabase project and run that SQL file in the Supabase SQL Editor.
+2. In Vercel, import this folder and add these environment variables:
+   - `APP_ENV=production`
+   - `APP_DEBUG=false`
+   - `APP_BASE_PATH=` (empty)
+   - `APP_URL=https://your-project.vercel.app`
+   - `DB_DRIVER=pgsql`
+   - `DB_HOST=<Supabase host>`
+   - `DB_PORT=5432` (or `6543` for the Supabase transaction pooler)
+   - `DB_DATABASE=postgres`
+   - `DB_USERNAME=<Supabase database username>`
+   - `DB_PASSWORD=<Supabase database password>`
+   - `DB_SSLMODE=require`
+   - `PAYMENT_GATEWAY_SECRET=<long random secret>`
+   - `SESSION_COOKIE=orderkaro_session`
+3. Deploy. `vercel.json` routes requests through `api/index.php`, and
+   `public/index.php` serves the existing CSS, JavaScript and uploaded assets.
+4. Seed base data from a local terminal with the same Supabase variables:
+
+   ```bash
+   php scripts/seed.php
+   ```
+
+   Use `APP_ENV=production` for a production database; then create the first
+   Admin with `php scripts/create-admin.php`.
+
+Vercel serverless functions are ephemeral and have a read-only application
+filesystem. The database and sessions are already stored in Supabase, but
+menu-image uploads and backups require external storage (for example Supabase
+Storage or another object store) before they can be considered production-ready.
+
 ## Production database bootstrap
 
 ```bash

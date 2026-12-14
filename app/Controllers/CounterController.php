@@ -371,7 +371,7 @@ final class CounterController extends Controller
         $studentUserId = (int) $request->input('student_user_id', 0);
         if ($studentUserId <= 0 && $studentId !== '') {
             $student = Database::fetch(
-                "SELECT id, full_name FROM users WHERE student_id = ? AND role = 'customer' AND is_active = 1",
+                "SELECT id, full_name FROM users WHERE student_id = ? AND role = 'customer' AND is_active = TRUE",
                 [$studentId]
             );
             if ($student === null) {
@@ -582,7 +582,7 @@ final class CounterController extends Controller
         return Database::fetchAll(
             'SELECT t.number, a.name AS area_name FROM cafe_tables t
              LEFT JOIN table_areas a ON a.id = t.area_id
-             WHERE t.is_active = 1 ORDER BY a.sort_order, a.name, t.number'
+             WHERE t.is_active = TRUE ORDER BY a.sort_order, a.name, t.number'
         );
     }
 

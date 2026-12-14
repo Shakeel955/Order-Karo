@@ -490,7 +490,7 @@ final class AuthController extends Controller
         if ($error = UserService::checkPasswordPolicy((string) $input['password'], (string) $identifier)) {
             throw new \App\Core\ValidationException(['password' => $error], $input);
         }
-        Database::update('users', ['password_hash' => password_hash((string) $input['password'], PASSWORD_DEFAULT), 'must_change_password' => 0], ['id' => (int) $user['id']]);
+        Database::update('users', ['password_hash' => password_hash((string) $input['password'], PASSWORD_DEFAULT), 'must_change_password' => false], ['id' => (int) $user['id']]);
         Session::forget('pending_user_id');
         AuditLog::record('password_changed', 'user', (int) $user['id'], null, ['context' => 'first sign-in']);
         if ((string) $user['approval_status'] === 'pending') {

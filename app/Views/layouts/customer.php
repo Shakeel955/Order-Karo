@@ -28,7 +28,7 @@ $nav = [
 ];
 ?>
 <!doctype html>
-<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>">
+<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,10 +38,21 @@ $nav = [
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/customer.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="customer-page">
 <div class="customer-hero">
     <div class="brand"><span class="brand-name">ORDER KARO</span></div>
+    <div class="hero-mobile-actions" aria-label="<?= e(__('Quick actions')) ?>">
+        <a class="hero-icon" href="<?= e(url('/notifications')) ?>" aria-label="<?= e(__('Notifications')) ?>">
+            <?= icon('bell') ?>
+            <?php if ($unreadNotifications > 0): ?><span class="count-bubble count-bubble--alert"><?= e($unreadNotifications) ?></span><?php endif; ?>
+        </a>
+        <a class="hero-icon" href="<?= e(url('/cart')) ?>" aria-label="<?= e(__('Cart')) ?>">
+            <?= icon('box') ?>
+            <?php if ($cartCount > 0): ?><span class="count-bubble"><?= e($cartCount) ?></span><?php endif; ?>
+        </a>
+    </div>
     <div class="hero-copy">
         <h1 class="hero-title"><?= e($heroTitle ?? \App\Core\Clock::greeting() . ', ' . explode(' ', (string) ($user['full_name'] ?? ''))[0]) ?></h1>
         <p class="hero-sub"><?= e($heroSub ?? __('What would you like today?')) ?></p>

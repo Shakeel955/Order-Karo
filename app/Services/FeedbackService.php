@@ -61,7 +61,7 @@ final class FeedbackService
                 'user_id' => (int) $customer['id'],
                 'rating' => $rating,
                 'comment' => trim((string) $comment) ?: null,
-                'is_flagged' => $rating <= 2 ? 1 : 0,
+                'is_flagged' => $rating <= 2,
                 'created_at' => now_utc(),
             ]);
             foreach ($itemRatings as $orderItemId => $itemRating) {
@@ -106,7 +106,7 @@ final class FeedbackService
         return Database::fetchAll(
             'SELECT f.*, o.number AS order_number, o.public_id AS order_public_id, u.full_name AS customer_name
              FROM feedback f JOIN orders o ON o.id = f.order_id JOIN users u ON u.id = f.user_id '
-            . ($flaggedOnly ? 'WHERE f.is_flagged = 1 ' : '')
+            . ($flaggedOnly ? 'WHERE f.is_flagged = TRUE ' : '')
             . 'ORDER BY f.created_at DESC, f.id DESC LIMIT ' . (int) $limit
         );
     }
@@ -121,6 +121,6 @@ final class FeedbackService
 
     public static function flaggedCount(): int
     {
-        return (int) Database::value('SELECT COUNT(*) FROM feedback WHERE is_flagged = 1');
+        return (int) Database::value('SELECT COUNT(*) FROM feedback WHERE is_flagged = TRUE');
     }
 }
