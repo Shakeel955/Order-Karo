@@ -1,17 +1,74 @@
-/* Shared plain, gateway and secondary screens. */
+/* Plain, gateway, and secondary pages. */
 
-.brand { display: flex; align-items: center; gap: var(--space-2); }
-.brand-name { font-size: var(--text-small); font-weight: 800; letter-spacing: 0.18em; }
-.brand--side .brand-name { font-size: var(--text-body); }
+.brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
 
-.hero-cup { position: absolute; top: var(--space-5); inset-inline-end: var(--space-5); width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; }
-.cup-icon { width: 40px; height: 40px; fill: #E8A26B; }
+.brand-name {
+    font-size: var(--text-small);
+    font-weight: var(--weight-extrabold);
+    letter-spacing: 0.16em;
+}
 
-/* Gateway + plain pages */
-body { background: var(--ivory); }
-.gateway-page { max-width: 480px; margin: 48px auto; padding: 0 16px; }
-.gateway-card { border: 1px solid var(--border); box-shadow: var(--shadow-card); }
-.error-page { background: #F1F3EF; }
-.error-card { border: 1px solid var(--border); box-shadow: var(--shadow-dialog); }
-.gateway-card { text-align: start; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.brand--side .brand-name {
+    font-size: var(--text-body);
+}
+
+.hero-cup {
+    position: absolute;
+    inset-block-start: var(--space-5);
+    inset-inline-end: var(--space-5);
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    display: grid;
+    place-items: center;
+}
+
+.cup-icon {
+    width: 40px;
+    height: 40px;
+    fill: var(--primary-200);
+}
+
+body {
+    background: var(--color-bg);
+}
+
+.gateway-page {
+    width: min(calc(100% - var(--space-6)), 480px);
+    margin: var(--space-7) auto;
+}
+
+.gateway-card {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    text-align: start;
+}
+
+.error-page {
+    background: var(--color-bg-subtle);
+}
+
+.error-card {
+    border: 1px solid var(--color-border);
+    box-shadow: var(--shadow-dialog);
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+    .gateway-page {
+        margin-block: var(--space-5);
+    }
+}
