@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+storage/logs
+storage/backups
+storage/cache
+public/uploads
+node_modules
+vendor
+*.log

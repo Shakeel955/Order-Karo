@@ -1,0 +1,132 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+/**
+ * One incoming HTTP request. The path is relative to the folder the app is served from,
+ * so routes are written the same way whether the app runs at / or at /order-karo.
+ */
+final class Request
+{
+    public function __construct(
+        public readonly string $method,
+        public readonly string $path,
+        public readonly string $basePath,
+        public readonly array $query,
+        public readonly array $post,
+        public readonly array $files,
+        public readonly array $server,
+        public readonly array $cookies,
+        private readonly ?array $json = null,
+    ) {
+    }
+
+    public static function fromGlobals(): self
+    {
+        $server = $_SERVER;
+        $method = strtoupper((string) ($server['REQUEST_METHOD'] ?? 'GET'));
+        $path = parse_url((string) ($server['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
+        $path = is_string($path) ? rawurldecode($path) : '/';
+
+        // SCRIPT_NAME is /order-karo/index.php when Apache serves the app from a subfolder.
+        $scriptDir = str_replace('\\', '/', dirname((string) ($server['SCRIPT_NAME'] ?? '/index.php')));
+        $basePath = in_array($scriptDir, ['/', '.', '\\'], true) ? '' : rtrim($scriptDir, '/');
+        if ($basePath !== '' && str_starts_with(strtolower($path), strtolower($basePath))) {
+            $path = substr($path, strlen($basePath));
+        }
+        $path = '/' . trim($path, '/');
+
+        // HTML forms can only send GET and POST. A hidden _method field adds PUT, PATCH and DELETE.
+        if ($method === 'POST' && isset($_POST['_method'])) {
+            $override = strtoupper((string) $_POST['_method']);
+            if (in_array($override, ['PUT', 'PATCH', 'DELETE'], true)) {
+                $method = $override;
+            }
+        }
+
+        $json = null;
+        if (!in_array($method, ['GET', 'HEAD'], true)) {
+            $contentType = (string) ($server['CONTENT_TYPE'] ?? $server['HTTP_CONTENT_TYPE'] ?? '');
+            $raw = $_POST === [] || str_contains($contentType, 'json') ? (string) file_get_contents('php://input') : '';
+            if (trim($raw) !== '') {
+                $decoded = json_decode($raw, true);
+                $json = is_array($decoded) ? $decoded : null;
+            }
+        }
+
+        return new self($method, $path, $basePath, $_GET, $_POST, $_FILES, $server, $_COOKIE, $json);
+    }
+
+    /** A value from the JSON body, then the form, then the query string. */
+    public function input(string $key, mixed $default = null): mixed
+    {
+        return $this->json[$key] ?? $this->post[$key] ?? $this->query[$key] ?? $default;
+    }
+
+    public function query(string $key, mixed $default = null): mixed
+    {
+        return $this->query[$key] ?? $default;
+    }
+
+    public function all(): array
+    {
+        return array_merge($this->query, $this->post, $this->json ?? []);
+    }
+
+    public function only(array $keys): array
+    {
+        $all = $this->all();
+        return array_intersect_key($all, array_flip($keys));
+    }
+
+    /** An uploaded file, or null when none was chosen. */
+    public function file(string $key): ?array
+    {
+        $file = $this->files[$key] ?? null;
+        if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+            return null;
+        }
+        return $file;
+    }
+
+    public function header(string $name): ?string
+    {
+        $key = 'HTTP_' . strtoupper(str_replace('-', '_', $name));
+        $value = $this->server[$key] ?? null;
+        return $value === null ? null : (string) $value;
+    }
+
+    public function ip(): string
+    {
+        return (string) ($this->server['REMOTE_ADDR'] ?? '127.0.0.1');
+    }
+
+    public function userAgent(): string
+    {
+        return substr((string) ($this->server['HTTP_USER_AGENT'] ?? ''), 0, 255);
+    }
+
+    public function isApi(): bool
+    {
+        return str_starts_with($this->path, '/api/');
+    }
+
+    /** True when the caller is JavaScript and expects JSON back. */
+    public function wantsJson(): bool
+    {
+        return $this->isApi()
+            || str_contains((string) $this->header('Accept'), 'application/json')
+            || $this->header('X-Requested-With') === 'fetch';
+    }
+
+    public function isSecure(): bool
+    {
+        $https = (string) ($this->server['HTTPS'] ?? '');
+        $forwardedProto = strtolower(trim((string) ($this->server['HTTP_X_FORWARDED_PROTO'] ?? '')));
+        return ($https !== '' && $https !== 'off')
+            || (string) ($this->server['SERVER_PORT'] ?? '') === '443'
+            || str_starts_with($forwardedProto, 'https')
+            || Env::get('APP_ENV', 'development') === 'production';
+    }
+}

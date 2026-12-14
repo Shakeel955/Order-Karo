@@ -1,0 +1,17 @@
+/* Shared plain, gateway and secondary screens. */
+
+.brand { display: flex; align-items: center; gap: var(--space-2); }
+.brand-name { font-size: var(--text-small); font-weight: 800; letter-spacing: 0.18em; }
+.brand--side .brand-name { font-size: var(--text-body); }
+
+.hero-cup { position: absolute; top: var(--space-5); inset-inline-end: var(--space-5); width: 64px; height: 64px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); display: grid; place-items: center; }
+.cup-icon { width: 40px; height: 40px; fill: #E8A26B; }
+
+/* Gateway + plain pages */
+body { background: var(--ivory); }
+.gateway-page { max-width: 480px; margin: 48px auto; padding: 0 16px; }
+.gateway-card { border: 1px solid var(--border); box-shadow: var(--shadow-card); }
+.error-page { background: #F1F3EF; }
+.error-card { border: 1px solid var(--border); box-shadow: var(--shadow-dialog); }
+.gateway-card { text-align: start; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

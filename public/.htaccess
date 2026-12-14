@@ -1,0 +1,15 @@
+# Order Karo front controller.
+# Real files (CSS, JavaScript, images, uploads) are served as they are.
+# Every other address is handed to index.php.
+
+Options -Indexes -MultiViews
+RewriteEngine On
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.php [L,QSA]
+
+# Keep the directory listing off and private files private.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>

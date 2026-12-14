@@ -1,0 +1,20 @@
+<?php use App\Core\App; ?>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><?= e($status ?? 500) ?> · Order Karo</title>
+<link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
+</head>
+<body class="error-page">
+<main class="error-card">
+    <p class="error-code"><?= e((string) ($status ?? 500)) ?></p>
+    <h1><?= e($title ?? match ((int) ($status ?? 500)) { 401 => 'Please sign in', 403 => 'No access to this screen', 404 => 'Page not found', 405 => 'Wrong request type', default => 'Something went wrong' }) ?></h1>
+    <p><?= e($message ?? '') ?></p>
+    <p><a class="btn btn--primary" href="<?= e(App::url('/')) ?>">Back to the start</a></p>
+</main>
+</body>
+</html>

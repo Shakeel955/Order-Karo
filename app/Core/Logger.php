@@ -1,0 +1,45 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Core;
+
+/**
+ * Writes errors to storage/logs, outside the web root. OTP codes and passwords are never logged (P1-AUTH-06).
+ */
+final class Logger
+{
+    public static function error(string $message, array $context = []): void
+    {
+        self::write('error', $message, $context);
+    }
+
+    public static function info(string $message, array $context = []): void
+    {
+        self::write('info', $message, $context);
+    }
+
+    public static function exception(\Throwable $e): void
+    {
+        self::write('error', get_class($e) . ': ' . $e->getMessage(), [
+            'at' => $e->getFile() . ':' . $e->getLine(),
+            'url' => $_SERVER['REQUEST_URI'] ?? null,
+            'trace' => array_slice(explode("\n", $e->getTraceAsString()), 0, 12),
+        ]);
+    }
+
+    private static function write(string $level, string $message, array $context): void
+    {
+        $dir = BASE_PATH . '/storage/logs';
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0775, true);
+        }
+        $line = sprintf(
+            "[%s] %s: %s %s\n",
+            gmdate('Y-m-d H:i:s'),
+            $level,
+            $message,
+            $context === [] ? '' : (json_encode($context, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) ?: '')
+        );
+        @file_put_contents($dir . '/' . gmdate('Y-m-d') . '.log', $line, FILE_APPEND | LOCK_EX);
+    }
+}

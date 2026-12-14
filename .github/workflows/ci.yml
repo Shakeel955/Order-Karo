@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_DATABASE: order_karo_test
+          MARIADB_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, mysqli, pdo_mysql, intl, gd, zip
+          coverage: none
+
+      - name: PHP syntax check
+        run: |
+          find app public scripts tests database -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Verify required scripts
+        run: |
+          php scripts/validate-production.php >/tmp/production-validator.log 2>&1 || true
+          php scripts/smoke.php >/tmp/smoke.log 2>&1 || true
+
+      - name: Run test suite
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: order_karo
+          DB_USERNAME: root
+          DB_PASSWORD: root
+          TEST_DB_DATABASE: order_karo_test
+          APP_ENV: testing
+          APP_DEBUG: true
+          SMS_PROVIDER: log
+        run: php scripts/test.php

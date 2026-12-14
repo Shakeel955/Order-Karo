@@ -1,0 +1,63 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8099:80"
+    env_file:
+      - .env
+    environment:
+      APP_BASE_PATH: ""
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: order_karo
+      DB_USERNAME: orderkaro
+      DB_PASSWORD: orderkaro_local
+      MYSQLDUMP_PATH: /usr/bin/mysqldump
+      MYSQL_PATH: /usr/bin/mysql
+    volumes:
+      - uploads:/var/www/html/public/uploads
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  jobs:
+    build: .
+    env_file:
+      - .env
+    environment:
+      APP_BASE_PATH: ""
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: order_karo
+      DB_USERNAME: orderkaro
+      DB_PASSWORD: orderkaro_local
+    volumes:
+      - storage:/var/www/html/storage
+    depends_on:
+      db:
+        condition: service_healthy
+    entrypoint: ["php", "scripts/jobs.php"]
+    restart: "no"
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: order_karo
+      MARIADB_USER: orderkaro
+      MARIADB_PASSWORD: orderkaro_local
+      MARIADB_ROOT_PASSWORD: orderkaro_root_local
+    volumes:
+      - mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mariadb:
+  uploads:
+  storage:
