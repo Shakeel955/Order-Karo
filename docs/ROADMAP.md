@@ -210,7 +210,7 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 | 2 | Free persistent storage | Done 2026-12-17 (live on Vercel + Supabase; photo-survives-redeploy check pending owner confirmation) | |
 | 3 | Scheduler, monitoring, health | Code done 2026-12-17; owner steps in docs/PHASE3_STEPS.md | |
 | 3.5 | Design system and full redesign | Done except CSS dedupe and phone screenshots (2026-12-17): Bowl brand, Inter + Noto Nastaliq Urdu, three customer surfaces, alignment/spacing and contrast passes, Urdu strings | |
-| 4 | Manual payments with counter approval | Code done 2026-12-17; owner steps in docs/PHASE4_STEPS.md. To do: sound alert, invoice/NTN fields, optional kitchen-before-approval | |
+| 4 | Manual payments with counter approval | Done 2026-12-17 (live test by owner at the end); kitchen-before-approval setting deliberately not built, see docs/PHASE4_STEPS.md | |
 | 5 | Customer experience | Not started | |
 | 6 | Kitchen, counter, operations | Not started | |
 | 7 | ERP depth and data quality | Not started | |

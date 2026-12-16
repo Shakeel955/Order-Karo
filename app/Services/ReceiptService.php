@@ -60,9 +60,12 @@ final class ReceiptService
             'payment_method' => $paid['method'] ?? $order['payment_method'],
             'payment_method_label' => payment_method_label($paid['method'] ?? $order['payment_method']),
             'received_by' => $paid['confirmed_by_name'] ?? null,
-            'gateway_reference' => $paid['gateway_reference'] ?? null,
+            'gateway_reference' => $paid['gateway_reference'] ?? ($paid['txn_id'] ?? null),
             'amount_received_paisa' => $paid['amount_received_paisa'] ?? null,
             'change_due_paisa' => $paid['change_due_paisa'] ?? null,
+            'business_address' => (string) Settings::get('business_address'),
+            'ntn' => (string) Settings::get('business_ntn'),
+            'strn' => (string) Settings::get('business_strn'),
             'footer' => (string) Settings::get('receipt_footer'),
         ];
         $number = 'RCP-' . $order['number'] . '-' . gmdate('Ymd', strtotime((string) $order['placed_at'] . ' UTC'));

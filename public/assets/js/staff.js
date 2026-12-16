@@ -23,7 +23,7 @@
      * muted). Seen order ids persist in localStorage so a reload does not
      * beep again for the same order.
      */
-    const isCounter = window.location.pathname.includes('/counter');
+    const isCounter = window.location.pathname.includes('/counter') || window.location.pathname.includes('/admin/payments');
     if (isCounter) {
         const SEEN_KEY = 'ok-ready-seen';
         function seenIds() {
@@ -36,7 +36,7 @@
                 try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-100))); } catch (e) { /* ignore */ }
             }
         }
-        function visualAlert(event) {
+        function visualAlert(event, text) {
             let host = document.getElementById('staff-alerts');
             if (!host) {
                 host = document.createElement('div');
@@ -46,9 +46,11 @@
             }
             const number = (event.payload && event.payload.number) || ('#' + ((event.payload && event.payload.order_id) || ''));
             const el = document.createElement('p');
-            el.className = 'banner banner--success ready-alert';
+            el.className = 'banner ' + (text ? 'banner--warning' : 'banner--success') + ' ready-alert';
             el.setAttribute('role', 'alert');
-            el.innerHTML = '<span><strong>Order ' + OK.esc(number) + ' is Ready</strong> — hand it over at the counter.</span>';
+            el.innerHTML = text
+                ? '<span><strong>Payment to verify: order ' + OK.esc(number) + '</strong> — ' + OK.esc(text) + '</span>'
+                : '<span><strong>Order ' + OK.esc(number) + ' is Ready</strong> — hand it over at the counter.</span>';
             host.appendChild(el);
             setTimeout(() => { el.remove(); }, 30000);
         }
@@ -64,6 +66,14 @@
                 } else {
                     cursor = data.cursor;
                     (data.events || []).forEach((event) => {
+                        if (event.type === 'payment.submitted') {
+                            const pid = 'pay-' + ((event.payload && event.payload.payment_id) || event.id);
+                            if (seenIds().includes(pid)) return;
+                            remember(pid);
+                            OK.sound.beep('call');
+                            visualAlert(event, 'check the payment in the queue below.');
+                            return;
+                        }
                         if (event.type !== 'order.ready') return;
                         const id = String((event.payload && event.payload.order_id) || event.id);
                         if (seenIds().includes(id)) return;

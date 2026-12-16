@@ -14,5 +14,9 @@ Customers pay your own JazzCash or Easypaisa account, enter the transaction ID, 
 - A transaction ID can be used once per method. Proofs nobody checks within the setting "Submitted payment proof must be checked within" (default 60 min) are rejected automatically by the scheduler.
 - Screenshots are stored in the private bucket under `proofs/` and are visible only to counter staff and admins.
 
-## Not in this step
-Cash and card "pay at the counter" guidance already existed. Per-method totals in the shift report, staff wallet top-up and refund-to-wallet were built earlier. Sound alert for new proofs, invoice/NTN fields and the optional "send cash orders to kitchen before approval" setting are still to do.
+## Also included
+- The counter (and admin Payments page) beeps and shows a banner when a customer sends a transaction ID.
+- Settings now has Business address, NTN and STRN. When set they print on receipts (a receipt with an STRN is titled Sales tax invoice). A manual payment's transaction ID is printed as the payment reference.
+
+## Deliberately not built
+Sending cash orders to the kitchen before payment is approved. It would let food be made for an order that is never paid, so it needs your decision first.

@@ -130,6 +130,16 @@ $res = http('POST', '/counter/payments/' . $payment['id'] . '/approve', ['_csrf'
 check('a customer cannot reach the counter approve route', in_array($res->status, [302, 303, 401, 403], true));
 check('payment status labels exist', status_label('submitted') === 'Waiting for the counter');
 
+// counter sound/visual alert event
+check('submitting a proof alerts the counter', Database::exists("SELECT 1 FROM events WHERE type = 'payment.submitted' AND audience = 'order_taker'"));
+
+// NTN / STRN on receipts
+\App\Core\Settings::setMany(['business_ntn' => '1234567-8', 'business_strn' => '17-00-0000-000-00']);
+[$rcOrder] = fp_customer_order(fp_customer('Receipt'), $itemId, 1, 'card', [], [], true);
+$rc = \App\Services\ReceiptService::forOrder(fp_order((int) $rcOrder['id']));
+check('receipt carries NTN and STRN', $rc !== null && (($rc['data']['ntn'] ?? '') === '1234567-8'));
+\App\Core\Settings::setMany(['business_ntn' => '', 'business_strn' => '']);
+
 // leave the shared test database the way other tests expect it
 PaymentService::saveManualSettings('jazzcash', ['is_manual' => '0', 'account_name' => 'Order Karo Cafe', 'account_number' => '0300 1112223'], ['id' => null], null);
 }

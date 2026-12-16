@@ -430,6 +430,9 @@ final class PaymentService
         self::recordEvent($fresh, 'proof_submitted', ['txn_id' => $txnId, 'sender' => $digits, 'has_screenshot' => $proofKey !== null]);
         AuditLog::record('payment_proof_submitted', 'payment', (int) $fresh['id'], null, ['order_number' => $order['number'], 'method' => $fresh['method'], 'txn_id' => $txnId, 'amount_paisa' => (int) $fresh['amount_paisa']]);
         Events::orderChanged($order);
+        $alert = ['payment_id' => (int) $fresh['id'], 'number' => $order['number'], 'amount_paisa' => (int) $fresh['amount_paisa'], 'method' => $fresh['method']];
+        Events::push('payment.submitted', $alert, 'order_taker');
+        Events::push('payment.submitted', $alert, 'admin');
         return $fresh;
     }
 

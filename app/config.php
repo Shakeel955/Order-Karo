@@ -43,6 +43,9 @@ return [
         'max_awaiting_orders'      => [3, 'Awaiting-payment orders at once', 'orders', 1, 50],
         'api_rate_limit_per_minute' => [240, 'API calls per minute per account/IP', 'calls', 10, 10000],
         'receipt_footer'           => ['Thank you for ordering at Order Karo.', 'Receipt footer', '', 0, 120],
+        'business_address'     => ['', 'Business address (printed on receipts)', '', 0, 120],
+        'business_ntn'         => ['', 'NTN (printed on receipts)', '', 0, 20],
+        'business_strn'        => ['', 'STRN / sales tax number (printed on receipts)', '', 0, 20],
         // Phase 3: wallet, shifts, PIN, tax and discounts
         'wallet_topup_min_paisa'   => [10000, 'Wallet top-up minimum', 'paisa', 0, 100000000],
         'wallet_topup_max_paisa'   => [500000, 'Wallet top-up maximum', 'paisa', 0, 100000000],

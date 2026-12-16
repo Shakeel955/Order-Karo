@@ -9,7 +9,9 @@ $format = ($format ?? '80mm') === 'a4' ? 'a4' : '80mm';
 <article class="receipt-print receipt-print--<?= e($format) ?>" dir="ltr" lang="en">
     <header class="receipt-head">
         <h1><?= e($data['cafe_name'] ?? 'Order Karo') ?></h1>
-        <p>Receipt <?= e($receipt['number'] ?? '') ?></p>
+        <?php if (!empty($data['business_address'])): ?><p><?= e($data['business_address']) ?></p><?php endif; ?>
+        <?php if (!empty($data['ntn']) || !empty($data['strn'])): ?><p><?= !empty($data['ntn']) ? 'NTN ' . e($data['ntn']) : '' ?><?= !empty($data['ntn']) && !empty($data['strn']) ? ' · ' : '' ?><?= !empty($data['strn']) ? 'STRN ' . e($data['strn']) : '' ?></p><?php endif; ?>
+        <p><?= !empty($data['strn']) ? 'Sales tax invoice' : 'Receipt' ?> <?= e($receipt['number'] ?? '') ?></p>
         <p>Order <?= e($data['order_number'] ?? '') ?> · <?= e($data['date_time'] ?? '') ?></p>
         <p><?= e($data['customer_name'] ?? '') ?><?= !empty($data['table_number']) ? ' · Table ' . e($data['table_number']) : ' · Counter' ?> · <?= e($data['channel'] ?? '') ?></p>
         <?php if (!empty($data['is_preorder']) && !empty($data['scheduled_for'])): ?>
