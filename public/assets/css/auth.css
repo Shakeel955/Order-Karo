@@ -312,3 +312,9 @@
 .brand--mobile .brand-logo { width: 36px; height: 36px; border-radius: 10px; }
 .brand--mobile .brand-name { font-size: var(--text-h3); letter-spacing: -0.01em; }
 @media (min-width: 1024px) { .brand--mobile { display: none; } }
+
+/* Spacing pass: roomier desktop card, tappable helper links */
+@media (min-width: 1024px) { .auth-shell > .auth-panel, .auth-card { max-width: 480px; } }
+.auth-card .field-hint a { display: inline-block; padding-block: var(--space-2); }
+.auth-card h1 { overflow-wrap: anywhere; text-wrap: balance; }
+@media (min-width: 1024px) { .auth-content { max-width: 480px; } }
