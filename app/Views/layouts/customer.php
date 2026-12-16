@@ -39,6 +39,7 @@ $nav = [
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/customer.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/customer-ui.css')) ?>">
 </head>
 <body class="customer-page">
 <div class="customer-hero">
