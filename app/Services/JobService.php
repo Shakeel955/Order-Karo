@@ -16,7 +16,7 @@ use App\Core\Logger;
 final class JobService
 {
     private const OVERLAP_SECONDS = 120;
-    public const STALE_SECONDS = 1800;
+    public const STALE_SECONDS = 7200; // GitHub cron is best-effort and often late, so only call it stale after 2 hours
     private const KEEP_ERRORS = 2000;
     private const KEEP_DAYS = 30;
 
