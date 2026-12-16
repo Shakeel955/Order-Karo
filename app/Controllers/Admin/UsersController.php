@@ -46,7 +46,7 @@ final class UsersController extends Controller
     /** Shared list query with search and filters (ADM-07). */
     public static function search(string $q, string $role, string $status, int $page = 1, int $perPage = 20): array
     {
-        $where = ['1 = 1'];
+        $where = ['NOT ' . \App\Services\UserService::GUEST_SQL];
         $params = [];
         if ($q !== '') {
             $where[] = '(full_name LIKE ? OR student_id LIKE ? OR username LIKE ? OR mobile_number LIKE ?)';

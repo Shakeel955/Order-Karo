@@ -20,7 +20,18 @@ final class HomeController extends Controller
         if ($user !== null) {
             return $this->redirect(Auth::home((string) $user['role']));
         }
-        return $this->view('home/landing', ['cafeName' => \App\Core\Settings::get('cafe_name')]);
+        $preview = [];
+        try {
+            $preview = Database::fetchAll(
+                'SELECT mi.name, mi.name_ur, mi.price_paisa, mi.thumb_path, c.name AS category_name FROM menu_items mi
+                 JOIN menu_categories c ON c.id = mi.category_id
+                 WHERE mi.is_active = TRUE AND c.is_active = TRUE AND c.is_hidden = FALSE AND mi.manual_sold_out = FALSE AND mi.auto_sold_out = FALSE AND mi.availability <> \'counter_only\'
+                 ORDER BY mi.sort_order LIMIT 6'
+            );
+        } catch (\Throwable) {
+            $preview = [];
+        }
+        return $this->view('home/landing', ['cafeName' => \App\Core\Settings::get('cafe_name'), 'preview' => $preview, 'hours' => \App\Core\Settings::get('opening_hours')]);
     }
 
     /** Customer home: greeting, table or counter choice, order again, popular items. */

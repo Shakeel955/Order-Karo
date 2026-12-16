@@ -16,5 +16,11 @@
 6. Open `https://order-karo-woad.vercel.app/.well-known/assetlinks.json`: it should now show your package name. That makes the app open full screen without a browser bar.
 7. New release: rebuild, upload, change the version and link in Settings.
 
+## Guest ordering
+Scanning a table QR code when signed out now offers Order as guest (name optional, no password). Guests cannot pay from a wallet, are hidden from Admin > Users, and are deleted after a day if they never order. Turn it off with the setting Let guests order from a table QR code.
+
+## Landing page
+How it works, a menu preview and opening hours now show for signed-out visitors.
+
 ## Still to do in Phase 5
-Guest ordering from a table QR, Web Push for "order ready", the in-app "update available" notice, landing-page menu preview and opening hours, and the end-to-end test on a real Android phone and iPhone.
+Guest ordering from a table QR, Web Push for "order ready", the in-app "update available" notice, and the end-to-end test on a real Android phone and iPhone.

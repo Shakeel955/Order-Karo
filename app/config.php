@@ -46,6 +46,7 @@ return [
         'business_address'     => ['', 'Business address (printed on receipts)', '', 0, 120],
         'business_ntn'         => ['', 'NTN (printed on receipts)', '', 0, 20],
         'business_strn'        => ['', 'STRN / sales tax number (printed on receipts)', '', 0, 20],
+        'guest_ordering_enabled' => [true, 'Let guests order from a table QR code without an account', '', 0, 1],
         // Phase 5: customer Android app (APK) download details
         'app_apk_url'          => ['', 'Android app (APK) download link', '', 0, 300],
         'app_version'          => ['', 'Android app version, for example 1.0.0', '', 0, 20],

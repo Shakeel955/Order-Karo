@@ -18,6 +18,48 @@ use App\Core\Session;
  */
 final class UserService
 {
+    /** SQL that is true for a table-QR guest: a customer with no sign-in identifier at all. */
+    public const GUEST_SQL = "(role = 'customer' AND password_hash IS NULL AND student_id IS NULL AND username IS NULL AND email IS NULL AND mobile_number IS NULL)";
+
+    public static function isGuest(?array $user): bool
+    {
+        return $user !== null && ($user['role'] ?? '') === 'customer' && empty($user['password_hash']) && empty($user['student_id'])
+            && empty($user['username']) && empty($user['email']) && empty($user['mobile_number']);
+    }
+
+    /** A guest ordering from a table QR code (Phase 5): no password, no personal details, only a name for the counter to call out. */
+    public static function createGuest(string $name, string $tableNumber): array
+    {
+        $name = trim(preg_replace('/\s+/u', ' ', $name) ?? '');
+        $label = $name !== '' ? mb_substr($name, 0, 40) : 'Guest, table ' . $tableNumber;
+        $now = now_utc();
+        $id = Database::insert('users', [
+            'role' => 'customer', 'full_name' => $label, 'class_name' => 'Guest',
+            'approval_status' => 'approved', 'language' => \App\Core\I18n::locale(),
+            'created_at' => $now, 'updated_at' => $now,
+        ]);
+        return Database::fetch('SELECT * FROM users WHERE id = ?', [$id]);
+    }
+
+    /** Job: guests who never ordered are removed after a day; guests with orders stay (the orders need them). */
+    public static function purgeIdleGuests(): int
+    {
+        $ids = Database::fetchAll(
+            'SELECT id FROM users WHERE ' . self::GUEST_SQL . ' AND created_at < ? AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_user_id = users.id) LIMIT 200',
+            [\App\Core\Clock::addSeconds(-86400)]
+        );
+        $count = 0;
+        foreach ($ids as $row) {
+            try {
+                Database::run('DELETE FROM users WHERE id = ?', [(int) $row['id']]);
+                $count++;
+            } catch (\Throwable) {
+                // something still points at this guest; leave it
+            }
+        }
+        return $count;
+    }
+
     /** Finds a user by any login identifier. */
     public static function findByIdentifier(string $identifier): ?array
     {

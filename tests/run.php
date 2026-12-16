@@ -538,6 +538,7 @@ require __DIR__ . '/phase4_manual.php';
 run_phase4_manual_tests();
 require __DIR__ . '/phase5_pwa.php';
 run_phase5_pwa_tests();
+run_phase5_guest_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 

@@ -62,6 +62,7 @@ return [
 
     // Table link and QR landing (P2-QR-01): /t/A3
     ['GET', '/t/{number}', [TableLinkController::class, 'open']],
+    ['POST', '/t/{number}/guest', [TableLinkController::class, 'guest']],
 
     // Accounts and access
     ...$group('', ['guest' => true], [

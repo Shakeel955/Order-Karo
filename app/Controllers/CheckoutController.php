@@ -66,7 +66,7 @@ final class CheckoutController extends Controller
             'orderingMode' => Session::get('ordering_mode', Session::get('ordering_table') ? 'table' : 'counter'),
             'methods' => array_values(array_filter(
                 PaymentService::methods(),
-                fn (array $method) => (int) $method['is_enabled'] === 1
+                fn (array $method) => (int) $method['is_enabled'] === 1 && !(\App\Services\UserService::isGuest($user) && $method['code'] === 'wallet')
             )),
             'pricing' => $pricing,
             'pricingError' => $pricingError,
@@ -105,6 +105,9 @@ final class CheckoutController extends Controller
         $tableNumber = $mode === 'table' ? (string) $request->input('table_number', '') : null;
         $method = (string) $request->input('payment_method', 'cash');
         PaymentService::assertMethodEnabled($method);
+        if ($method === 'wallet' && \App\Services\UserService::isGuest($user)) {
+            throw new DomainException('Guests cannot pay from a wallet. Choose cash or another method, or create an account.');
+        }
         $scheduledFor = trim((string) $request->input('scheduled_for', ''));
         $isPreorder = $scheduledFor !== ''
             && filter_var($request->input('is_preorder', true), FILTER_VALIDATE_BOOLEAN);
