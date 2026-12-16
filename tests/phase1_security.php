@@ -87,7 +87,7 @@ function run_phase1_security_tests(): void
     // Other tests created real admins; switch them off so this test starts from a fresh install.
     foreach (\App\Core\Database::fetchAll("SELECT id, password_hash FROM users WHERE role = 'admin'") as $a) {
         if (!password_verify(\App\Services\Seeder::DEMO_PASSWORD, (string) $a['password_hash'])) {
-            \App\Core\Database::update('users', ['is_active' => 0], ['id' => $a['id']]);
+            \App\Core\Database::update('users', ['is_active' => false], ['id' => $a['id']]);
         }
     }
     putenv('FIRST_RUN_TOKEN=' . '');

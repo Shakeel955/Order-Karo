@@ -22,3 +22,4 @@ storage/reports/*
 !storage/reports/.gitkeep
 
 .vercel
+.env*

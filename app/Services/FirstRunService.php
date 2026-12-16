@@ -18,7 +18,7 @@ final class FirstRunService
     public static function demoAccounts(): array
     {
         $found = [];
-        foreach (Database::fetchAll('SELECT id, username, role, password_hash FROM users WHERE is_active = 1 AND password_hash IS NOT NULL') as $row) {
+        foreach (Database::fetchAll('SELECT id, username, role, password_hash FROM users WHERE is_active = TRUE AND password_hash IS NOT NULL') as $row) {
             if (password_verify(Seeder::DEMO_PASSWORD, (string) $row['password_hash'])) {
                 $found[] = $row;
             }
@@ -28,7 +28,7 @@ final class FirstRunService
 
     public static function hasRealAdmin(): bool
     {
-        foreach (Database::fetchAll("SELECT password_hash FROM users WHERE role = 'admin' AND is_active = 1") as $row) {
+        foreach (Database::fetchAll("SELECT password_hash FROM users WHERE role = 'admin' AND is_active = TRUE") as $row) {
             if ($row['password_hash'] === null || !password_verify(Seeder::DEMO_PASSWORD, (string) $row['password_hash'])) {
                 return true;
             }
@@ -67,7 +67,7 @@ final class FirstRunService
         // A demo account may hold the username (for example "admin"): retire it first.
         $demoIds = array_map(fn ($r) => (int) $r['id'], self::demoAccounts());
         if ($demoIds !== []) {
-            Database::run('UPDATE users SET is_active = 0, username = CONCAT(\'disabled-demo-\', id) WHERE id IN (' . implode(',', $demoIds) . ')');
+            Database::run('UPDATE users SET is_active = FALSE, username = CONCAT(\'disabled-demo-\', id) WHERE id IN (' . implode(',', $demoIds) . ')');
         }
         if (Database::exists('SELECT 1 FROM users WHERE username = ?', [$username])) {
             throw new DomainException('That username is already taken.');
@@ -78,9 +78,9 @@ final class FirstRunService
             'full_name' => trim($fullName),
             'username' => $username,
             'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-            'must_change_password' => 0,
+            'must_change_password' => false,
             'approval_status' => 'approved',
-            'is_active' => 1,
+            'is_active' => true,
             'created_at' => $now,
             'updated_at' => $now,
         ]);

@@ -3,3 +3,5 @@ docker-compose.yml
 *.zip
 storage/
 tests/
+.env.local
+.env
