@@ -529,3 +529,26 @@
 .staff-bar .staff-nav a:hover { color: var(--color-text-strong); background: transparent; }
 .staff-bar .staff-nav a[aria-current="page"] { color: var(--color-primary); border-bottom-color: var(--color-primary); background: transparent; }
 @media (max-width: 767px) { .staff-bar { padding-inline: var(--space-4); } .staff-bar .staff-nav { margin-inline: calc(var(--space-4) * -1); padding-inline: var(--space-4); } .staff-bar .staff-user { display: none; } }
+
+/* ---- Staff on phones: compact header, stacked forms, no clipped badges ----------------------- */
+@media (max-width: 767px) {
+    .staff-bar { gap: var(--space-2); padding-block: var(--space-2) 0; }
+    .staff-bar .staff-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-h3); }
+    .staff-bar .connection span { display: none; }
+    .staff-bar .btn--small { min-height: 36px; padding-inline: var(--space-3); }
+    .staff-main { padding: var(--space-3) var(--space-4) var(--space-6); }
+    .staff-main .row-between > span:last-child:not(.badge):not(.chip) { width: 100%; }
+    .staff-main .row-between > span:last-child .btn { flex: 1 1 calc(50% - var(--space-2)); text-align: center; }
+    .staff-main .search-form label { flex: 1 0 100%; }
+    .staff-main .search-form .btn { flex: 0 0 auto; }
+    .staff-main select { flex: 1 1 100%; }
+}
+@media (max-width: 767px) {
+    .staff-bar .staff-title { flex: 1 0 100%; }
+    .staff-bar .connection { margin-inline-end: auto; }
+}
+
+/* Section rhythm: headings get breathing room, first heading does not */
+.staff-main h2, .staff-main .section-title { margin-block: var(--space-5) var(--space-3); }
+.staff-main > :first-child, .staff-main [data-live-reload] > :first-child { margin-top: 0; }
+.staff-main .row-between + h2 { margin-top: var(--space-5); }

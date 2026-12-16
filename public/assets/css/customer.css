@@ -516,3 +516,9 @@
 /* Cart count sits on the tab icon */
 .bottom-nav__item { position: relative; }
 .bottom-nav__item .count-bubble { position: absolute; inset-block-start: 6px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; }
+
+/* Hero title never runs under the bell/cart buttons on phones */
+@media (max-width: 767px) {
+    .customer-hero .hero-title, .customer-hero .hero-sub { padding-inline-end: 104px; overflow-wrap: anywhere; }
+    .customer-hero .hero-title { line-height: 1.2; }
+}
