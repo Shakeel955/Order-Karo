@@ -324,3 +324,8 @@ select { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--co
     .table-wrap table { width: max-content; min-width: 100%; }
     .table-wrap th, .table-wrap td { white-space: nowrap; padding: var(--space-2) var(--space-3); }
 }
+
+/* Urdu: Nastaliq needs generous line height so the tall script is not clipped */
+html[lang="ur"] body { line-height: 1.9; }
+html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3, html[lang="ur"] .btn, html[lang="ur"] label { line-height: 1.8; }
+html[lang="ur"] .btn { padding-block: var(--space-2); }

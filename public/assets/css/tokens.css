@@ -1,5 +1,13 @@
 /* Inter (SIL Open Font License, see fonts/Inter-LICENSE.txt), self-hosted: no external font request. */
 @font-face {
+    font-family: "Noto Nastaliq Urdu";
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url("../fonts/noto-nastaliq-urdu-arabic-wght-normal.woff2") format("woff2");
+    unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0898-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+@font-face {
     font-family: "Inter";
     font-style: normal;
     font-weight: 100 900;
@@ -107,7 +115,7 @@
     --surface-raised: var(--color-surface-raised);
 
     /* Typography */
-    --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Inter", "Noto Nastaliq Urdu", "Helvetica Neue", Helvetica, Arial, "Segoe UI", system-ui, sans-serif;
     --font-display: var(--font-sans);
     --font: var(--font-sans);
     --text-caption: 0.75rem;
