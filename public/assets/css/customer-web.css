@@ -56,3 +56,7 @@
     html:not(.surface-app) .menu-card .favourite-form { inset-block-start: calc(var(--space-3) + var(--space-2)); inset-inline-end: calc(var(--space-3) + var(--space-2)); }
     html:not(.surface-app) .menu-thumb--icon { background: var(--color-primary-soft); color: var(--color-primary); }
 }
+
+@media (min-width: 1024px) {
+    html:not(.surface-app) .bottom-nav__item .count-bubble { position: static; margin-inline-start: var(--space-1); }
+}

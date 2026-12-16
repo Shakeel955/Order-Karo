@@ -503,3 +503,16 @@
 .account-card.language-switch { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--space-2); }
 .account-card.language-switch > span { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .account-card.language-switch .btn { min-height: 40px; padding-inline: var(--space-4); }
+
+/* Cart lines */
+.qty-form { display: flex; align-items: center; gap: var(--space-2); }
+.qty-form input[type="number"] { width: 72px; min-height: 44px; padding: 0 var(--space-2); text-align: center; font: var(--weight-bold) var(--text-body) var(--font); border: 1px solid var(--color-border-strong); border-radius: var(--radius-input); background: var(--color-surface); }
+.qty-form .btn { min-height: 44px; border-radius: var(--radius-pill); }
+.cart-bar .icon, .cart-bar { gap: var(--space-2); }
+
+/* Estimated wait: soft, not a warning */
+.wait-band { background: var(--color-primary-soft); color: var(--color-primary); border: 0; font-weight: var(--weight-medium); }
+
+/* Cart count sits on the tab icon */
+.bottom-nav__item { position: relative; }
+.bottom-nav__item .count-bubble { position: absolute; inset-block-start: 6px; inset-inline-start: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 4px; font-size: 10px; }

@@ -39,7 +39,7 @@ $sections = [
         'notifications' => ['/admin/notifications', 'bell', 'Notifications'],
         'backups' => ['/admin/backups', 'archive', 'Backups'],
         'errors' => ['/admin/errors', 'alert-circle', 'Errors'],
-        'security' => ['/admin/security', 'lock', 'Security'],
+        'security' => ['/admin/security', 'shield', 'Security'],
         'settings' => ['/admin/settings', 'settings', 'Settings'],
     ],
 ];
