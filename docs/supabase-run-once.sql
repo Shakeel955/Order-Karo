@@ -1,6 +1,9 @@
 -- Run once in Supabase: SQL Editor > New query > paste all > Run. Adds Phase 1 changes (two-factor, branch_id).
 -- Safe to review first; it only adds columns/tables and records itself in schema_migrations.
 
+-- The migration tracker table was never created on this database, so create it first.
+CREATE TABLE IF NOT EXISTS schema_migrations (version VARCHAR(190) NOT NULL, applied_at TIMESTAMP NOT NULL, PRIMARY KEY (version));
+
 -- 002: TOTP two-factor sign-in (authenticator app + recovery codes). Mirrors MySQL 012.
 
 ALTER TABLE users ADD COLUMN totp_secret VARCHAR(255) NULL;
@@ -33,4 +36,4 @@ CREATE INDEX "idx_stock_movements_branch" ON "stock_movements" (branch_id);
 CREATE INDEX "idx_expenses_branch" ON "expenses" (branch_id);
 CREATE INDEX "idx_shifts_branch" ON "shifts" (branch_id);
 
-INSERT INTO schema_migrations (version, applied_at) VALUES ('002_two_factor.sql', NOW()), ('003_branch_id.sql', NOW()) ON CONFLICT DO NOTHING;
+INSERT INTO schema_migrations (version, applied_at) VALUES ('001_full_schema.sql', NOW()), ('002_two_factor.sql', NOW()), ('003_branch_id.sql', NOW()) ON CONFLICT DO NOTHING;
