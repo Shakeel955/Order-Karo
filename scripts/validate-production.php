@@ -68,6 +68,9 @@ if ($smsProvider === 'log') {
 try {
     Database::value('SELECT 1');
     echo "DATABASE=connected\n";
+    if (\App\Services\FirstRunService::demoAccounts() !== []) {
+        $errors[] = 'Demo accounts with the published password are still active. Open /first-run (set FIRST_RUN_TOKEN) to create an admin and switch them off.';
+    }
 } catch (Throwable $e) {
     $errors[] = 'Database connection failed.';
 }

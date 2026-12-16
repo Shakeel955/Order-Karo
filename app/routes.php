@@ -60,6 +60,8 @@ return [
 
     // Accounts and access
     ...$group('', ['guest' => true], [
+        ['GET', '/first-run', [\App\Controllers\FirstRunController::class, 'form']],
+        ['POST', '/first-run', [\App\Controllers\FirstRunController::class, 'create']],
         ['GET', '/sign-in', [AuthController::class, 'signIn']],
         ['POST', '/sign-in', [AuthController::class, 'attemptSignIn']],
         ['POST', '/sign-in/otp', [AuthController::class, 'requestOtp']],

@@ -1,5 +1,9 @@
 RewriteEngine On
 
+# Never serve source, config or data files directly (only public/ is the web root).
+RewriteRule ^(\.env|\.git|app/|database/|storage/|scripts/|tests/|docs/|Documentation/|api/) - [F,L,NC]
+RewriteRule \.(sql|md|log|bak|zip|txt|docx|cmd|yml|env)$ - [F,L,NC]
+
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
