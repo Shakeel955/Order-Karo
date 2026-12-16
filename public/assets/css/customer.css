@@ -511,7 +511,7 @@
 .cart-bar .icon, .cart-bar { gap: var(--space-2); }
 
 /* Estimated wait: soft, not a warning */
-.wait-band { background: var(--color-primary-soft); color: var(--color-primary); border: 0; font-weight: var(--weight-medium); }
+.wait-band { background: var(--color-primary-soft); color: var(--color-primary-hover); border: 0; font-weight: var(--weight-medium); }
 
 /* Cart count sits on the tab icon */
 .bottom-nav__item { position: relative; }

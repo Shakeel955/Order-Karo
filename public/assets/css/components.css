@@ -329,3 +329,10 @@ select { min-height: 44px; padding: 0 var(--space-3); border: 1px solid var(--co
 html[lang="ur"] body { line-height: 1.9; }
 html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3, html[lang="ur"] .btn, html[lang="ur"] label { line-height: 1.8; }
 html[lang="ur"] .btn { padding-block: var(--space-2); }
+
+/* Contrast: placeholders and text on the soft brand tint meet 4.5:1 */
+::placeholder { color: var(--neutral-600); opacity: 0.85; }
+.is-active, .bottom-nav__item.is-active, .notification-card.is-unread a { color: var(--color-primary-hover); }
+html[lang="ur"] h1, html[lang="ur"] h2 { letter-spacing: 0; }
+html[lang="ur"] .landing h1 { line-height: 1.6; font-size: clamp(2rem, 8vw, 3.5rem); }
+html[lang="ur"] .landing__lead { line-height: 2.1; }
