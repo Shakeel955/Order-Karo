@@ -125,7 +125,7 @@ $v = $isEdit ? [
         </section>
     </div>
 </form>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 // Live preview before saving (ADM-02) plus a client-side size guard.
 document.getElementById('image').addEventListener('change', (event) => {
     const file = event.target.files[0];

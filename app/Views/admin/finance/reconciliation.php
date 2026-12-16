@@ -103,7 +103,7 @@ $expectedTotal = array_sum(array_map(fn (array $m) => (int) $m['expected_paisa']
     <?php else: ?>
         <p class="muted">Locking freezes this day: expenses dated <?= e($date) ?> can no longer be added, edited or deleted.</p>
         <form method="post" action="<?= e(url('/admin/finance/reconciliation/lock')) ?>" class="form-grid grid-2"
-              onsubmit="return OK.confirmDialog('Lock <?= e($date) ?>? This cannot be undone.')">
+              data-confirm="Lock <?= e($date) ?>? This cannot be undone.">
             <?= csrf_field() ?>
             <input type="hidden" name="date" value="<?= e($date) ?>">
             <div class="field"><label for="lock-note">Note (optional)</label><input type="text" id="lock-note" name="note" maxlength="300" placeholder="Counted and agreed with bank statement"></div>

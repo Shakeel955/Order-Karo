@@ -56,7 +56,7 @@ $scheduleFields = static function (?array $schedule) use ($reports, $days): void
                             <button class="btn btn--primary btn--small">Save schedule</button>
                         </form>
                     </details>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/reports/schedules/' . $schedule['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this report schedule? Generated files stay.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/reports/schedules/' . $schedule['id'] . '/delete')) ?>" data-confirm="Delete this report schedule? Generated files stay."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>
             </tr>
         <?php endforeach; ?>

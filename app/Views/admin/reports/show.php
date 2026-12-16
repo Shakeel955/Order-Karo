@@ -14,7 +14,7 @@ $totals = $totals ?? null;
         <a class="btn btn--secondary" href="<?= e(url('/admin/reports/' . $report . '/export?format=pdf&from=' . $from . '&to=' . $to)) ?>">PDF</a>
         <a class="btn btn--secondary" href="<?= e(url('/admin/reports/' . $report . '/export?format=xlsx&from=' . $from . '&to=' . $to)) ?>">Excel</a>
         <a class="btn btn--secondary" href="<?= e(url('/admin/reports/' . $report . '/export?format=csv&from=' . $from . '&to=' . $to)) ?>">CSV</a>
-        <button class="btn btn--ghost" type="button" onclick="window.print()">Print</button>
+        <button class="btn btn--ghost" type="button" data-print>Print</button>
         <a class="btn btn--ghost" href="<?= e(url('/admin/reports?from=' . $from . '&to=' . $to)) ?>">All reports</a>
     </div>
 </div>

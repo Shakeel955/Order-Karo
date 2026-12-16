@@ -19,7 +19,7 @@ $areas = $areas ?? [];
                         <td class="num"><?= (int) $area['table_count'] ?> tables</td>
                         <td>
                             <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($area['name']) ?>" style="width:130px"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
-                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this area? Only possible when no table uses it.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'] . '/delete')) ?>" data-confirm="Delete this area? Only possible when no table uses it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -63,7 +63,7 @@ $areas = $areas ?? [];
                             <?php else: ?>
                                 <form class="inline-form" method="post" action="<?= e(url('/admin/tables/' . $table['id'] . '/reactivate')) ?>"><?= csrf_field() ?><button class="linklike">Reactivate</button></form> ·
                             <?php endif; ?>
-                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/' . $table['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this table? Only possible when no order was ever placed at it.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/' . $table['id'] . '/delete')) ?>" data-confirm="Delete this table? Only possible when no order was ever placed at it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                         </td>
                     </tr>
                 <?php endforeach; ?>

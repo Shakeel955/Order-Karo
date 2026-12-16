@@ -19,7 +19,7 @@ foreach ($po['items'] ?? [] as $line) {
     · Created <?= e(\App\Core\Clock::format($po['created_at'])) ?><?= !empty($po['sent_at']) ? ' · Sent ' . e(\App\Core\Clock::format($po['sent_at'])) : '' ?></p>
     <?php if (!empty($po['note'])): ?><p class="muted">Note: <?= e($po['note']) ?></p><?php endif; ?></div>
     <div class="page-actions">
-        <button class="btn btn--primary" type="button" onclick="window.print()">Print PO</button>
+        <button class="btn btn--primary" type="button" data-print>Print PO</button>
         <a class="btn btn--ghost" href="<?= e(url('/admin/purchasing')) ?>">All purchasing</a>
     </div>
 </div>
@@ -65,14 +65,14 @@ foreach ($po['items'] ?? [] as $line) {
                 <button class="btn btn--primary">Mark as sent to supplier</button>
             </form>
             <form method="post" action="<?= e(url('/admin/purchasing/purchase-orders/' . $po['id'] . '/status')) ?>"
-                  onsubmit="return OK.confirmDialog('Cancel purchase order <?= e($po['number']) ?>?')">
+                  data-confirm="Cancel purchase order <?= e($po['number']) ?>?">
                 <?= csrf_field() ?><input type="hidden" name="status" value="cancelled">
                 <button class="btn btn--danger">Cancel purchase order</button>
             </form>
         </div>
     <?php elseif ($po['status'] === 'sent'): ?>
         <form method="post" action="<?= e(url('/admin/purchasing/purchase-orders/' . $po['id'] . '/status')) ?>"
-              onsubmit="return OK.confirmDialog('Cancel purchase order <?= e($po['number']) ?>?')">
+              data-confirm="Cancel purchase order <?= e($po['number']) ?>?">
             <?= csrf_field() ?><input type="hidden" name="status" value="cancelled">
             <button class="btn btn--danger">Cancel purchase order</button>
         </form>

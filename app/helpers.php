@@ -223,3 +223,9 @@ function ago(?string $utc): string
     $hours = intdiv($minutes, 60);
     return $hours < 24 ? $hours . ' h ago' : intdiv($hours, 24) . ' d ago';
 }
+
+/** Per-request nonce that lets our own inline <script> blocks run under the Content-Security-Policy. */
+function csp_nonce(): string
+{
+    return \App\Core\Csp::nonce();
+}

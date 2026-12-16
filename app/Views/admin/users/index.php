@@ -67,7 +67,7 @@ $qs = static fn (array $over = []): string => url('/admin/users?' . http_build_q
             <td>
                 <a href="<?= e(url('/admin/users/' . $user['id'])) ?>">Edit</a> ·
                 <?php if ((int) $user['is_active']): ?>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/deactivate')) ?>" onsubmit="return OK.confirmDialog('Deactivate this user? Their sessions end at once.')"><?= csrf_field() ?><button class="linklike">Deactivate</button></form> ·
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/deactivate')) ?>" data-confirm="Deactivate this user? Their sessions end at once."><?= csrf_field() ?><button class="linklike">Deactivate</button></form> ·
                 <?php else: ?>
                     <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/reactivate')) ?>"><?= csrf_field() ?><button class="linklike">Reactivate</button></form> ·
                 <?php endif; ?>
@@ -79,7 +79,7 @@ $qs = static fn (array $over = []): string => url('/admin/users?' . http_build_q
                     <a href="<?= e(url('/admin/finance/wallets/' . $user['id'])) ?>">Wallet</a> ·
                 <?php endif; ?>
                 <?php if (in_array($user['role'], ['order_taker', 'admin'], true)): ?>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/reset-pin')) ?>" onsubmit="return OK.confirmDialog('Reset this PIN? A new one is set at next use.')"><?= csrf_field() ?><button class="linklike">Reset PIN</button></form> ·
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/reset-pin')) ?>" data-confirm="Reset this PIN? A new one is set at next use."><?= csrf_field() ?><button class="linklike">Reset PIN</button></form> ·
                 <?php endif; ?>
                 <details>
                     <summary><?= !empty($user['order_blocked']) ? 'Unblock ordering' : 'Block ordering' ?></summary>
@@ -92,7 +92,7 @@ $qs = static fn (array $over = []): string => url('/admin/users?' . http_build_q
                         <button class="btn btn--secondary btn--small"><?= !empty($user['order_blocked']) ? 'Unblock ordering' : 'Block ordering' ?></button>
                     </form>
                 </details>
-                <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this user? Only possible when the account was never used.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                <form class="inline-form" method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/delete')) ?>" data-confirm="Delete this user? Only possible when the account was never used."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
             </td>
         </tr>
     <?php endforeach; ?>

@@ -92,7 +92,7 @@ $shortfall = $ownQuote !== null ? max(0, (int) $ownQuote['total_paisa'] - $walle
             </div>
             <button class="btn btn--primary btn--block"><?= e(__('Add item')) ?></button>
         </form>
-        <script>
+        <script nonce="<?= e(csp_nonce()) ?>">
         (function () {
             var groupsByItem = {};
             <?php foreach ($catalog as $category): foreach ($category['items'] as $item): ?>
@@ -133,7 +133,7 @@ $shortfall = $ownQuote !== null ? max(0, (int) $ownQuote['total_paisa'] - $walle
                 </p>
             <?php endif; ?>
             <form method="post" action="<?= e(url('/groups/' . $group['public_id'] . '/pay')) ?>"
-                  onsubmit="return OK.confirmDialog('<?= e(__('Pay your share from your wallet?')) ?>')">
+                  data-confirm="<?= e(__('Pay your share from your wallet?')) ?>">
                 <?= csrf_field() ?>
                 <button class="btn btn--primary btn--block" <?= $shortfall > 0 ? 'disabled' : '' ?>>
                     <?= e(__('Pay my share')) ?> · <?= e(money($ownQuote['total_paisa'])) ?>
@@ -148,7 +148,7 @@ $shortfall = $ownQuote !== null ? max(0, (int) $ownQuote['total_paisa'] - $walle
         <h2><?= e(__('Host actions')) ?></h2>
         <p class="muted"><?= e(__('Closing removes unpaid shares. Paid shares stay in the kitchen.')) ?></p>
         <form method="post" action="<?= e(url('/groups/' . $group['public_id'] . '/close')) ?>"
-              onsubmit="return OK.confirmDialog('<?= e(__('Close this group order? Unpaid shares will be removed.')) ?>')">
+              data-confirm="<?= e(__('Close this group order? Unpaid shares will be removed.')) ?>">
             <?= csrf_field() ?>
             <button class="btn btn--danger btn--block"><?= e(__('Close group order')) ?></button>
         </form>

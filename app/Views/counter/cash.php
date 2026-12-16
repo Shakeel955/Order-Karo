@@ -67,7 +67,7 @@ $cashBlocked = $shift === null || !$hasPin || $pinLocked;
                     <?php if ($cashBlocked): ?><p class="muted">Fix the shift/PIN point above first.</p><?php endif; ?>
                 </form>
             </section>
-            <script>
+            <script nonce="<?= e(csp_nonce()) ?>">
             (function () {
                 var due = parseInt(document.getElementById('amount-due').dataset.paisa, 10);
                 var input = document.getElementById('amount_received');

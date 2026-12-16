@@ -57,7 +57,7 @@ $isFavourite = !empty($isFavourite);
         </form>
     <?php endif; ?>
 </section>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
     var base = <?= (int) ($item['price_paisa'] ?? 0) ?>;
     var qty = document.getElementById('quantity');

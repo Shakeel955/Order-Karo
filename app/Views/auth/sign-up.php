@@ -57,7 +57,7 @@ $errors = \App\Core\View::errors();
     <?php endif; ?>
     <p class="auth-switch"><?= e(__('Already have an account?')) ?> <a href="<?= e(url('/sign-in')) ?>"><?= e(__('Sign in')) ?></a></p>
 </section>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 // Live password policy checklist (P1-AUTH-12): marks each rule as it is met.
 document.addEventListener('DOMContentLoaded', () => {
     const input = document.getElementById('password');

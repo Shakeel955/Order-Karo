@@ -245,5 +245,14 @@
         }, 1000);
     });
 
+    // Inline handlers are not allowed by the Content-Security-Policy: forms and buttons declare intent with data attributes.
+    document.addEventListener('submit', (event) => {
+        const message = event.target && event.target.getAttribute ? event.target.getAttribute('data-confirm') : null;
+        if (message && confirmDialog(message) === false) event.preventDefault();
+    }, true);
+    document.addEventListener('click', (event) => {
+        if (event.target.closest && event.target.closest('[data-print]')) window.print();
+    });
+
     window.OK = { esc, url, api, toast, confirmDialog, createPoller, submitForm, setConnection, sound };
 })();

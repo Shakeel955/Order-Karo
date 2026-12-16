@@ -36,7 +36,7 @@ $date = $date ?? '';
                 <?php if ($shift['status'] === 'open'): ?>
                 <details><summary>Force-close</summary>
                     <form method="post" action="<?= e(url('/admin/finance/shifts/' . $shift['id'] . '/force-close')) ?>" class="stack-small"
-                          onsubmit="return OK.confirmDialog('Force-close shift #<?= e($shift['id']) ?>? It cannot be reopened.')">
+                          data-confirm="Force-close shift #<?= e($shift['id']) ?>? It cannot be reopened.">
                         <?= csrf_field() ?>
                         <div class="field"><label>Reason * <input type="text" name="reason" required maxlength="300" placeholder="Taker left without closing"></label></div>
                         <div class="field"><label>Counted cash (Rs, blank = expected) <input type="text" name="counted_cash" inputmode="decimal"></label></div>

@@ -10,7 +10,7 @@ $format = $format ?? '80mm';
         <span>
             <a class="btn btn--ghost btn--small<?= $format === '80mm' ? ' is-active' : '' ?>" href="<?= e(url('/counter/orders/' . $order['id'] . '/receipt?format=80mm')) ?>">80mm</a>
             <a class="btn btn--ghost btn--small<?= $format === 'a4' ? ' is-active' : '' ?>" href="<?= e(url('/counter/orders/' . $order['id'] . '/receipt?format=a4')) ?>">A4</a>
-            <button type="button" class="btn btn--primary" onclick="window.print()">Print</button>
+            <button type="button" class="btn btn--primary" data-print>Print</button>
         </span>
     </div>
     <?= partial('partials/receipt-body', ['receipt' => $receipt, 'format' => $format]) ?>

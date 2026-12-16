@@ -165,7 +165,7 @@ $pricesIncludeTax = !empty($pricesIncludeTax);
         <p id="builder-result" role="status"></p>
     </aside>
 </div>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
     var lines = []; // {menu_item_id, option_ids, quantity, note, label, unit_paisa}
     var prices = {};

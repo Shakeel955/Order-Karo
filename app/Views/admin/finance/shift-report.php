@@ -8,7 +8,7 @@ $totals = $totals ?? [];
     <p class="muted"><?= e($shift['taker_name'] ?? '') ?> · Opened <?= e(\App\Core\Clock::format($shift['opened_at'] ?? null)) ?>
     <?= !empty($shift['closed_at']) ? '· Closed ' . e(\App\Core\Clock::format($shift['closed_at'])) : '· Still open' ?></p></div>
     <div class="page-actions">
-        <button class="btn btn--primary" type="button" onclick="window.print()">Print report</button>
+        <button class="btn btn--primary" type="button" data-print>Print report</button>
         <a class="btn btn--ghost" href="<?= e(url('/admin/finance/shifts')) ?>">All shifts</a>
     </div>
 </div>
@@ -50,7 +50,7 @@ $totals = $totals ?? [];
 <section class="card stack">
     <h2>Force-close this shift</h2>
     <form method="post" action="<?= e(url('/admin/finance/shifts/' . $shift['id'] . '/force-close')) ?>" class="form-grid grid-2"
-          onsubmit="return OK.confirmDialog('Force-close shift #<?= e($shift['id']) ?>? It cannot be reopened.')">
+          data-confirm="Force-close shift #<?= e($shift['id']) ?>? It cannot be reopened.">
         <?= csrf_field() ?>
         <div class="field"><label for="fc-reason">Reason *</label><input type="text" id="fc-reason" name="reason" required maxlength="300"></div>
         <div class="field"><label for="fc-counted">Counted cash (Rs, blank = expected)</label><input type="text" id="fc-counted" name="counted_cash" inputmode="decimal"></div>

@@ -10,6 +10,9 @@ Full suite on commit `edae04c` (tag `baseline`, local only): **533 passed, 0 fai
 | 2 | Tooling | Default `php` on PATH (8.5.10) has no `pdo_mysql`/`pdo_pgsql`; only XAMPP's PHP runs the tests. | Document in README (Phase 1) |
 | 3 | Dev machine | XAMPP MySQL on this PC will not start (`proxies_priv` incorrect file format). Not touched, to protect its existing data (`ecommerce_db`). | Owner decision |
 | 4 | Repo | Untracked duplicate `docs/Order Karo Roadmap.md` next to `docs/ROADMAP.md`. | Remove one |
+| 6 | Security | Permissions-Policy blocks the camera (`camera=()`); phone barcode scanning in Phase 6 needs `camera=(self)`. | Phase 6 |
+| 7 | Database | New Postgres migrations (002 two-factor, 003 branch_id) are written to mirror MySQL 012/013 but have not been run on a real Postgres/Supabase database from here. | Run on Supabase preview before merge |
+| 8 | Security | Inline `style=""` attributes remain, so `style-src` keeps `unsafe-inline` (scripts no longer do). | Phase 3.5 CSS rebuild |
 | 5 | Phase 0 | Live-site walk of all roles and the Supabase backup are not done (need owner sign-in / dashboard access; credentials are never entered by Claude). | Owner + Claude together |
 
 ## Done in Phase 0

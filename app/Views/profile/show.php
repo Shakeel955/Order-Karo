@@ -70,6 +70,10 @@ $unreadNotifications = (int) ($unreadNotifications ?? 0);
     </section>
 
     <section class="card">
+        <h2><?= e($tr('Two-step verification (authenticator app)')) ?></h2>
+        <p><a class="btn btn--ghost" href="<?= e(url('/profile/two-factor')) ?>"><?= e(App\Services\TwoFactorService::isEnabled($user) ? $tr('Two-step verification is on.') : $tr('Turn on')) ?></a></p>
+    </section>
+    <section class="card">
         <h2><?= e($tr('Password')) ?></h2>
         <form method="post" action="<?= e(url('/profile/password')) ?>" class="form-grid">
             <?= csrf_field() ?>

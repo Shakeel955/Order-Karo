@@ -68,7 +68,7 @@ $supplierFields = static function (?array $supplier) use ($stockItems): void {
                         </form>
                     </details>
                     <form class="inline-form" method="post" action="<?= e(url('/admin/purchasing/suppliers/' . $supplier['id'] . '/active')) ?>"><?= csrf_field() ?><input type="hidden" name="is_active" value="<?= (int) $supplier['is_active'] ? '0' : '1' ?>"><button class="linklike"><?= (int) $supplier['is_active'] ? 'Deactivate' : 'Restore' ?></button></form> ·
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/purchasing/suppliers/' . $supplier['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this supplier? Only possible with no purchase orders.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/purchasing/suppliers/' . $supplier['id'] . '/delete')) ?>" data-confirm="Delete this supplier? Only possible with no purchase orders."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -227,7 +227,7 @@ $supplierFields = static function (?array $supplier) use ($stockItems): void {
                 <td><?= e($batch['supplier_name'] ?? '—') ?></td>
                 <td><?= !empty($batch['written_off_at']) ? '<span class="badge badge--slate">Written off</span>' : '<span class="badge badge--olive">In stock</span>' ?></td>
                 <td><?php if (empty($batch['written_off_at'])): ?>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/batches/' . $batch['id'] . '/write-off')) ?>" onsubmit="return OK.confirmDialog('Write off the remaining quantity of this batch as expired wastage?')"><?= csrf_field() ?><button class="linklike linklike--danger">Write off</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/batches/' . $batch['id'] . '/write-off')) ?>" data-confirm="Write off the remaining quantity of this batch as expired wastage?"><?= csrf_field() ?><button class="linklike linklike--danger">Write off</button></form>
                 <?php endif; ?></td>
             </tr>
         <?php endforeach; ?>

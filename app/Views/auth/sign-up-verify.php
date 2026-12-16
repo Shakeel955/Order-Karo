@@ -35,7 +35,7 @@ $developmentCode = $developmentCode ?? '';
     </form>
     <p class="auth-switch">Wrong email? <a href="<?= e(url('/sign-up')) ?>">Change it</a></p>
 </section>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 // Countdown for the resend button.
 document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('resend-btn');

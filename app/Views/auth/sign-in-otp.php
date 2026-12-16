@@ -30,7 +30,7 @@ $developmentCode = $developmentCode ?? '';
     </form>
     <p class="auth-switch"><?= e(__('Not you?')) ?> <a href="<?= e(url('/sign-in')) ?>"><?= e(__('Back to sign in')) ?></a></p>
 </section>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 document.addEventListener('DOMContentLoaded', () => {
     const formatTime = (seconds) => {
         seconds = Math.max(0, seconds);
