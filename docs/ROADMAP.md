@@ -207,7 +207,7 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 |---|---|---|---|
 | 0 | Baseline and safety net | Done except live-site walk and Supabase backup (owner) | |
 | 1 | Security and launch blockers | Code done 2026-12-17; owner steps pending (Brevo key rotation, FIRST_RUN_TOKEN, APP_KEY, Google keys, run migrations 002/003 on Supabase) | |
-| 2 | Free persistent storage | Not started | |
+| 2 | Free persistent storage | Code done 2026-12-17; owner steps pending (create buckets, set env, redeploy check) | |
 | 3 | Scheduler, monitoring, health | Not started | |
 | 3.5 | Design system and full redesign | Not started | |
 | 4 | Manual payments with counter approval | Not started | |

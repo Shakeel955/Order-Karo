@@ -6,6 +6,7 @@ credentials.txt
 # Uploaded files and generated data
 public/uploads/*
 !public/uploads/.htaccess
+storage/private/*
 storage/logs/*
 storage/backups/*
 storage/cache/*

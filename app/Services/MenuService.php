@@ -757,32 +757,48 @@ final class MenuService
         if (($info['mime'] ?? '') !== ($mimeTypes[$extension] ?? '')) {
             throw new ValidationException(['image' => 'The file contents do not match its extension. Upload a real JPG, PNG or WebP image.'], []);
         }
-        $dir = (string) Config::get('uploads.dir');
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0775, true);
+        if ((int) $info[0] * (int) $info[1] > 25000000) {
+            throw new ValidationException(['image' => 'That image is too large in pixels. Resize it to under 25 megapixels and try again.'], []);
         }
+        // Work in the temp folder (Vercel has no persistent disk), then hand the files to the storage driver.
         $name = 'item-' . bin2hex(random_bytes(8)) . '.' . $extension;
-        if (!move_uploaded_file((string) $file['tmp_name'], "$dir/$name")) {
-            throw new DomainException('The image could not be saved. Check the uploads folder permissions.');
+        $work = sys_get_temp_dir() . '/' . $name;
+        if (!@move_uploaded_file((string) $file['tmp_name'], $work) && !@copy((string) $file['tmp_name'], $work)) {
+            throw new DomainException('The image could not be processed. Please try again.');
         }
+        $mime = $mimeTypes[$extension];
+        $storage = \App\Services\Storage\Storage::driver();
         $result = ['image_path' => $name, 'thumb_path' => null];
+        $thumbWork = null;
         if (function_exists('imagecreatetruecolor')) {
             try {
                 // Detail image capped at image_max_width; card thumb at thumb_width.
-                $detail = self::resized("$dir/$name", $extension, (int) Config::get('uploads.image_max_width'));
+                $detail = self::resized($work, $extension, (int) Config::get('uploads.image_max_width'));
                 if ($detail !== null && imagesx($detail) < $info[0]) {
-                    self::saveImage($detail, "$dir/$name", $extension);
+                    self::saveImage($detail, $work, $extension);
                 }
-                $thumb = self::resized("$dir/$name", $extension, (int) Config::get('uploads.thumb_width'));
+                $thumb = self::resized($work, $extension, (int) Config::get('uploads.thumb_width'));
                 if ($thumb !== null) {
-                    $thumbName = 'thumb-' . $name;
-                    self::saveImage($thumb, "$dir/$thumbName", $extension);
-                    if (is_file("$dir/$thumbName")) {
-                        $result['thumb_path'] = $thumbName;
-                    }
+                    $thumbWork = sys_get_temp_dir() . '/thumb-' . $name;
+                    self::saveImage($thumb, $thumbWork, $extension);
                 }
             } catch (\Throwable $e) {
                 Logger::error('Thumbnail failed: ' . $e->getMessage());
+            }
+        }
+        try {
+            $storage->put(\App\Services\Storage\StorageDriver::PUBLIC, $name, $work, $mime);
+            if ($thumbWork !== null && is_file($thumbWork)) {
+                $storage->put(\App\Services\Storage\StorageDriver::PUBLIC, 'thumb-' . $name, $thumbWork, $mime);
+                $result['thumb_path'] = 'thumb-' . $name;
+            }
+        } catch (\Throwable $e) {
+            Logger::error('Image storage failed: ' . $e->getMessage());
+            throw new DomainException('The image could not be saved. Please try again in a moment.');
+        } finally {
+            @unlink($work);
+            if ($thumbWork !== null) {
+                @unlink($thumbWork);
             }
         }
         return $result;

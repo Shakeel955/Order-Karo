@@ -13,6 +13,10 @@ Full suite on commit `edae04c` (tag `baseline`, local only): **533 passed, 0 fai
 | 6 | Security | Permissions-Policy blocks the camera (`camera=()`); phone barcode scanning in Phase 6 needs `camera=(self)`. | Phase 6 |
 | 7 | Database | New Postgres migrations (002 two-factor, 003 branch_id) are written to mirror MySQL 012/013 but have not been run on a real Postgres/Supabase database from here. | Run on Supabase preview before merge |
 | 8 | Security | Inline `style=""` attributes remain, so `style-src` keeps `unsafe-inline` (scripts no longer do). | Phase 3.5 CSS rebuild |
+| 9 | Storage | Generated report files (`storage/reports`) are still written to local disk; they move to private storage with the Phase 3 job endpoint. | Phase 3 |
+| 10 | Storage | PHP `gd` (thumbnails) availability on the Vercel PHP runtime is unverified; without it photos are stored at original size, no thumbnail. | Check on Vercel preview |
+| 11 | Backups | Retention was never applied before (`prune` was not called); fixed for private storage, local-disk backups still never pruned. | Phase 3 |
+| 12 | Backups | No scripted restore for the new logical backup format yet. | Phase 9 drill |
 | 5 | Phase 0 | Live-site walk of all roles and the Supabase backup are not done (need owner sign-in / dashboard access; credentials are never entered by Claude). | Owner + Claude together |
 
 ## Done in Phase 0

@@ -62,7 +62,7 @@ $openShifts = count(array_filter($shifts, fn (array $s) => $s['status'] === 'ope
                 <td><?= e($expense['category_name']) ?></td>
                 <td><?= e($expense['payee'] ?? '') ?><?= !empty($expense['description']) ? '<br><span class="muted">' . e($expense['description']) . '</span>' : '' ?></td>
                 <td class="num"><?= e(money($expense['amount_paisa'])) ?></td>
-                <td><?php if (!empty($expense['receipt_path'])): ?><a href="<?= e(url('/uploads/' . $expense['receipt_path'])) ?>">Photo</a><?php else: ?>—<?php endif; ?></td>
+                <td><?php if (!empty($expense['receipt_path'])): ?><a href="<?= e(str_starts_with((string) $expense['receipt_path'], 'receipts/') ? url('/admin/files?key=' . rawurlencode($expense['receipt_path'])) : url('/uploads/' . $expense['receipt_path'])) ?>">Photo</a><?php else: ?>—<?php endif; ?></td>
                 <td><?= e($expense['created_by_name'] ?? '—') ?></td>
                 <td>
                     <details><summary>Edit</summary>

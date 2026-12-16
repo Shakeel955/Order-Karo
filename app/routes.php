@@ -381,6 +381,7 @@ return [
         ['POST', '/insights/fraud/scan', [InsightsController::class, 'scanFraud']],
 
         ['GET', '/audit', [AuditController::class, 'index']],
+        ['GET', '/files', [\App\Controllers\Admin\FilesController::class, 'show']],
         ['GET', '/backups', [BackupsController::class, 'index']],
         ['POST', '/backups/run', [BackupsController::class, 'run']],
         ['GET', '/settings', [SettingsController::class, 'index']],

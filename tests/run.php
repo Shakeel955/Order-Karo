@@ -530,6 +530,8 @@ OrderService::cancelByCustomer($sara, OrderService::byId((int) $gatewayPayment['
 require __DIR__ . '/full_project.php';
 run_full_project_tests();
 
+require __DIR__ . '/phase2_storage.php';
+run_phase2_storage_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 

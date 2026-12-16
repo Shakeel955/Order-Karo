@@ -169,19 +169,20 @@ final class ExpenseService
         if ($extension === null) {
             throw new DomainException('The receipt photo must be a JPG, PNG or WebP image.');
         }
-        $dir = BASE_PATH . '/public/uploads/expenses';
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
         $name = 'expense-' . gmdate('YmdHis') . '-' . random_token(4) . '.' . $extension;
-        if (!move_uploaded_file((string) $file['tmp_name'], $dir . '/' . $name)) {
-            // Tests and CLI pass a plain file path.
-            if (!@rename((string) $file['tmp_name'], $dir . '/' . $name)
-                && !@copy((string) $file['tmp_name'], $dir . '/' . $name)) {
-                throw new DomainException('The receipt photo could not be saved.');
-            }
+        // Receipts are private: kept in private storage and opened only through the admin-checked /admin/files route.
+        $work = sys_get_temp_dir() . '/' . $name;
+        if (!@move_uploaded_file((string) $file['tmp_name'], $work) && !@copy((string) $file['tmp_name'], $work)) {
+            throw new DomainException('The receipt photo could not be saved.');
         }
-        return 'expenses/' . $name;
+        try {
+            \App\Services\Storage\Storage::driver()->put(\App\Services\Storage\StorageDriver::PRIVATE, 'receipts/' . $name, $work, $mime);
+        } catch (\Throwable $e) {
+            @unlink($work);
+            \App\Core\Logger::error('Receipt storage failed: ' . $e->getMessage());
+            throw new DomainException('The receipt photo could not be saved. Please try again.');
+        }
+        return 'receipts/' . $name;
     }
 
     /**
