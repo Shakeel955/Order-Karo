@@ -99,7 +99,9 @@ final class SupabaseStorage implements StorageDriver
     private function call(string $method, string $url, array $headers, ?string $body): array
     {
         $key = trim((string) Env::get('SUPABASE_SERVICE_KEY', ''));
-        $headers = array_merge(['Authorization: Bearer ' . $key, 'apikey: ' . $key], $headers);
+        // New-style keys (sb_secret_...) are not JWTs: send them only in apikey. Legacy service_role JWTs also go in Authorization.
+        $auth = str_starts_with($key, 'sb_') ? ['apikey: ' . $key] : ['Authorization: Bearer ' . $key, 'apikey: ' . $key];
+        $headers = array_merge($auth, $headers);
         if ($this->transport !== null) {
             return ($this->transport)($method, $url, $headers, $body);
         }

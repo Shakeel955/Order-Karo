@@ -49,6 +49,12 @@ function run_phase2_storage_tests(): void
     check('supabase upload goes to the public bucket with the service key', $c['method'] === 'POST'
         && $c['url'] === 'https://example.supabase.co/storage/v1/object/public-files/item-1.jpg'
         && in_array('Authorization: Bearer service-key-test', $c['headers'], true) && $c['body'] === 'data');
+    putenv('SUPABASE_SERVICE_KEY=sb_secret_test');
+    $tmp2 = tempnam(sys_get_temp_dir(), 'okt'); file_put_contents($tmp2, 'd');
+    $sb->put(StorageDriver::PRIVATE, 'backups/x.gz', $tmp2, 'application/gzip');
+    $h = $calls[count($calls) - 1]['headers'];
+    check('new-style sb_secret key is sent as apikey only', in_array('apikey: sb_secret_test', $h, true) && count(array_filter($h, fn ($x) => str_starts_with($x, 'Authorization'))) === 0);
+    putenv('SUPABASE_SERVICE_KEY=service-key-test');
     check('supabase upload removes the temp file', !is_file($tmp));
     check('supabase public url is permanent and direct', $sb->url(StorageDriver::PUBLIC, 'item-1.jpg') === 'https://example.supabase.co/storage/v1/object/public/public-files/item-1.jpg');
     check('supabase private url is a signed link', str_contains((string) $sb->url(StorageDriver::PRIVATE, 'backups/a.gz'), '/storage/v1/object/sign/private-files/backups/a.gz?token=abc'));
