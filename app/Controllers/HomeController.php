@@ -73,12 +73,17 @@ final class HomeController extends Controller
     {
         try {
             Database::value('SELECT 1');
+            // Scheduler: only counts as a problem when a run happened before and then stopped.
+            $jobs = Database::tableExists('job_runs') ? \App\Services\JobService::status() : ['state' => 'unknown', 'age_seconds' => null];
+            $stale = $jobs['state'] === 'stale';
             return $this->json([
-                'status' => 'ok',
-                'ok' => true,
+                'status' => $stale ? 'degraded' : 'ok',
+                'ok' => !$stale,
                 'database' => 'connected',
+                'jobs' => $jobs['state'],
+                'jobs_age_seconds' => $jobs['age_seconds'],
                 'time' => Clock::now(),
-            ]);
+            ], $stale ? 503 : 200);
         } catch (\Throwable $e) {
             return $this->json([
                 'status' => 'degraded',

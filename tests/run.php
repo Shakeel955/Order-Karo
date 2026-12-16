@@ -532,6 +532,8 @@ run_full_project_tests();
 
 require __DIR__ . '/phase2_storage.php';
 run_phase2_storage_tests();
+require __DIR__ . '/phase3_scheduler.php';
+run_phase3_scheduler_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 

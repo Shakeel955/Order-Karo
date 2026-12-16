@@ -45,5 +45,32 @@ final class Logger
         if ($level === 'error' && PHP_SAPI !== 'cli') {
             @file_put_contents('php://stderr', $line);
         }
+        if ($level === 'error') {
+            self::toDatabase($message, $context);
+        }
+    }
+
+    private static bool $busy = false;
+
+    /** Errors are also kept in the error_logs table so the admin can read them (Phase 3). Never throws. */
+    private static function toDatabase(string $message, array $context): void
+    {
+        if (self::$busy) {
+            return;
+        }
+        self::$busy = true;
+        try {
+            Database::insert('error_logs', [
+                'level' => 'error',
+                'message' => mb_substr($message, 0, 500),
+                'context' => $context === [] ? null : mb_substr((string) json_encode($context, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR), 0, 4000),
+                'url' => isset($_SERVER['REQUEST_URI']) ? mb_substr((string) $_SERVER['REQUEST_URI'], 0, 255) : null,
+                'created_at' => gmdate('Y-m-d H:i:s'),
+            ]);
+        } catch (\Throwable) {
+            // the log must never break the request (table missing, database down)
+        } finally {
+            self::$busy = false;
+        }
     }
 }

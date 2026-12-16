@@ -134,8 +134,12 @@ final class ReportsController extends Controller
             $this->notFound('That report file does not exist.');
         }
         $fileName = basename((string) $run['file_name']);
-        $path = BASE_PATH . '/storage/reports/' . $fileName;
-        if ($fileName === '' || !is_file($path)) {
+        $bytes = $fileName === '' ? null : \App\Services\Storage\Storage::driver()->read(\App\Services\Storage\StorageDriver::PRIVATE, 'reports/' . $fileName);
+        if ($bytes === null) {
+            $path = BASE_PATH . '/storage/reports/' . $fileName; // reports made before Phase 3
+            $bytes = $fileName !== '' && is_file($path) ? (string) file_get_contents($path) : null;
+        }
+        if ($bytes === null) {
             $this->notFound('That report file does not exist.');
         }
         $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
@@ -145,7 +149,7 @@ final class ReportsController extends Controller
             'csv' => 'text/csv; charset=UTF-8',
             default => 'application/octet-stream',
         };
-        return new Response((string) file_get_contents($path), 200, [
+        return new Response($bytes, 200, [
             'Content-Type' => $contentType,
             'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
         ]);

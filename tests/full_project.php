@@ -1417,17 +1417,17 @@ function fp_phase3_finance(): void
     );
     check('P3 due scheduled report generates a file and a run record',
         $ran >= 1 && $run !== null
-        && is_file(BASE_PATH . '/storage/reports/' . $run['file_name']));
+        && is_file(BASE_PATH . '/storage/private/reports/' . $run['file_name']));
     check('P3 scheduled CSV file carries the report',
         $run !== null
         && str_starts_with(
-            (string) file_get_contents(BASE_PATH . '/storage/reports/' . $run['file_name']),
+            (string) file_get_contents(BASE_PATH . '/storage/private/reports/' . $run['file_name']),
             "\xEF\xBB\xBF"
         ));
     check('P3 scheduled report does not run twice in one day',
         ReportService::runDueSchedules(new DateTime('now', new DateTimeZone('Asia/Karachi'))) === 0);
     if ($run !== null) {
-        @unlink(BASE_PATH . '/storage/reports/' . $run['file_name']);
+        @unlink(BASE_PATH . '/storage/private/reports/' . $run['file_name']);
     }
     ReportService::deleteSchedule($scheduleId, $admin);
     check('P3 scheduled report can be deleted',

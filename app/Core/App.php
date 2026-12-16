@@ -44,7 +44,10 @@ final class App
     {
         self::boot();
         self::handle(Request::fromGlobals())->send();
-        JobRunner::tick();
+        // Vercel has no persistent disk for the lock file: there the external scheduler calls /internal/jobs/run.
+        if ((string) (getenv('VERCEL') ?: '') === '') {
+            JobRunner::tick();
+        }
     }
 
     /** Starts the session and loads the signed-in user. */

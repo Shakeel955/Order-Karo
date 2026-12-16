@@ -1,0 +1,25 @@
+name: Scheduler
+
+# Free background jobs for Vercel (Hobby cron is once a day). GitHub runs this every 5 minutes at best.
+# Needs two repository secrets: SITE_URL (https://your-site, no trailing slash) and JOB_TOKEN (same value as in Vercel).
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+jobs:
+  run-jobs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run background jobs
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          JOB_TOKEN: ${{ secrets.JOB_TOKEN }}
+        run: |
+          test -n "$SITE_URL" && test -n "$JOB_TOKEN" || { echo "Set SITE_URL and JOB_TOKEN repository secrets"; exit 1; }
+          curl -fsS --max-time 60 --retry 2 -H "Authorization: Bearer $JOB_TOKEN" "$SITE_URL/internal/jobs/run"
+      - name: Health check (also keeps the free database awake)
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: curl -fsS --max-time 30 "$SITE_URL/health"

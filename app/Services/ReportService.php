@@ -526,12 +526,15 @@ final class ReportService
             'csv' => ExportService::csv($headers, $rows),
             default => ExportService::pdf($title, $headers, $rows, $from . ' to ' . $to),
         };
-        $dir = BASE_PATH . '/storage/reports';
-        if (!is_dir($dir)) {
-            mkdir($dir, 0775, true);
-        }
         $fileName = $schedule['report_key'] . '-' . $from . '-to-' . $to . '.' . $schedule['format'];
-        file_put_contents($dir . '/' . $fileName, $bytes);
+        // Private storage (local disk or Supabase), so reports survive on Vercel too.
+        $tmp = tempnam(sys_get_temp_dir(), 'rpt');
+        file_put_contents($tmp, $bytes);
+        try {
+            \App\Services\Storage\Storage::driver()->put(\App\Services\Storage\StorageDriver::PRIVATE, 'reports/' . $fileName, $tmp, 'application/octet-stream');
+        } finally {
+            @unlink($tmp);
+        }
         Database::insert('report_runs', [
             'schedule_id' => (int) $schedule['id'],
             'report_key' => $schedule['report_key'],

@@ -4,6 +4,9 @@
       "runtime": "vercel-php@0.7.4"
     }
   },
+  "crons": [
+    { "path": "/internal/jobs/run", "schedule": "0 3 * * *" }
+  ],
   "routes": [
     {
       "src": "/assets/(.*)",

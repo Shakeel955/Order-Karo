@@ -38,6 +38,8 @@ $sections = [
         'audit' => ['/admin/audit', 'shield', 'Audit and security'],
         'notifications' => ['/admin/notifications', 'bell', 'Notifications'],
         'backups' => ['/admin/backups', 'archive', 'Backups'],
+        'errors' => ['/admin/errors', 'alert-circle', 'Errors'],
+        'security' => ['/admin/security', 'lock', 'Security'],
         'settings' => ['/admin/settings', 'settings', 'Settings'],
     ],
 ];

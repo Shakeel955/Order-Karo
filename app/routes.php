@@ -54,6 +54,7 @@ $group = static function (string $prefix, array $options, array $routes): array 
 return [
     ['GET', '/', [HomeController::class, 'index']],
     ['GET', '/health', [HomeController::class, 'health']],
+    ['GET', '/internal/jobs/run', [\App\Controllers\JobsController::class, 'run']],
 
     // Table link and QR landing (P2-QR-01): /t/A3
     ['GET', '/t/{number}', [TableLinkController::class, 'open']],
@@ -383,6 +384,9 @@ return [
         ['GET', '/audit', [AuditController::class, 'index']],
         ['GET', '/security', [\App\Controllers\Admin\SecurityController::class, 'show']],
         ['POST', '/security/disable-demo', [\App\Controllers\Admin\SecurityController::class, 'disableDemo']],
+        ['GET', '/errors', [\App\Controllers\Admin\ErrorsController::class, 'index']],
+        ['POST', '/errors/clear', [\App\Controllers\Admin\ErrorsController::class, 'clear']],
+        ['POST', '/errors/run-jobs', [\App\Controllers\Admin\ErrorsController::class, 'runJobs']],
         ['GET', '/files', [\App\Controllers\Admin\FilesController::class, 'show']],
         ['GET', '/backups', [BackupsController::class, 'index']],
         ['POST', '/backups/run', [BackupsController::class, 'run']],
