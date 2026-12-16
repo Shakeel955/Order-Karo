@@ -32,7 +32,8 @@ final class Database
     public static function connect(?string $database = null): PDO
     {
         $driver = self::driver();
-        $database ??= (string) Env::get('DB_DATABASE', $driver === 'pgsql' ? 'postgres' : 'order_karo');
+        // null = server only. MySQL connects without a database; Postgres needs one, so it uses DB_DATABASE.
+        $database ??= $driver === 'pgsql' ? (string) Env::get('DB_DATABASE', 'postgres') : '';
         $dsn = $driver === 'pgsql'
             ? sprintf(
                 'pgsql:host=%s;port=%s;dbname=%s;sslmode=%s',
