@@ -1,7 +1,7 @@
 Dockerfile
 docker-compose.yml
 *.zip
-storage/
-tests/
+/storage/
+/tests/
 .env.local
 .env

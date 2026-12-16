@@ -41,5 +41,9 @@ final class Logger
             $context === [] ? '' : (json_encode($context, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR) ?: '')
         );
         @file_put_contents($dir . '/' . gmdate('Y-m-d') . '.log', $line, FILE_APPEND | LOCK_EX);
+        // Vercel has no writable disk: also send errors to stderr, which its runtime logs capture.
+        if ($level === 'error' && PHP_SAPI !== 'cli') {
+            @file_put_contents('php://stderr', $line);
+        }
     }
 }
