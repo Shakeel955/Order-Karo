@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 use App\Controllers\Admin\AuditController;
+use App\Controllers\ManualPaymentController;
 use App\Controllers\Admin\BackupsController;
 use App\Controllers\Admin\DashboardController;
 use App\Controllers\Admin\MenuController as AdminMenuController;
@@ -128,6 +129,8 @@ return [
         ['GET', '/orders/{token}', [OrdersController::class, 'show']],
         ['POST', '/orders/{token}/cancel', [OrdersController::class, 'cancel']],
         ['POST', '/orders/{token}/pay', [CheckoutController::class, 'payAgain']],
+        ['GET', '/orders/{token}/pay-manual', [ManualPaymentController::class, 'show']],
+        ['POST', '/orders/{token}/pay-manual', [ManualPaymentController::class, 'submit']],
         ['GET', '/payments/return', [CheckoutController::class, 'paymentReturn']],
         ['GET', '/menu/combos/{id}', [MenuController::class, 'combo']],
         ['POST', '/menu/items/{id}/favourite', [CustomerAccountController::class, 'toggleFavourite']],
@@ -182,6 +185,9 @@ return [
         ['GET', '/tables', [CounterController::class, 'tables']],
         ['GET', '/orders/{id}/receipt', [CounterController::class, 'receipt']],
         ['GET', '/offline', [CounterController::class, 'offline']],
+        ['GET', '/payments/{id}/proof', [ManualPaymentController::class, 'proof']],
+        ['POST', '/payments/{id}/approve', [ManualPaymentController::class, 'approve']],
+        ['POST', '/payments/{id}/reject', [ManualPaymentController::class, 'reject']],
     ]),
     ...$group('/api/counter', ['roles' => ['order_taker']], [
         ['POST', '/offline/sync', [CounterController::class, 'offlineSync']],
@@ -222,6 +228,7 @@ return [
     // Live event feed for every signed-in screen
     ['GET', '/api/live', [LiveController::class, 'poll'], ['roles' => ['customer', 'order_taker', 'kitchen_staff', 'admin']]],
 
+    ['GET', '/payments/qr/{method}', [ManualPaymentController::class, 'qr'], ['roles' => ['customer', 'order_taker', 'admin']]],
     // Admin console
     ['GET', '/admin', [DashboardController::class, 'index'], ['roles' => ['admin']]],
     ...$group('/admin', ['roles' => ['admin']], [
@@ -231,6 +238,10 @@ return [
         ['POST', '/orders/{token}/cancel', [AdminOrdersController::class, 'cancel']],
         ['POST', '/orders/{token}/complete', [AdminOrdersController::class, 'complete']],
         ['GET', '/payments', [AdminPaymentsController::class, 'index']],
+        ['GET', '/payments/{id}/proof', [ManualPaymentController::class, 'proof']],
+        ['POST', '/payments/{id}/approve', [ManualPaymentController::class, 'approve']],
+        ['POST', '/payments/{id}/reject', [ManualPaymentController::class, 'reject']],
+        ['POST', '/settings/manual-payments', [SettingsController::class, 'manualPayments']],
         ['GET', '/kitchen', [KitchenController::class, 'board']],
 
         ['GET', '/users', [UsersController::class, 'index']],

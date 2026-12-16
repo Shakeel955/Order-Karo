@@ -129,6 +129,9 @@ final class CheckoutController extends Controller
         } else {
             Session::put('ordering_mode', 'counter');
         }
+        if (PaymentService::isManual($method)) {
+            return $this->redirect('/orders/' . ($order['public_id']) . '/pay-manual', 'Send the exact amount, then enter your transaction ID so the counter can confirm it.', 'info');
+        }
         if (in_array($method, PaymentService::GATEWAY_METHODS, true)) {
             return $this->redirect('/gateway/mock/pay/' . $payment['gateway_reference']);
         }
@@ -161,6 +164,9 @@ final class CheckoutController extends Controller
                 'Order ' . $order['number'] . ' is paid from your wallet and confirmed.');
         }
         [, $payment] = PaymentService::retry($order, $method);
+        if (PaymentService::isManual($method)) {
+            return $this->redirect('/orders/' . ($order['public_id']) . '/pay-manual', 'Send the exact amount, then enter your transaction ID so the counter can confirm it.', 'info');
+        }
         if (in_array($method, PaymentService::GATEWAY_METHODS, true)) {
             return $this->redirect('/gateway/mock/pay/' . $payment['gateway_reference']);
         }

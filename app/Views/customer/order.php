@@ -99,6 +99,13 @@ $pricing = [
             <p class="muted"><?= e(__('Not paid yet. The kitchen starts once payment is confirmed.')) ?></p>
         <?php endif; ?>
         <?php foreach ($payments as $payment): ?>
+            <?php if (($payment['status'] ?? '') === 'submitted'): ?>
+                <p class="banner banner--info" role="status"><?= icon('clock') ?> <?= e(__('Payment sent. The counter is checking it.')) ?> <a href="<?= e(url('/orders/' . $order['public_id'] . '/pay-manual')) ?>"><?= e(__('View details')) ?></a></p>
+            <?php elseif (($payment['status'] ?? '') === 'pending' && \App\Services\PaymentService::isManual((string) $payment['method']) && in_array($order['status'], ['placed', 'awaiting_payment'], true)): ?>
+                <p class="banner banner--warning" role="alert"><?= icon('alert-circle') ?> <?= e(__('Send your payment, then enter the transaction ID.')) ?> <a href="<?= e(url('/orders/' . $order['public_id'] . '/pay-manual')) ?>"><?= e(__('Pay now')) ?></a></p>
+            <?php elseif (($payment['status'] ?? '') === 'rejected' && $paid === null): ?>
+                <p class="banner banner--warning" role="alert"><?= icon('alert-circle') ?> <?= e(__('Payment not accepted')) ?>: <?= e($payment['failure_reason'] ?? '') ?></p>
+            <?php endif; ?>
             <?php if (($payment['status'] ?? '') === 'pending_verification'): ?>
                 <p class="banner banner--warning" role="alert"><?= icon('clock') ?> <?= e(__('Payment pending verification')) ?> (<?= e(__(payment_method_label($payment['method']))) ?>). <?= e(__('Do not pay again — the cafe is checking with the gateway.')) ?></p>
             <?php endif; ?>

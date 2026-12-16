@@ -15,6 +15,10 @@ $tables = $tables ?? [];
 <div data-live-reload data-interval="10000">
     <?= partial('partials/staff-banners', ['messages' => $messages, 'handover' => $handover, 'acknowledgePath' => '/counter/acknowledge']) ?>
 
+    <?php if (($verify ?? []) !== []): ?>
+        <?= partial('partials/payments-to-verify', ['verify' => $verify, 'verifyBase' => '/counter']) ?>
+    <?php endif; ?>
+
     <?php foreach ($reports as $report): ?>
         <div class="banner banner--message"><?= icon('alert-circle') ?>
             <span>Kitchen cannot make <strong><?= e($report['item_name']) ?></strong>: <?= e($report['reason']) ?>

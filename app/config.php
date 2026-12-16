@@ -24,6 +24,7 @@ return [
         'cafe_name'                => ['Order Karo', 'Cafe name', '', 2, 60],
         'order_number_prefix'      => ['A', 'Order number prefix', '', 1, 3],
         'unpaid_expiry_minutes'    => [20, 'Unpaid order expires after', 'min', 1, 1440],
+        'payment_verify_minutes'   => [60, 'Submitted payment proof must be checked within', 'min', 5, 1440],
         'unpaid_alert_minutes'     => [10, 'Unpaid alert after', 'min', 1, 1440],
         'preorder_queue_minutes'   => [15, 'Pre-order enters kitchen', 'min before', 0, 240],
         'customer_session_minutes' => [30, 'Customer session', 'min', 5, 1440],

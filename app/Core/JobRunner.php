@@ -48,7 +48,7 @@ final class JobRunner
             'expired' => 0, 'alerts' => 0, 'events_pruned' => 0,
             'preorders_released' => 0, 'expiry_alerts' => 0,
             'loyalty_expired' => 0, 'reports_generated' => 0,
-            'verifications_resolved' => 0, 'groups_closed' => 0,
+            'verifications_resolved' => 0, 'payments_expired' => 0, 'groups_closed' => 0,
             'long_shifts' => 0, 'fraud_flags' => 0,
         ];
         if (Database::tableExists('orders') && class_exists(\App\Services\OrderService::class)) {
@@ -64,6 +64,7 @@ final class JobRunner
             'loyalty_expired' => fn () => \App\Services\LoyaltyService::expirePoints(),
             'reports_generated' => fn () => \App\Services\ReportService::runDueSchedules(),
             'verifications_resolved' => fn () => \App\Services\PaymentService::resolvePendingVerifications(),
+            'payments_expired' => fn () => \App\Services\PaymentService::expireSubmitted(),
             'groups_closed' => fn () => \App\Services\GroupOrderService::autoCloseIdle(),
             'long_shifts' => fn () => \App\Services\ShiftService::alertLongShifts(),
             'fraud_flags' => fn () => \App\Services\InsightService::scanFraud(),

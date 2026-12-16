@@ -105,6 +105,18 @@ final class SettingsController extends Controller
         return $this->redirect('/admin/settings', 'Payment methods saved. Switched-off methods disappear from checkout at once.');
     }
 
+    public function manualPayments(Request $request): Response
+    {
+        $admin = Auth::require(['admin']);
+        $method = (string) $request->input('method', '');
+        $qrKey = null;
+        if (($file = $request->file('qr')) !== null) {
+            $qrKey = PaymentService::storeProof($file, 'qr');
+        }
+        PaymentService::saveManualSettings($method, $request->all(), $admin, $qrKey);
+        return $this->redirect('/admin/settings', payment_method_label($method) . ' account details saved.');
+    }
+
     /** Opening hours arrive as open_0..open_6 / close_0..close_6 / closed_0..closed_6. */
     private static function openingHours(array $input, array &$errors): ?array
     {

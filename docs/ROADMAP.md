@@ -209,8 +209,8 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 | 1 | Security and launch blockers | Done 2026-12-17 (live; Google keys and 2FA enrolment still owner tasks) | |
 | 2 | Free persistent storage | Done 2026-12-17 (live on Vercel + Supabase; photo-survives-redeploy check pending owner confirmation) | |
 | 3 | Scheduler, monitoring, health | Code done 2026-12-17; owner steps in docs/PHASE3_STEPS.md | |
-| 3.5 | Design system and full redesign | In progress 2026-12-17: Bowl brand, palette, Inter, three customer surfaces (desktop, mobile web, app) on one clean CSS base; cart/checkout/orders re-check, staff and admin screens, Urdu font remaining | |
-| 4 | Manual payments with counter approval | Not started | |
+| 3.5 | Design system and full redesign | Done except CSS dedupe and phone screenshots (2026-12-17): Bowl brand, Inter + Noto Nastaliq Urdu, three customer surfaces, alignment/spacing and contrast passes, Urdu strings | |
+| 4 | Manual payments with counter approval | Code done 2026-12-17; owner steps in docs/PHASE4_STEPS.md. To do: sound alert, invoice/NTN fields, optional kitchen-before-approval | |
 | 5 | Customer experience | Not started | |
 | 6 | Kitchen, counter, operations | Not started | |
 | 7 | ERP depth and data quality | Not started | |

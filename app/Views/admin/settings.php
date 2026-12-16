@@ -114,3 +114,21 @@ $methodLabels = [
     </section>
     <button class="btn btn--primary">Save payment methods</button>
 </form>
+
+<?php foreach (['jazzcash', 'easypaisa'] as $manualCode): $md = \App\Services\PaymentService::manualDetails($manualCode); ?>
+<form method="post" action="<?= e(url('/admin/settings/manual-payments')) ?>" enctype="multipart/form-data" class="stack">
+    <?= csrf_field() ?>
+    <input type="hidden" name="method" value="<?= e($manualCode) ?>">
+    <section class="card stack">
+        <h2><?= e(payment_method_label($manualCode)) ?> — manual payments</h2>
+        <p class="muted">Customers send money to your own account and enter the transaction ID. The counter checks it and approves. No payment gateway needed.</p>
+        <label class="option-row"><input type="checkbox" name="is_manual" value="1" <?= checked($md['is_manual']) ?>><span>Use manual payments for <?= e(payment_method_label($manualCode)) ?></span></label>
+        <div class="field"><label for="an-<?= e($manualCode) ?>">Account name</label><input id="an-<?= e($manualCode) ?>" name="account_name" value="<?= e($md['account_name']) ?>" maxlength="100"></div>
+        <div class="field"><label for="ac-<?= e($manualCode) ?>">Account number</label><input id="ac-<?= e($manualCode) ?>" name="account_number" value="<?= e($md['account_number']) ?>" maxlength="40" inputmode="tel"></div>
+        <div class="field"><label for="qr-<?= e($manualCode) ?>">QR code image <span class="muted">(optional, JPG/PNG/WebP)</span></label><input id="qr-<?= e($manualCode) ?>" type="file" name="qr" accept="image/jpeg,image/png,image/webp"><?php if ($md['qr_key'] !== ''): ?><p class="muted">A QR code is saved. Upload another to replace it.</p><?php endif; ?></div>
+        <div class="field"><label for="ie-<?= e($manualCode) ?>">Instructions (English)</label><textarea id="ie-<?= e($manualCode) ?>" name="instructions_en" rows="3" maxlength="1000"><?= e($md['instructions_en']) ?></textarea></div>
+        <div class="field"><label for="iu-<?= e($manualCode) ?>">Instructions (Urdu)</label><textarea id="iu-<?= e($manualCode) ?>" name="instructions_ur" rows="3" maxlength="1000" dir="rtl"><?= e($md['instructions_ur']) ?></textarea></div>
+    </section>
+    <button class="btn btn--primary">Save <?= e(payment_method_label($manualCode)) ?> details</button>
+</form>
+<?php endforeach; ?>

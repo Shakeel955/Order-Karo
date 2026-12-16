@@ -522,3 +522,12 @@
     .customer-hero .hero-title, .customer-hero .hero-sub { padding-inline-end: 104px; overflow-wrap: anywhere; }
     .customer-hero .hero-title { line-height: 1.2; }
 }
+
+/* Manual payment page */
+.pay-amount { font-size: 2rem; font-weight: var(--weight-bold); margin: 0; }
+.pay-account { display: grid; gap: var(--space-2); margin: 0; }
+.pay-account > div { display: flex; justify-content: space-between; gap: var(--space-3); padding-block: var(--space-2); border-bottom: 1px solid var(--color-border); }
+.pay-account dt { color: var(--color-text-muted); }
+.pay-account dd { margin: 0; font-weight: var(--weight-medium); text-align: end; overflow-wrap: anywhere; }
+.pay-number { font-size: 1.15rem; letter-spacing: 0.04em; user-select: all; }
+.pay-qr { align-self: center; border-radius: var(--radius-card); border: 1px solid var(--color-border); }

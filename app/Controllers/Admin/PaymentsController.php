@@ -26,6 +26,7 @@ final class PaymentsController extends Controller
         return $this->view('admin/payments/index', [
             'activeNav' => 'payments',
             'title' => 'Payments',
+            'verify' => PaymentService::awaitingVerification(),
             'payments' => $result['rows'],
             'totals' => $result['totals'],
             'filters' => $filters,

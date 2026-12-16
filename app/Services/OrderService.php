@@ -695,7 +695,9 @@ final class OrderService
     {
         $rows = Database::fetchAll(
             "SELECT * FROM orders WHERE status IN ('placed', 'awaiting_payment')
-             AND expires_at IS NOT NULL AND expires_at < ? ORDER BY id LIMIT 100",
+             AND expires_at IS NOT NULL AND expires_at < ?
+             AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id = orders.id AND p.status = 'submitted')
+             ORDER BY id LIMIT 100",
             [now_utc()]
         );
         $system = ['id' => null, 'name' => 'System', 'role' => 'system'];

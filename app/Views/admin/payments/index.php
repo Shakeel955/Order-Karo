@@ -9,6 +9,10 @@ $filters = $filters ?? [];
     <div class="page-actions"><a class="btn btn--secondary" href="<?= e(url('/admin/orders')) ?>">Live orders</a></div>
 </div>
 
+<?php if (($verify ?? []) !== []): ?>
+    <?= partial('partials/payments-to-verify', ['verify' => $verify, 'verifyBase' => '/admin']) ?>
+<?php endif; ?>
+
 <form class="filter-form" method="get" action="<?= e(url('/admin/payments')) ?>">
     <div class="field"><label for="p-status">Status</label>
         <select id="p-status" name="status"><option value="">All statuses</option>

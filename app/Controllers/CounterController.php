@@ -36,6 +36,7 @@ final class CounterController extends Controller
             'title' => 'Counter queue · Order Karo',
             'screenTitle' => 'Counter queue',
             'queue' => OrderService::counterQueue(),
+            'verify' => PaymentService::awaitingVerification(),
             'messages' => CommunicationService::unreadFor('counter'),
             'handover' => CommunicationService::pendingHandover($user),
             'reports' => CommunicationService::recentReports(5),

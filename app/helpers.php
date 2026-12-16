@@ -141,6 +141,7 @@ function status_label(?string $status): string
         'pending' => 'Pending',
         'scheduled' => 'Scheduled',
         'pending_verification' => 'Pending verification',
+        'submitted' => 'Waiting for the counter',
         'partly_received' => 'Partly received',
         'received' => 'Received',
         'draft' => 'Draft',
@@ -164,7 +165,7 @@ function status_badge(?string $status): string
 {
     [$class, $iconName] = match ($status) {
         'ready', 'completed', 'paid', 'received', 'approved', 'reviewed' => ['badge--olive', 'check-circle'],
-        'awaiting_payment', 'placed', 'pending', 'scheduled', 'pending_verification', 'waiting', 'new', 'draft', 'open' => ['badge--slate', 'clock'],
+        'awaiting_payment', 'placed', 'pending', 'scheduled', 'pending_verification', 'submitted', 'waiting', 'new', 'draft', 'open' => ['badge--slate', 'clock'],
         'confirmed', 'preparing' => ['badge--coffee', 'flame'],
         'cancelled', 'failed', 'refunded', 'rejected', 'dismissed' => ['badge--terracotta', 'alert-circle'],
         default => ['badge--outline', 'receipt'],

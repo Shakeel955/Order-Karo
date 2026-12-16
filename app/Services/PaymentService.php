@@ -89,7 +89,8 @@ final class PaymentService
         if (!in_array($method, self::METHODS, true)) {
             throw new DomainException('Choose how you will pay.');
         }
-        if ((string) Env::get('APP_ENV', 'development') === 'production'
+        $manual = self::isManual($method);
+        if (!$manual && (string) Env::get('APP_ENV', 'development') === 'production'
             && in_array($method, self::GATEWAY_METHODS, true)
             && !self::gatewayIsLive($method)) {
             throw new DomainException('Online payments are not configured yet. Please use an available payment method.');
@@ -101,8 +102,8 @@ final class PaymentService
             'method' => $method,
             'status' => 'pending',
             'amount_paisa' => (int) $order['total_paisa'],
-            'gateway' => in_array($method, self::GATEWAY_METHODS, true) ? self::gatewayName($method) : null,
-            'gateway_reference' => in_array($method, self::GATEWAY_METHODS, true)
+            'gateway' => !$manual && in_array($method, self::GATEWAY_METHODS, true) ? self::gatewayName($method) : null,
+            'gateway_reference' => !$manual && in_array($method, self::GATEWAY_METHODS, true)
                 ? 'OK-' . strtoupper($method) . '-' . strtoupper(random_token(6)) : null,
             'created_at' => $now,
             'updated_at' => $now,
@@ -157,7 +158,7 @@ final class PaymentService
                     "UPDATE payments SET status = 'paid', paid_order_id = ?, confirmation_type = ?,
                             confirmed_by_user_id = ?, confirmed_by_name = ?, confirmed_at = ?,
                             reason = ?, amount_received_paisa = ?, change_due_paisa = ?, updated_at = ?
-                     WHERE id = ? AND status IN ('pending', 'pending_verification')",
+                     WHERE id = ? AND status IN ('pending', 'pending_verification', 'submitted')",
                     [
                         (int) $order['id'], $confirmationType,
                         $actor['id'] ?? null, $actor['full_name'] ?? ($actor['name'] ?? null), $now,
@@ -207,7 +208,7 @@ final class PaymentService
     public static function failAttempt(array $payment, string $reason): array
     {
         Database::run(
-            "UPDATE payments SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ? AND status IN ('pending', 'pending_verification')",
+            "UPDATE payments SET status = 'failed', failure_reason = ?, updated_at = ? WHERE id = ? AND status IN ('pending', 'pending_verification', 'submitted')",
             [mb_substr($reason, 0, 200), now_utc(), (int) $payment['id']]
         );
         $payment = self::byId((int) $payment['id']);
@@ -326,6 +327,229 @@ final class PaymentService
      * Easypaisa share this payment interface; without merchant credentials
      * in .env they run through the built-in mock gateway (see README).
      */
+    // ---------- Manual JazzCash / Easypaisa (Phase 4) ----------
+
+    public const MANUAL_METHODS = ['jazzcash', 'easypaisa'];
+
+    /** Details for one method, with the manual-mode columns. */
+    public static function manualDetails(string $method): array
+    {
+        $row = null;
+        try {
+            $row = Database::fetch('SELECT * FROM payment_methods WHERE code = ?', [$method]);
+        } catch (\Throwable) {
+        }
+        return [
+            'is_manual' => $row !== null && (int) ($row['is_manual'] ?? 0) === 1 && in_array($method, self::MANUAL_METHODS, true),
+            'account_name' => (string) ($row['account_name'] ?? ''),
+            'account_number' => (string) ($row['account_number'] ?? ''),
+            'qr_key' => (string) ($row['qr_key'] ?? ''),
+            'instructions_en' => (string) ($row['instructions_en'] ?? ''),
+            'instructions_ur' => (string) ($row['instructions_ur'] ?? ''),
+        ];
+    }
+
+    public static function isManual(string $method): bool
+    {
+        return in_array($method, self::MANUAL_METHODS, true) && self::manualDetails($method)['is_manual'];
+    }
+
+    /** Admin: manual mode, the cafe's account details and instructions for JazzCash or Easypaisa. */
+    public static function saveManualSettings(string $method, array $data, array $admin, ?string $qrKey = null): void
+    {
+        if (!in_array($method, self::MANUAL_METHODS, true)) {
+            throw new DomainException('Manual payment details apply to JazzCash and Easypaisa only.');
+        }
+        $manual = !empty($data['is_manual']);
+        $name = trim((string) ($data['account_name'] ?? ''));
+        $number = trim((string) ($data['account_number'] ?? ''));
+        if ($manual && ($name === '' || $number === '')) {
+            throw new DomainException('Enter the account name and number before switching on manual payments for ' . payment_method_label($method) . '.');
+        }
+        $fields = [
+            'code' => $method, 'name' => payment_method_label($method),
+            'is_manual' => $manual,
+            'account_name' => mb_substr($name, 0, 100), 'account_number' => mb_substr($number, 0, 40),
+            'instructions_en' => mb_substr(trim((string) ($data['instructions_en'] ?? '')), 0, 1000),
+            'instructions_ur' => mb_substr(trim((string) ($data['instructions_ur'] ?? '')), 0, 1000),
+            'sort_order' => array_search($method, self::METHODS, true),
+        ];
+        $update = ['is_manual', 'account_name', 'account_number', 'instructions_en', 'instructions_ur'];
+        if ($qrKey !== null) {
+            $fields['qr_key'] = $qrKey;
+            $update[] = 'qr_key';
+        }
+        Database::upsert('payment_methods', $fields, ['code'], $update);
+        AuditLog::record('manual_payment_settings', 'payment_method', $method, null, ['manual' => $manual, 'account_number' => $number], ['id' => $admin['id'] ?? null, 'name' => $admin['full_name'] ?? null, 'role' => 'admin']);
+    }
+
+    /**
+     * The customer reports a payment they made to the cafe account. Checks the
+     * transaction ID is unique for the method, then waits for the counter (BR-14).
+     */
+    public static function submitProof(array $payment, array $customer, string $txnId, string $sender, ?array $file = null): array
+    {
+        $order = OrderService::byId((int) $payment['order_id']);
+        if ((int) ($order['customer_user_id'] ?? 0) !== (int) $customer['id']) {
+            throw new DomainException('That order does not belong to you.');
+        }
+        if (!self::isManual((string) $payment['method'])) {
+            throw new DomainException('This payment method is not paid by transfer.');
+        }
+        if ($payment['status'] !== 'pending') {
+            throw new DomainException($payment['status'] === 'submitted'
+                ? 'You already sent the transaction details. The counter is checking them.'
+                : 'This payment attempt is closed. Choose how to pay again.');
+        }
+        $txnId = strtoupper(preg_replace('/\s+/', '', $txnId) ?? '');
+        if (!preg_match('/^[A-Z0-9\-]{6,40}$/', $txnId)) {
+            throw new \App\Core\ValidationException(['txn_id' => 'Enter the transaction ID from your payment message (6 to 40 letters and numbers).'], []);
+        }
+        $digits = preg_replace('/[\s\-+]/', '', $sender) ?? '';
+        if (!preg_match('/^\d{10,13}$/', $digits)) {
+            throw new \App\Core\ValidationException(['sender_number' => 'Enter the mobile number you paid from, for example 0300 1234567.'], []);
+        }
+        if (Database::exists('SELECT 1 FROM payments WHERE method = ? AND txn_id = ?', [$payment['method'], $txnId])) {
+            throw new \App\Core\ValidationException(['txn_id' => 'That transaction ID was already used. Check it, or ask the counter for help.'], []);
+        }
+        $proofKey = $file === null ? null : self::storeProof($file);
+        $now = now_utc();
+        try {
+            $changed = Database::run(
+                "UPDATE payments SET status = 'submitted', txn_id = ?, sender_number = ?, proof_key = ?, submitted_at = ?, updated_at = ?
+                 WHERE id = ? AND status = 'pending'",
+                [$txnId, $digits, $proofKey, $now, $now, (int) $payment['id']]
+            )->rowCount();
+        } catch (\PDOException) {
+            throw new \App\Core\ValidationException(['txn_id' => 'That transaction ID was already used. Check it, or ask the counter for help.'], []);
+        }
+        if ($changed === 0) {
+            throw new DomainException('This payment attempt is no longer open.');
+        }
+        $fresh = self::byId((int) $payment['id']);
+        self::recordEvent($fresh, 'proof_submitted', ['txn_id' => $txnId, 'sender' => $digits, 'has_screenshot' => $proofKey !== null]);
+        AuditLog::record('payment_proof_submitted', 'payment', (int) $fresh['id'], null, ['order_number' => $order['number'], 'method' => $fresh['method'], 'txn_id' => $txnId, 'amount_paisa' => (int) $fresh['amount_paisa']]);
+        Events::orderChanged($order);
+        return $fresh;
+    }
+
+    public static function storeProof(array $file, string $prefix = 'proofs'): string
+    {
+        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+        $ext = $ext === 'jpeg' ? 'jpg' : $ext;
+        $mimes = ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'];
+        if (!isset($mimes[$ext])) {
+            throw new \App\Core\ValidationException(['screenshot' => 'The screenshot must be a JPG, PNG or WebP image.'], []);
+        }
+        if ((int) $file['size'] > 3 * 1024 * 1024) {
+            throw new \App\Core\ValidationException(['screenshot' => 'The screenshot must be 3 MB or smaller.'], []);
+        }
+        $info = @getimagesize((string) $file['tmp_name']);
+        if ($info === false || ($info['mime'] ?? '') !== $mimes[$ext]) {
+            throw new \App\Core\ValidationException(['screenshot' => 'That file is not a real JPG, PNG or WebP image.'], []);
+        }
+        $key = $prefix . '/' . bin2hex(random_bytes(12)) . '.' . $ext;
+        try {
+            \App\Services\Storage\Storage::driver()->put(\App\Services\Storage\StorageDriver::PRIVATE, $key, (string) $file['tmp_name'], $mimes[$ext]);
+        } catch (\Throwable $e) {
+            \App\Core\Logger::error('Proof storage failed: ' . $e->getMessage());
+            throw new DomainException('The screenshot could not be saved. Try again, or send the transaction ID without it.');
+        }
+        return $key;
+    }
+
+    /** Counter / admin queue: proofs waiting to be checked, oldest first. */
+    public static function awaitingVerification(): array
+    {
+        return Database::fetchAll(
+            "SELECT p.*, o.number AS order_number, o.public_id AS order_public_id, u.full_name AS customer_name
+             FROM payments p
+             JOIN orders o ON o.id = p.order_id
+             LEFT JOIN users u ON u.id = o.customer_user_id
+             WHERE p.status = 'submitted'
+             ORDER BY p.submitted_at ASC, p.id ASC LIMIT 100"
+        );
+    }
+
+    public static function awaitingVerificationCount(): int
+    {
+        return (int) (Database::fetch("SELECT COUNT(*) AS c FROM payments WHERE status = 'submitted'")['c'] ?? 0);
+    }
+
+    private static function assertStaff(array $actor): void
+    {
+        if (!in_array($actor['role'] ?? '', ['order_taker', 'admin'], true)) {
+            throw new DomainException('Only the counter or an admin can check payments.');
+        }
+    }
+
+    /** Approve after the staff member confirms the money arrived. The amount must match exactly. */
+    public static function approveSubmitted(int $paymentId, array $actor, int $amountSeenPaisa): array
+    {
+        self::assertStaff($actor);
+        $payment = self::byId($paymentId);
+        if ($payment['status'] !== 'submitted') {
+            throw new DomainException('This payment is not waiting to be checked.');
+        }
+        if ($amountSeenPaisa !== (int) $payment['amount_paisa']) {
+            throw new DomainException('The amount you entered (' . money($amountSeenPaisa) . ') does not match the order (' . money((int) $payment['amount_paisa']) . '). Reject it, or ask the customer to pay the exact amount.');
+        }
+        $paid = self::confirmPaid($payment, 'verified', $actor, 'Verified: txn ' . $payment['txn_id'], null);
+        $order = OrderService::byId((int) $payment['order_id']);
+        if (!empty($order['customer_user_id'])) {
+            NotificationService::notifyUser((int) $order['customer_user_id'], 'payment_approved', 'Payment approved',
+                'Your payment for order ' . $order['number'] . ' was verified. The kitchen is on it.', '/orders/' . $order['public_id'], 'payok-' . $payment['id'], (int) $order['id']);
+        }
+        return $paid;
+    }
+
+    /** Reject with a reason. The order stays unpaid so the customer can try again or choose another method. */
+    public static function rejectSubmitted(int $paymentId, array $actor, string $reason): array
+    {
+        self::assertStaff($actor);
+        $reason = trim($reason);
+        if ($reason === '') {
+            throw new \App\Core\ValidationException(['reason' => 'Give the customer a reason, for example "No payment of this amount found".'], []);
+        }
+        $payment = self::byId($paymentId);
+        if ($payment['status'] !== 'submitted') {
+            throw new DomainException('This payment is not waiting to be checked.');
+        }
+        $now = now_utc();
+        Database::run(
+            "UPDATE payments SET status = 'rejected', failure_reason = ?, confirmed_by_user_id = ?, confirmed_by_name = ?, confirmed_at = ?, updated_at = ?
+             WHERE id = ? AND status = 'submitted'",
+            [mb_substr($reason, 0, 200), $actor['id'] ?? null, $actor['full_name'] ?? ($actor['name'] ?? null), $now, $now, $paymentId]
+        );
+        $payment = self::byId($paymentId);
+        self::recordEvent($payment, 'rejected', ['reason' => $reason]);
+        $order = OrderService::byId((int) $payment['order_id']);
+        AuditLog::record('payment_rejected', 'payment', $paymentId, null, ['order_number' => $order['number'], 'method' => $payment['method'], 'txn_id' => $payment['txn_id'], 'reason' => $reason], ['id' => $actor['id'] ?? null, 'name' => $actor['full_name'] ?? ($actor['name'] ?? null), 'role' => $actor['role'] ?? null]);
+        if (!empty($order['customer_user_id'])) {
+            NotificationService::notifyUser((int) $order['customer_user_id'], 'payment_rejected', 'Payment not accepted',
+                'Order ' . $order['number'] . ': ' . $reason . ' You can try again or pick another way to pay.', '/orders/' . $order['public_id'], 'payno-' . $paymentId, (int) $order['id']);
+        }
+        Events::orderChanged($order);
+        return $payment;
+    }
+
+    /** Job: proofs nobody checked in time are closed so the customer is not left waiting. */
+    public static function expireSubmitted(): int
+    {
+        $cutoff = Clock::addMinutes(-\App\Core\Settings::int('payment_verify_minutes'));
+        $rows = Database::fetchAll("SELECT id FROM payments WHERE status = 'submitted' AND submitted_at < ? LIMIT 100", [$cutoff]);
+        $system = ['id' => null, 'name' => 'System', 'role' => 'admin'];
+        $count = 0;
+        foreach ($rows as $row) {
+            try {
+                self::rejectSubmitted((int) $row['id'], $system, 'The cafe could not confirm this payment in time.');
+                $count++;
+            } catch (\Throwable) {
+            }
+        }
+        return $count;
+    }
+
     public static function gatewayName(string $method): string
     {
         $configured = (string) Env::get('PAYMENT_GATEWAY', 'mock');
