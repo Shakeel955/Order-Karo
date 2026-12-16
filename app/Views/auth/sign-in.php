@@ -13,7 +13,7 @@ $formError = \App\Core\View::errors();
     <form method="post" action="<?= e(url('/sign-in')) ?>" novalidate>
         <?= csrf_field() ?>
         <div class="field">
-            <label for="identifier"><?= e(__('Email, student ID, username or mobile number')) ?></label>
+            <label for="identifier"><?= e(__('Email, student ID or phone')) ?></label>
             <input type="text" id="identifier" name="identifier" inputmode="text" autocomplete="username"
                    placeholder="e.g. 2024-0153" value="<?= old('identifier') ?>" <?= invalid('identifier') ?>
                    <?= isset($formError['identifier']) ? 'aria-invalid="true" aria-describedby="identifier-error"' : '' ?>>
@@ -21,8 +21,11 @@ $formError = \App\Core\View::errors();
         </div>
         <div class="field">
             <label for="password"><?= e(__('Password')) ?></label>
-            <input type="password" id="password" name="password" autocomplete="current-password" <?= invalid('password') ?>
-                   <?= isset($formError['password']) ? 'aria-invalid="true" aria-describedby="password-error"' : '' ?>>
+            <div class="password-wrap">
+                <input type="password" id="password" name="password" autocomplete="current-password" <?= invalid('password') ?>
+                       <?= isset($formError['password']) ? 'aria-invalid="true" aria-describedby="password-error"' : '' ?>>
+                <button type="button" class="password-toggle" data-toggle-password="password" aria-pressed="false"><?= e(__('Show')) ?></button>
+            </div>
             <?= error('password') ?>
             <p class="field-hint"><a href="<?= e(url('/forgot-password')) ?>"><?= e(__('Forgot password?')) ?></a></p>
         </div>

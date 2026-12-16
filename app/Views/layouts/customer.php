@@ -75,6 +75,7 @@ $nav = [
     <?php endif; ?>
 </div>
 <main class="customer-main" id="main">
+    <?php if (($user['role'] ?? '') === 'customer'): ?><?= partial('partials/get-app', ['variant' => 'banner']) ?><?php endif; ?>
     <?php if ($toast !== null): ?>
         <div class="toast toast--<?= e($toast['type'] ?? 'info') ?>" role="status"><?= icon($toast['type'] === 'error' ? 'alert-circle' : 'check-circle') ?> <span><?= e($toast['message'] ?? '') ?></span></div>
     <?php endif; ?>

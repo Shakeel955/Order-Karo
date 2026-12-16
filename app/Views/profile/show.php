@@ -39,6 +39,7 @@ $unreadNotifications = (int) ($unreadNotifications ?? 0);
                 </span>
             </form>
         </nav>
+        <?= partial('partials/get-app', ['variant' => 'card']) ?>
     <?php endif; ?>
     <section class="card">
         <h2><?= e($tr('Your details')) ?></h2>

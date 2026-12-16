@@ -46,6 +46,14 @@ return [
         'business_address'     => ['', 'Business address (printed on receipts)', '', 0, 120],
         'business_ntn'         => ['', 'NTN (printed on receipts)', '', 0, 20],
         'business_strn'        => ['', 'STRN / sales tax number (printed on receipts)', '', 0, 20],
+        // Phase 5: customer Android app (APK) download details
+        'app_apk_url'          => ['', 'Android app (APK) download link', '', 0, 300],
+        'app_version'          => ['', 'Android app version, for example 1.0.0', '', 0, 20],
+        'app_size'             => ['', 'Android app size, for example 2.4 MB', '', 0, 20],
+        'app_sha256'           => ['', 'APK file checksum (SHA-256, shown on the download card)', '', 0, 80],
+        'app_changelog'        => ['', 'What is new in this app version', '', 0, 200],
+        'app_package_name'     => ['', 'App package name, for example pk.orderkaro.app', '', 0, 100],
+        'app_sha256_fingerprint' => ['', 'App signing key fingerprint (for full-screen opening)', '', 0, 100],
         // Phase 3: wallet, shifts, PIN, tax and discounts
         'wallet_topup_min_paisa'   => [10000, 'Wallet top-up minimum', 'paisa', 0, 100000000],
         'wallet_topup_max_paisa'   => [500000, 'Wallet top-up maximum', 'paisa', 0, 100000000],

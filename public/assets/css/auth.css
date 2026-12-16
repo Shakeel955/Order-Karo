@@ -318,3 +318,9 @@
 .auth-card .field-hint a { display: inline-block; padding-block: var(--space-2); }
 .auth-card h1 { overflow-wrap: anywhere; text-wrap: balance; }
 @media (min-width: 1024px) { .auth-content { max-width: 480px; } }
+
+/* Show / hide password */
+.password-wrap { position: relative; }
+.password-wrap input { padding-inline-end: 72px; width: 100%; }
+.password-toggle { position: absolute; inset-block: 0; inset-inline-end: 0; min-width: 64px; padding: 0 var(--space-3); background: none; border: 0; color: var(--color-primary-hover); font: inherit; font-weight: var(--weight-medium); cursor: pointer; border-radius: var(--radius-input); }
+.password-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: -2px; }

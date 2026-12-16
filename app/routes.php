@@ -55,6 +55,9 @@ $group = static function (string $prefix, array $options, array $routes): array 
 return [
     ['GET', '/', [HomeController::class, 'index']],
     ['GET', '/health', [HomeController::class, 'health']],
+    ['GET', '/sw.js', [\App\Controllers\PwaController::class, 'worker']],
+    ['GET', '/offline-shell', [\App\Controllers\PwaController::class, 'offline']],
+    ['GET', '/.well-known/assetlinks.json', [\App\Controllers\PwaController::class, 'assetLinks']],
     ['GET', '/internal/jobs/run', [\App\Controllers\JobsController::class, 'run']],
 
     // Table link and QR landing (P2-QR-01): /t/A3

@@ -531,3 +531,16 @@
 .pay-account dd { margin: 0; font-weight: var(--weight-medium); text-align: end; overflow-wrap: anywhere; }
 .pay-number { font-size: 1.15rem; letter-spacing: 0.04em; user-select: all; }
 .pay-qr { align-self: center; border-radius: var(--radius-card); border: 1px solid var(--color-border); }
+
+/* Get the app prompt */
+.get-app { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); align-items: center; padding: var(--space-3); border-radius: var(--radius-card); background: var(--color-surface); border: 1px solid var(--color-border); box-shadow: var(--shadow-sm); margin-bottom: var(--space-4); }
+.get-app[hidden] { display: none; }
+.get-app__icon { border-radius: 12px; }
+.get-app__body { display: grid; gap: 2px; min-width: 0; }
+.get-app__body span { color: var(--color-text-muted); font-size: var(--text-small); }
+.get-app__actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.get-app__actions .btn[hidden] { display: none; }
+.get-app__steps { grid-column: 1 / -1; font-size: var(--text-small); }
+.get-app__steps summary { cursor: pointer; padding-block: var(--space-2); color: var(--color-primary-hover); font-weight: var(--weight-medium); }
+.get-app__sha code { overflow-wrap: anywhere; font-size: 0.75rem; }
+html.surface-app .get-app { display: none; }

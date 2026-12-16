@@ -267,5 +267,50 @@
         if (event.target.closest && event.target.closest('[data-print]')) window.print();
     });
 
+    // Show / hide password.
+    document.addEventListener('click', (event) => {
+        const btn = event.target.closest && event.target.closest('[data-toggle-password]');
+        if (!btn) return;
+        const input = document.getElementById(btn.dataset.togglePassword);
+        if (!input) return;
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.textContent = show ? (btn.dataset.hideText || 'Hide') : (btn.dataset.showText || 'Show');
+        btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+
+    // Installable app: service worker, Chrome install button, and the dismissible Get-the-app banner.
+    (function () {
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {}); });
+        }
+        const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        const KEY = 'ok-get-app-dismissed';
+        let dismissedAt = 0;
+        try { dismissedAt = parseInt(localStorage.getItem(KEY) || '0', 10); } catch (e) { /* ignore */ }
+        const recentlyDismissed = Date.now() - dismissedAt < 7 * 24 * 3600 * 1000;
+        document.querySelectorAll('[data-get-app]').forEach((box) => {
+            if (standalone) { box.hidden = true; return; }
+            if (box.dataset.getApp === 'banner' && !recentlyDismissed) box.hidden = false;
+        });
+        document.addEventListener('click', (event) => {
+            if (event.target.closest && event.target.closest('[data-get-app-dismiss]')) {
+                try { localStorage.setItem(KEY, String(Date.now())); } catch (e) { /* ignore */ }
+                document.querySelectorAll('[data-get-app=banner]').forEach((b) => { b.hidden = true; });
+            }
+        });
+        let deferred = null;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferred = event;
+            document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = false; });
+        });
+        document.addEventListener('click', (event) => {
+            if (!deferred || !event.target.closest || !event.target.closest('[data-install]')) return;
+            deferred.prompt();
+            deferred.userChoice.finally(() => { deferred = null; document.querySelectorAll('[data-install]').forEach((b) => { b.hidden = true; }); });
+        });
+    })();
+
     window.OK = { esc, url, api, toast, confirmDialog, createPoller, submitForm, setConnection, sound };
 })();
