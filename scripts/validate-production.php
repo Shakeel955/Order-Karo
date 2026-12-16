@@ -31,6 +31,19 @@ if (trim((string) Env::get('PAYMENT_GATEWAY_SECRET', '')) === '') {
     $errors[] = 'PAYMENT_GATEWAY_SECRET must be at least 32 characters.';
 }
 
+$storageDriver = strtolower((string) (Env::get('STORAGE_DRIVER', 'local') ?: 'local'));
+if ($storageDriver === 'supabase') {
+    foreach (['SUPABASE_URL', 'SUPABASE_SERVICE_KEY'] as $key) {
+        if (trim((string) Env::get($key, '')) === '') {
+            $errors[] = "$key is required when STORAGE_DRIVER=supabase.";
+        }
+    }
+} elseif ((string) (getenv('VERCEL') ?: '') !== '') {
+    $errors[] = 'Vercel has no persistent disk: set STORAGE_DRIVER=supabase so uploads and backups survive a redeploy.';
+} else {
+    $warnings[] = 'STORAGE_DRIVER=local keeps files on this server\'s disk only.';
+}
+
 $emailProvider = strtolower((string) (Env::get('EMAIL_PROVIDER', 'log') ?: 'log'));
 if ($emailProvider === 'log') {
     $errors[] = 'EMAIL_PROVIDER=log is not allowed in production. Configure Brevo or an HTTP email gateway.';
@@ -68,6 +81,9 @@ if ($smsProvider === 'log') {
 try {
     Database::value('SELECT 1');
     echo "DATABASE=connected\n";
+    if (\App\Services\FirstRunService::demoAccounts() !== []) {
+        $errors[] = 'Demo accounts with the published password are still active. Open /first-run (set FIRST_RUN_TOKEN) to create an admin and switch them off.';
+    }
 } catch (Throwable $e) {
     $errors[] = 'Database connection failed.';
 }

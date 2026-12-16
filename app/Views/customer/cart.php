@@ -94,7 +94,7 @@ $favouriteIds = $favouriteIds ?? [];
         <a class="btn btn--primary btn--block" href="<?= e(url('/checkout')) ?>"><?= e(__('Check out')) ?></a>
         <div class="row-between">
             <a href="<?= e(url('/menu')) ?>"><?= e(__('Add more items')) ?></a>
-            <form method="post" action="<?= e(url('/cart/empty')) ?>" class="inline-form" onsubmit="return OK.confirmDialog('<?= e(__('Empty your cart?')) ?>')">
+            <form method="post" action="<?= e(url('/cart/empty')) ?>" class="inline-form" data-confirm="<?= e(__('Empty your cart?')) ?>">
                 <?= csrf_field() ?><button class="linklike linklike--danger"><?= e(__('Empty cart')) ?></button>
             </form>
         </div>

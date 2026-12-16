@@ -47,7 +47,7 @@ $cashToday = $cashToday ?? ['count' => 0, 'total_paisa' => 0];
             <section class="card stack">
                 <h2>Close shift</h2>
                 <form method="post" action="<?= e(url('/counter/shift/close')) ?>" class="stack"
-                      onsubmit="return OK.confirmDialog('Close your shift with the counted cash?')">
+                      data-confirm="Close your shift with the counted cash?">
                     <?= csrf_field() ?>
                     <div class="field">
                         <label for="counted_cash">Counted cash (Rs)</label>

@@ -60,7 +60,7 @@ $canLog = !empty($canLog);
                 <button class="btn btn--primary">Log wastage</button>
             </form>
         </section>
-        <script>
+        <script nonce="<?= e(csp_nonce()) ?>">
         document.querySelectorAll('[data-wastage-type]').forEach(function (radio) {
             radio.addEventListener('change', function () {
                 var stock = radio.value === 'stock';

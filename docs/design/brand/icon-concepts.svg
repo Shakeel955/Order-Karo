@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 630" width="900" height="630">
+<defs><radialGradient id="b1" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#2a2a31"/><stop offset="1" stop-color="#09090b"/></radialGradient><linearGradient id="r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB02E"/><stop offset=".55" stop-color="#FF3D2E"/><stop offset="1" stop-color="#E0116F"/></linearGradient><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter> <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="b2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9A2A"/><stop offset="1" stop-color="#FF2E4D"/></linearGradient>
+<linearGradient id="b3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D4FA45"/><stop offset="1" stop-color="#8FDB12"/></linearGradient>
+<linearGradient id="b4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1F2F7"/><stop offset="1" stop-color="#9AA0B2"/></linearGradient>
+<linearGradient id="b5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF5C93"/><stop offset="1" stop-color="#B80F8C"/></linearGradient>
+<linearGradient id="b6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBF8F1"/><stop offset="1" stop-color="#E4DFD2"/></linearGradient>
+<linearGradient id="dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB02E"/><stop offset="1" stop-color="#FF3D2E"/></linearGradient>
+</defs>
+<rect width="900" height="630" fill="#0b0b0d"/>
+<g transform="translate(60 50) scale(.95)"><g id="i1"><rect width="256" height="256" rx="58" fill="url(#b1)"/><circle cx="128" cy="128" r="52" fill="none" stroke="url(#r1)" stroke-width="28" stroke-linecap="round" stroke-dasharray="270 56.7" transform="rotate(-30 128 128)" filter="url(#glow)" opacity=".55"/><circle cx="128" cy="128" r="52" fill="none" stroke="url(#r1)" stroke-width="26" stroke-linecap="round" stroke-dasharray="270 56.7" transform="rotate(-30 128 128)"/><circle cx="128" cy="128" r="12" fill="#FFE3B8"/><rect width="256" height="256" rx="58" fill="url(#gl)"/><rect x="1" y="1" width="254" height="254" rx="57" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/></g></g>
+<g transform="translate(340 50) scale(.95)"><rect width="256" height="256" rx="58" fill="url(#b2)"/>
+<g fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".92"><path d="M104 104c-11-12 11-18 0-32"/><path d="M128 104c-11-12 11-18 0-32"/><path d="M152 104c-11-12 11-18 0-32"/></g>
+<path d="M62 130H194C194 170 165 198 128 198C91 198 62 170 62 130Z" fill="#fff"/><rect x="102" y="196" width="52" height="12" rx="6" fill="#fff" opacity=".9"/>
+<rect width="256" height="256" rx="58" fill="url(#gl)"/></g>
+<g transform="translate(620 50) scale(.95)"><rect width="256" height="256" rx="58" fill="url(#b3)"/>
+<path d="M146 40L80 140H120L108 216L178 112H134Z" fill="#0c0c0c" stroke="#0c0c0c" stroke-width="8" stroke-linejoin="round"/>
+<rect width="256" height="256" rx="58" fill="url(#gl)"/></g>
+<g transform="translate(60 335) scale(.95)"><rect width="256" height="256" rx="58" fill="url(#b4)"/>
+<path d="M58 168A70 70 0 0 1 198 168Z" fill="#1b1b22"/><circle cx="128" cy="88" r="10" fill="#1b1b22"/><rect x="46" y="172" width="164" height="16" rx="8" fill="#1b1b22"/>
+<path d="M84 150A48 48 0 0 1 120 116" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="7" stroke-linecap="round"/>
+<rect width="256" height="256" rx="58" fill="url(#gl)"/></g>
+<g transform="translate(340 335) scale(.95)"><rect width="256" height="256" rx="58" fill="url(#b5)"/>
+<rect x="68" y="68" width="120" height="120" rx="36" fill="none" stroke="#fff" stroke-width="14"/><path d="M102 130L122 150L158 106" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+<rect width="256" height="256" rx="58" fill="url(#gl)"/></g>
+<g transform="translate(620 335) scale(.95)"><rect width="256" height="256" rx="58" fill="url(#b6)"/>
+<circle cx="120" cy="136" r="48" fill="none" stroke="#111" stroke-width="26"/><circle cx="176" cy="84" r="22" fill="url(#dot)"/>
+<rect width="256" height="256" rx="58" fill="url(#gl)" opacity=".6"/></g>
+<g fill="#8a8a93" font-family="Inter,Arial,sans-serif" font-size="14" text-anchor="middle"><text x="185" y="318">1 Ember ring (recommended)</text><text x="465" y="318">2 Bowl</text><text x="745" y="318">3 Bolt</text><text x="185" y="603">4 Cloche</text><text x="465" y="603">5 Check</text><text x="745" y="603">6 Monogram</text></g>
+</svg>

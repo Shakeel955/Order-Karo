@@ -149,6 +149,9 @@ final class OtpService
             "Your Order Karo verification code is $code.\n\nIt expires in " . self::config('minutes') . " minutes and may only be used once."
         );
         if ($sent['status'] !== 'sent') {
+            NotificationService::notifyAdmin('otp_delivery_failed', 'A verification email could not be sent',
+                'Email delivery failed: ' . (string) ($sent['error'] ?? 'unknown error') . '. If Brevo reports an unrecognised IP, turn off Security > Authorised IPs blocking in Brevo.',
+                '/admin/settings', 'email-otp-failed-' . gmdate('YmdH'));
             Database::delete('otp_codes', ['id' => $otpId]);
             throw new \App\Core\DomainException('The verification email could not be sent right now. Please try again in a moment.');
         }

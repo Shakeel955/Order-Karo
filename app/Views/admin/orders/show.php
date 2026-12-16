@@ -177,7 +177,7 @@ $awaiting = in_array($order['status'], ['placed', 'awaiting_payment'], true);
         <?php endif; ?>
         <?php if (!in_array($order['status'], ['completed', 'cancelled'], true)): ?>
             <form method="post" action="<?= e(url('/admin/orders/' . $order['public_id'] . '/cancel')) ?>" class="stack-small"
-                  onsubmit="return OK.confirmDialog('Cancel order <?= e($order['number']) ?>?<?= $paid !== null ? ' It is paid; the refund below is recorded on the order.' : '' ?>')">
+                  data-confirm="Cancel order <?= e($order['number']) ?>?<?= $paid !== null ? ' It is paid; the refund below is recorded on the order.' : '' ?>">
                 <?= csrf_field() ?>
                 <div class="field"><label for="cancel-reason">Cancel reason <span class="muted">(required)</span></label>
                     <input id="cancel-reason" name="reason" maxlength="200" required></div>

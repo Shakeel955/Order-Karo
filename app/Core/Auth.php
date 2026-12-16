@@ -9,6 +9,7 @@ namespace App\Core;
 final class Auth
 {
     private static ?array $user = null;
+    private static bool $twoFactorPending = false;
 
     /**
      * Loads the signed-in user from the session. Ends the session when the account is
@@ -17,6 +18,7 @@ final class Auth
     public static function resume(): void
     {
         self::$user = null;
+        self::$twoFactorPending = false;
         $userId = (int) Session::get('user_id', 0);
         if ($userId <= 0) {
             return;
@@ -31,6 +33,12 @@ final class Auth
         if ($idleSeconds > self::lifetime((string) $user['role'])) {
             self::logout();
             Session::flash('toast', ['type' => 'info', 'message' => 'You were signed out after a period of inactivity. Please sign in again.']);
+            return;
+        }
+
+        // Signed in with a password but the authenticator step is not done: not signed in yet.
+        if (\App\Services\TwoFactorService::isEnabled($user) && !Session::get('twofa_ok')) {
+            self::$twoFactorPending = true;
             return;
         }
 
@@ -89,9 +97,15 @@ final class Auth
         }
     }
 
+    public static function twoFactorPending(): bool
+    {
+        return self::$twoFactorPending;
+    }
+
     public static function login(array $user): void
     {
         Session::regenerate();
+        Session::forget('twofa_ok');
         Session::put('user_id', (int) $user['id']);
         Session::put('last_activity', time());
         Session::forget('screen');
@@ -101,6 +115,8 @@ final class Auth
 
     public static function logout(): void
     {
+        Session::forget('twofa_ok');
+        self::$twoFactorPending = false;
         Session::forget('user_id');
         Session::forget('last_activity');
         Session::forget('screen');

@@ -104,7 +104,27 @@ final class Request
 
     public function ip(): string
     {
-        return (string) ($this->server['REMOTE_ADDR'] ?? '127.0.0.1');
+        $remote = (string) ($this->server['REMOTE_ADDR'] ?? '127.0.0.1');
+        // Behind Vercel the socket address is the platform proxy, so every visitor would share
+        // one rate-limit bucket. Vercel overwrites these headers, so they cannot be spoofed there.
+        // Elsewhere (XAMPP, plain Apache) the headers are client-controlled and are ignored.
+        if (!self::behindTrustedProxy($this->server)) {
+            return $remote;
+        }
+        foreach (['HTTP_X_VERCEL_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR'] as $key) {
+            $value = trim(explode(',', (string) ($this->server[$key] ?? ''))[0]);
+            if ($value !== '' && filter_var($value, FILTER_VALIDATE_IP) !== false) {
+                return $value;
+            }
+        }
+        return $remote;
+    }
+
+    /** True only on Vercel, or when TRUST_PROXY_HEADERS=true is set explicitly. */
+    public static function behindTrustedProxy(array $server): bool
+    {
+        return (string) \App\Core\Env::get('TRUST_PROXY_HEADERS', '') === 'true'
+            || (isset($server['HTTP_X_VERCEL_ID']) && (string) (getenv('VERCEL') ?: '') !== '');
     }
 
     public function userAgent(): string

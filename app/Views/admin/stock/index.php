@@ -93,7 +93,7 @@ $lowCount = count(array_filter($items, fn (array $i) => !empty($i['is_low']) && 
                         <?= csrf_field() ?><input type="hidden" name="is_active" value="<?= (int) $item['is_active'] ? '0' : '1' ?>">
                         <button class="linklike"><?= (int) $item['is_active'] ? 'Deactivate' : 'Restore' ?></button>
                     </form> ·
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/' . $item['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this stock item? Only possible when it has no history.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/' . $item['id'] . '/delete')) ?>" data-confirm="Delete this stock item? Only possible when it has no history."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -132,7 +132,7 @@ $lowCount = count(array_filter($items, fn (array $i) => !empty($i['is_low']) && 
                 <td><?= !empty($batch['written_off_at']) ? '<span class="badge badge--slate">Written off</span>' : '<span class="badge badge--olive">In stock</span>' ?></td>
                 <td>
                     <?php if (empty($batch['written_off_at'])): ?>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/batches/' . $batch['id'] . '/write-off')) ?>" onsubmit="return OK.confirmDialog('Write off the remaining quantity of this batch as expired wastage?')"><?= csrf_field() ?><button class="linklike linklike--danger">Write off</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/stock/batches/' . $batch['id'] . '/write-off')) ?>" data-confirm="Write off the remaining quantity of this batch as expired wastage?"><?= csrf_field() ?><button class="linklike linklike--danger">Write off</button></form>
                     <?php endif; ?>
                 </td>
             </tr>

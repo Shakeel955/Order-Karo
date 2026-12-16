@@ -34,7 +34,9 @@ final class BackupService
             'trigger_type' => mb_substr($trigger, 0, 10),
         ]);
         try {
-            $dir = self::backupDir();
+            // Postgres/Supabase (and Vercel, with no disk) export in PHP and keep the file in private storage.
+            $useStorage = Database::driver() === 'pgsql' || strtolower((string) Env::get('STORAGE_DRIVER', 'local')) === 'supabase';
+            $dir = $useStorage ? sys_get_temp_dir() : self::backupDir();
             if (!is_dir($dir) && !@mkdir($dir, 0775, true)) {
                 throw new DomainException('The backup folder could not be created: ' . $dir);
             }
@@ -42,16 +44,22 @@ final class BackupService
             if (!preg_match('/^[A-Za-z0-9_]+$/', $database)) {
                 throw new DomainException('DB_DATABASE may only contain letters, digits and underscores.');
             }
-            $fileName = $database . '_' . gmdate('Ymd_His') . '.sql';
+            $fileName = $database . '_' . gmdate('Ymd_His') . ($useStorage ? '.sql.gz' : '.sql');
             $path = $dir . '/' . $fileName;
-            self::dump($database, $path);
+            $useStorage ? self::exportSql($path) : self::dump($database, $path);
             $size = (int) @filesize($path);
             if ($size <= 0) {
                 throw new DomainException('The backup file is empty. Check that mysqldump is available (MYSQLDUMP_PATH in .env).');
             }
             $offsite = trim((string) Env::get('BACKUP_OFFSITE_DIR', ''));
             $offsiteLocation = null;
-            if ($offsite !== '') {
+            if ($useStorage) {
+                $storage = \App\Services\Storage\Storage::driver();
+                $storage->put(\App\Services\Storage\StorageDriver::PRIVATE, 'backups/' . $fileName, $path, 'application/gzip');
+                $offsiteLocation = 'private storage: backups/' . $fileName;
+                self::pruneStorage($storage, Env::int('BACKUP_RETENTION_DAYS', 14));
+                $offsite = '';
+            } elseif ($offsite !== '') {
                 if (!is_dir($offsite)) {
                     @mkdir($offsite, 0775, true);
                 }
@@ -105,6 +113,49 @@ final class BackupService
                 @unlink($file);
             }
         }
+    }
+
+    /** Deletes backups older than $days, always keeping the newest three. */
+    private static function pruneStorage(\App\Services\Storage\StorageDriver $storage, int $days): void
+    {
+        $files = $storage->list(\App\Services\Storage\StorageDriver::PRIVATE, 'backups');
+        usort($files, fn ($a, $b) => $b['modified'] <=> $a['modified']);
+        $cutoff = time() - max(1, $days) * 86400;
+        foreach (array_slice($files, 3) as $file) {
+            if ($file['modified'] < $cutoff) {
+                $storage->delete(\App\Services\Storage\StorageDriver::PRIVATE, $file['key']);
+            }
+        }
+    }
+
+    /**
+     * Portable logical export (works on MySQL and Postgres, no external tools): INSERT statements, gzip.
+     * Schema comes from the migrations; restoring = run migrations on an empty database, then this file.
+     */
+    public static function exportSql(string $path): void
+    {
+        $pdo = Database::pdo();
+        $pg = Database::driver() === 'pgsql';
+        $q = fn (string $name) => $pg ? '"' . str_replace('"', '""', $name) . '"' : '`' . str_replace('`', '``', $name) . '`';
+        $tables = $pg
+            ? $pdo->query("SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema() AND table_type = 'BASE TABLE' ORDER BY table_name")->fetchAll(\PDO::FETCH_COLUMN)
+            : $pdo->query('SHOW FULL TABLES WHERE Table_type = \'BASE TABLE\'')->fetchAll(\PDO::FETCH_COLUMN);
+        $gz = gzopen($path, 'wb6');
+        if ($gz === false) {
+            throw new DomainException('The backup file could not be created.');
+        }
+        gzwrite($gz, "-- Order Karo logical backup " . gmdate('c') . " (" . Database::driver() . ")\n");
+        foreach ($tables as $table) {
+            if ($table === 'sessions' || $table === 'rate_limit_hits') {
+                continue; // temporary data
+            }
+            $stmt = $pdo->query('SELECT * FROM ' . $q((string) $table));
+            while ($row = $stmt->fetch(\PDO::FETCH_ASSOC)) {
+                $values = array_map(fn ($v) => $v === null ? 'NULL' : (is_int($v) || is_float($v) ? (string) $v : (is_bool($v) ? ($v ? '1' : '0') : $pdo->quote((string) $v))), array_values($row));
+                gzwrite($gz, 'INSERT INTO ' . $q((string) $table) . ' (' . implode(', ', array_map($q, array_keys($row))) . ') VALUES (' . implode(', ', $values) . ");\n");
+            }
+        }
+        gzclose($gz);
     }
 
     private static function dump(string $database, string $path): void

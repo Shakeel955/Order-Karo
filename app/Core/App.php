@@ -59,6 +59,7 @@ final class App
     /** Handles one request. Never throws: every failure becomes a response. */
     public static function handle(Request $request): Response
     {
+        Csp::reset();
         self::$request = $request;
         self::$basePath = $request->basePath;
         // Presence (COM-07): remember which screen this session is on.
@@ -107,7 +108,7 @@ final class App
             ->withHeader('X-Frame-Options', 'DENY')
             ->withHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->withHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=(self)')
-            ->withHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; object-src 'none'");
+            ->withHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . Csp::nonce() . "'; connect-src 'self'; object-src 'none'");
         if ($request->isSecure()) {
             $response = $response->withHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
@@ -120,6 +121,9 @@ final class App
         if ($request->wantsJson()) {
             $code = $e->errorCode !== '' ? $e->errorCode : [401 => 'unauthenticated', 403 => 'forbidden', 404 => 'not_found', 405 => 'method_not_allowed', 419 => 'page_expired'][$e->status] ?? 'error';
             return Response::json(['error' => ['code' => $code, 'message' => $e->getMessage()]], $e->status);
+        }
+        if ($e->status === 401 && Auth::twoFactorPending()) {
+            return Response::redirect(self::url('/two-factor'));
         }
         if ($e->status === 401) {
             $next = in_array($request->path, ['/', '/sign-out'], true) ? '' : '?next=' . rawurlencode($request->path);

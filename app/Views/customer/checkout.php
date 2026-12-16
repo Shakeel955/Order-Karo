@@ -170,7 +170,7 @@ $walletShortfall = max(0, (int) $pricing['total_paisa'] - $walletBalance);
     <?php if ($pricingError !== null): ?><p class="muted"><?= e(__('Fix the promo code or points above, then place your order.')) ?></p><?php endif; ?>
     <p class="muted"><?= e(__('Unpaid orders expire after')) ?> <?= e(setting('unpaid_expiry_minutes')) ?> <?= e(__('minutes. Nothing is made until payment is confirmed.')) ?></p>
 </form>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
     var tableField = document.getElementById('table-field');
     var preorderToggle = document.getElementById('is-preorder');

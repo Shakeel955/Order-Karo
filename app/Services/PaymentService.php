@@ -361,7 +361,13 @@ final class PaymentService
     public static function gatewaySecret(): string
     {
         $secret = (string) Env::get('PAYMENT_GATEWAY_SECRET', '');
-        return $secret !== '' ? $secret : 'order-karo-mock-gateway-dev-secret';
+        if ($secret !== '') {
+            return $secret;
+        }
+        if (Env::get('APP_ENV', 'development') === 'production') {
+            throw new \RuntimeException('PAYMENT_GATEWAY_SECRET must be set in production.');
+        }
+        return 'order-karo-mock-gateway-dev-secret'; // development and tests only
     }
 
     public static function signCallback(array $payload): string

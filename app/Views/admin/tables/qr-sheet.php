@@ -5,7 +5,7 @@ $tables = $tables ?? [];
 <div class="page-head">
     <div><h1>Table QR sheet</h1><p class="muted">Print and cut out one code per table. Each code opens that table’s ordering link.</p></div>
     <div class="page-actions">
-        <button class="btn btn--primary" type="button" onclick="window.print()">Print QR sheet</button>
+        <button class="btn btn--primary" type="button" data-print>Print QR sheet</button>
         <a class="btn btn--ghost" href="<?= e(url('/admin/tables')) ?>">Tables</a>
     </div>
 </div>

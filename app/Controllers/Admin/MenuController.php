@@ -173,10 +173,14 @@ final class MenuController extends Controller
         if ($paths === null) {
             return;
         }
-        $dir = (string) \App\Core\Config::get('uploads.dir');
+        $storage = \App\Services\Storage\Storage::driver();
         foreach (['image_path', 'thumb_path'] as $key) {
             if (!empty($paths[$key])) {
-                @unlink($dir . '/' . basename((string) $paths[$key]));
+                try {
+                    $storage->delete(\App\Services\Storage\StorageDriver::PUBLIC, basename((string) $paths[$key]));
+                } catch (\Throwable) {
+                    // an orphaned old file is harmless; the new image is already saved
+                }
             }
         }
     }

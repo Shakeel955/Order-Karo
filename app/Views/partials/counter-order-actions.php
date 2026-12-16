@@ -40,7 +40,7 @@ $paidStatuses = ['scheduled', 'confirmed', 'preparing'];
 
         <?php if (in_array($status, $paidStatuses, true)): ?>
             <form method="post" action="<?= e(url('/counter/orders/' . $order['id'] . '/refund')) ?>" class="inline-action-form"
-                  onsubmit="return OK.confirmDialog('Issue this refund for order <?= e($order['number']) ?>?')">
+                  data-confirm="Issue this refund for order <?= e($order['number']) ?>?">
                 <?= csrf_field() ?>
                 <label for="refund-amount-<?= e($order['id']) ?>">Refund (Rs, empty = full <?= e(money($order['total_paisa'])) ?>)</label>
                 <input id="refund-amount-<?= e($order['id']) ?>" name="amount" inputmode="decimal" placeholder="Full amount">
@@ -60,7 +60,7 @@ $paidStatuses = ['scheduled', 'confirmed', 'preparing'];
 
         <?php if (in_array($status, ['preparing', 'ready'], true)): ?>
             <form method="post" action="<?= e(url('/counter/orders/' . $order['id'] . '/override-cancel')) ?>" class="inline-action-form"
-                  onsubmit="return OK.confirmDialog('Override-cancel order <?= e($order['number']) ?> with a full refund?')">
+                  data-confirm="Override-cancel order <?= e($order['number']) ?> with a full refund?">
                 <?= csrf_field() ?>
                 <label for="override-reason-<?= e($order['id']) ?>">Override cancel (full refund)</label>
                 <input id="override-reason-<?= e($order['id']) ?>" name="reason" required maxlength="200" placeholder="Reason">

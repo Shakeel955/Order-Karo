@@ -167,7 +167,7 @@ $card = function (array $entry) use ($isAdmin): void {
         <?= partial('partials/staff-comms', ['messagePath' => '/kitchen/messages', 'handoverPath' => '/kitchen/handover', 'otherScreen' => 'counter', 'ownAudience' => 'kitchen']) ?>
     <?php endif; ?>
 </div>
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 (function () {
     // Call alert sound: once per set of calls, respecting the global mute
     // in the staff layout (localStorage ok-sound-muted).

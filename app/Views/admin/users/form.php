@@ -95,7 +95,7 @@ $values = array_map(fn ($v) => (string) ($v ?? ''), $values);
         </span>
         <?php if (in_array($user['role'], ['order_taker', 'admin'], true)): ?>
             <form method="post" action="<?= e(url('/admin/users/' . $user['id'] . '/reset-pin')) ?>" class="inline-form"
-                  onsubmit="return OK.confirmDialog('Reset this PIN? A new one is set at next use.')">
+                  data-confirm="Reset this PIN? A new one is set at next use.">
                 <?= csrf_field() ?><button class="btn btn--secondary btn--small">Reset PIN</button>
             </form>
         <?php endif; ?>

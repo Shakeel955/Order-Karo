@@ -63,11 +63,11 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
                         <a href="<?= e(url('/admin/stock#recipe-' . $item['id'])) ?>">Recipe</a> ·
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/duplicate')) ?>"><?= csrf_field() ?><button class="linklike">Duplicate</button></form> ·
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/sold-out')) ?>"><?= csrf_field() ?><button class="linklike"><?= (int) $item['manual_sold_out'] ? 'Mark available' : 'Mark sold out' ?></button></form> ·
-                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this item? Only possible when it was never ordered.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
+                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/delete')) ?>" data-confirm="Delete this item? Only possible when it was never ordered."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/deactivate')) ?>"><?= csrf_field() ?><button class="linklike">Deactivate</button></form>
                     <?php else: ?>
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/restore')) ?>"><?= csrf_field() ?><button class="linklike">Restore</button></form> ·
-                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this item permanently?')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/items/' . $item['id'] . '/delete')) ?>" data-confirm="Delete this item permanently?"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                     <?php endif; ?>
                 </td>
             </tr>
@@ -89,7 +89,7 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
                     <td>
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/categories/' . $category['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($category['name']) ?>" style="width:130px" aria-label="Category name"> <input type="text" name="name_ur" value="<?= e($category['name_ur'] ?? '') ?>" style="width:130px" placeholder="Urdu name" aria-label="Category Urdu name"> <button class="btn btn--ghost btn--small">Save</button></form>
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/categories/' . $category['id'] . '/' . ((int) $category['is_hidden'] ? 'show' : 'hide'))) ?>"><?= csrf_field() ?><button class="linklike"><?= (int) $category['is_hidden'] ? 'Show' : 'Hide' ?></button></form> ·
-                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/categories/' . $category['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this category? Only possible when it has no items.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
+                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/categories/' . $category['id'] . '/delete')) ?>" data-confirm="Delete this category? Only possible when it has no items."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/categories/' . $category['id'] . '/deactivate')) ?>"><?= csrf_field() ?><button class="linklike">Deactivate</button></form>
                     </td>
                 </tr>
@@ -123,7 +123,7 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
                     <h2 style="margin:0"><?= e($group['name']) ?><?= !empty($group['name_ur']) ? ' · ' . e($group['name_ur']) : '' ?> <span class="badge badge--<?= $group['is_required'] ? 'terracotta' : 'slate' ?>"><?= $group['is_required'] ? 'Required' : 'Optional' ?> · <?= $group['selection'] ?></span></h2>
                     <span>
                         <a href="<?= e(url('/admin/menu?tab=groups&edit=' . $group['id'])) ?>">Edit</a> ·
-                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/option-groups/' . $group['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this group? Only possible when no item offers it.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
+                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/option-groups/' . $group['id'] . '/delete')) ?>" data-confirm="Delete this group? Only possible when no item offers it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form> ·
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/option-groups/' . $group['id'] . '/deactivate')) ?>"><?= csrf_field() ?><button class="linklike">Deactivate</button></form>
                     </span>
                 </div>
@@ -172,7 +172,7 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
             <?php endif; ?>
         </section>
     </div>
-    <script>
+    <script nonce="<?= e(csp_nonce()) ?>">
     // The textarea's lines become the options array the controller reads.
     document.querySelector('form [name=options_text]')?.closest('form')?.addEventListener('submit', (event) => {
         const lines = event.target.querySelector('[name=options_text]').value.split('\n').map((l) => l.trim()).filter(Boolean);
@@ -207,7 +207,7 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
                     <td class="num"><?= (int) $tag['item_count'] ?></td>
                     <td>
                         <form class="inline-form" method="post" action="<?= e(url('/admin/menu/tags/' . $tag['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($tag['name']) ?>" style="width:130px" aria-label="Tag name"> <input type="text" name="name_ur" value="<?= e($tag['name_ur'] ?? '') ?>" style="width:130px" placeholder="Urdu name" aria-label="Tag Urdu name"> <button class="btn btn--ghost btn--small">Save</button></form> ·
-                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/tags/' . $tag['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this tag?')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                        <form class="inline-form" method="post" action="<?= e(url('/admin/menu/tags/' . $tag['id'] . '/delete')) ?>" data-confirm="Delete this tag?"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -249,7 +249,7 @@ $qs = static fn (string $t): string => url('/admin/menu?' . http_build_query(arr
     <div class="empty"><?= icon('archive') ?><p>Nothing is deactivated.</p></div>
 <?php endif; ?>
 
-<script>
+<script nonce="<?= e(csp_nonce()) ?>">
 // Up/down reorder buttons for categories and items (ADM-03): sends the new id order.
 document.querySelectorAll('[data-reorder]').forEach((tbody) => {
     const type = tbody.dataset.reorder;

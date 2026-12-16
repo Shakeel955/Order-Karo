@@ -151,7 +151,7 @@ $pricing = [
                 <p class="muted"><?= e(__('This order is paid. Cancelling refunds it in full.')) ?></p>
             <?php endif; ?>
             <form method="post" action="<?= e(url('/orders/' . $order['public_id'] . '/cancel')) ?>" class="stack"
-                  onsubmit="return OK.confirmDialog('<?= e(__('Cancel this order?')) ?>')">
+                  data-confirm="<?= e(__('Cancel this order?')) ?>">
                 <?= csrf_field() ?>
                 <div class="field">
                     <label for="cancel-reason"><?= e(__('Reason')) ?></label>

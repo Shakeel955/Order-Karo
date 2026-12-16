@@ -6,7 +6,7 @@ $takerName = $takerName ?? '';
 ?>
 <div class="no-print row-between">
     <a class="btn btn--secondary" href="<?= e(url('/counter/shift')) ?>">← Shift</a>
-    <button type="button" class="btn btn--primary" onclick="window.print()">Print report</button>
+    <button type="button" class="btn btn--primary" data-print>Print report</button>
 </div>
 <article class="shift-report-print card stack" dir="ltr" lang="en">
     <header>

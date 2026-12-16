@@ -37,8 +37,23 @@ jobs:
 
       - name: Verify required scripts
         run: |
-          php scripts/validate-production.php >/tmp/production-validator.log 2>&1 || true
           php scripts/smoke.php >/tmp/smoke.log 2>&1 || true
+
+      - name: Production configuration validator (blocking)
+        env:
+          APP_ENV: production
+          APP_DEBUG: false
+          APP_URL: https://ci.example.test
+          PAYMENT_GATEWAY_SECRET: ci-only-secret-0123456789abcdef0123456789
+          EMAIL_PROVIDER: brevo
+          BREVO_API_KEY: ci-dummy-key
+          BREVO_SENDER_EMAIL: noreply@ci.example.test
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_DATABASE: order_karo_test
+          DB_USERNAME: root
+          DB_PASSWORD: root
+        run: php scripts/validate-production.php
 
       - name: Run test suite
         env:

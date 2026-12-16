@@ -60,6 +60,8 @@ return [
 
     // Accounts and access
     ...$group('', ['guest' => true], [
+        ['GET', '/first-run', [\App\Controllers\FirstRunController::class, 'form']],
+        ['POST', '/first-run', [\App\Controllers\FirstRunController::class, 'create']],
         ['GET', '/sign-in', [AuthController::class, 'signIn']],
         ['POST', '/sign-in', [AuthController::class, 'attemptSignIn']],
         ['POST', '/sign-in/otp', [AuthController::class, 'requestOtp']],
@@ -80,6 +82,9 @@ return [
         ['POST', '/reset-password', [AuthController::class, 'reset']],
     ]),
     // Google round trip: also used while signed in (profile linking), so not guest-only.
+    ['GET', '/two-factor', [\App\Controllers\TwoFactorController::class, 'challengeForm']],
+    ['POST', '/two-factor', [\App\Controllers\TwoFactorController::class, 'challenge']],
+    ['POST', '/two-factor/cancel', [\App\Controllers\TwoFactorController::class, 'cancel']],
     ['GET', '/auth/google', [AuthController::class, 'google']],
     ['GET', '/auth/google/callback', [AuthController::class, 'googleCallback']],
     ['GET', '/sign-up/google', [AuthController::class, 'googleSignUp'], ['guest' => true]],
@@ -96,6 +101,9 @@ return [
         ['GET', '/mobile/verify', [ProfileController::class, 'mobileVerifyForm']],
         ['POST', '/mobile/verify', [ProfileController::class, 'verifyMobileChange']],
         ['POST', '/mobile/resend', [ProfileController::class, 'resendMobileChange']],
+        ['GET', '/two-factor', [\App\Controllers\TwoFactorController::class, 'show']],
+        ['POST', '/two-factor/enable', [\App\Controllers\TwoFactorController::class, 'enable']],
+        ['POST', '/two-factor/disable', [\App\Controllers\TwoFactorController::class, 'disable']],
         ['GET', '/google/link', [ProfileController::class, 'linkGoogle']],
         ['POST', '/google/unlink', [ProfileController::class, 'unlinkGoogle']],
         ['POST', '/sessions/{id}/end', [ProfileController::class, 'endSession']],
@@ -373,6 +381,7 @@ return [
         ['POST', '/insights/fraud/scan', [InsightsController::class, 'scanFraud']],
 
         ['GET', '/audit', [AuditController::class, 'index']],
+        ['GET', '/files', [\App\Controllers\Admin\FilesController::class, 'show']],
         ['GET', '/backups', [BackupsController::class, 'index']],
         ['POST', '/backups/run', [BackupsController::class, 'run']],
         ['GET', '/settings', [SettingsController::class, 'index']],

@@ -199,6 +199,9 @@ function image_url(?string $path): ?string
     if (str_starts_with($path, 'assets/')) {
         return url('/' . ltrim($path, '/'));
     }
+    if (strtolower((string) \App\Core\Env::get('STORAGE_DRIVER', 'local')) === 'supabase') {
+        return \App\Services\Storage\Storage::publicUrl(basename($path));
+    }
     $uploadUrl = rtrim((string) \App\Core\Env::get('UPLOAD_URL', '/uploads'), '/');
     if (preg_match('#^https?://#', $uploadUrl)) {
         return $uploadUrl . '/' . ltrim($path, '/');
@@ -222,4 +225,10 @@ function ago(?string $utc): string
     }
     $hours = intdiv($minutes, 60);
     return $hours < 24 ? $hours . ' h ago' : intdiv($hours, 24) . ' d ago';
+}
+
+/** Per-request nonce that lets our own inline <script> blocks run under the Content-Security-Policy. */
+function csp_nonce(): string
+{
+    return \App\Core\Csp::nonce();
 }

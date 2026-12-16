@@ -9,7 +9,7 @@ $data = $receipt['data'] ?? [];
     <div><h1>Receipt — order <?= e($order['number'] ?? '') ?></h1>
     <p class="muted"><?= $receipt !== null ? 'Receipt ' . e($receipt['number']) . ' · generated ' . e(\App\Core\Clock::format($receipt['created_at'])) : 'No receipt yet' ?></p></div>
     <div class="page-actions">
-        <?php if ($receipt !== null): ?><button class="btn btn--primary" type="button" onclick="window.print()">Print receipt</button><?php endif; ?>
+        <?php if ($receipt !== null): ?><button class="btn btn--primary" type="button" data-print>Print receipt</button><?php endif; ?>
         <a class="btn btn--ghost" href="<?= e(url('/admin/orders/' . ($order['public_id'] ?? ''))) ?>">Back to order</a>
     </div>
 </div>

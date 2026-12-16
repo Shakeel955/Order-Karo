@@ -62,7 +62,7 @@ $openShifts = count(array_filter($shifts, fn (array $s) => $s['status'] === 'ope
                 <td><?= e($expense['category_name']) ?></td>
                 <td><?= e($expense['payee'] ?? '') ?><?= !empty($expense['description']) ? '<br><span class="muted">' . e($expense['description']) . '</span>' : '' ?></td>
                 <td class="num"><?= e(money($expense['amount_paisa'])) ?></td>
-                <td><?php if (!empty($expense['receipt_path'])): ?><a href="<?= e(url('/uploads/' . $expense['receipt_path'])) ?>">Photo</a><?php else: ?>—<?php endif; ?></td>
+                <td><?php if (!empty($expense['receipt_path'])): ?><a href="<?= e(str_starts_with((string) $expense['receipt_path'], 'receipts/') ? url('/admin/files?key=' . rawurlencode($expense['receipt_path'])) : url('/uploads/' . $expense['receipt_path'])) ?>">Photo</a><?php else: ?>—<?php endif; ?></td>
                 <td><?= e($expense['created_by_name'] ?? '—') ?></td>
                 <td>
                     <details><summary>Edit</summary>
@@ -80,7 +80,7 @@ $openShifts = count(array_filter($shifts, fn (array $s) => $s['status'] === 'ope
                             <button class="btn btn--primary btn--small">Save expense</button>
                         </form>
                     </details>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expenses/' . $expense['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this expense? Locked days refuse.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expenses/' . $expense['id'] . '/delete')) ?>" data-confirm="Delete this expense? Locked days refuse."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>
             </tr>
         <?php endforeach; ?>
@@ -117,7 +117,7 @@ $openShifts = count(array_filter($shifts, fn (array $s) => $s['status'] === 'ope
                 <td>
                     <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($category['name']) ?>" style="width:150px" required maxlength="60"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
                     <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'] . '/active')) ?>"><?= csrf_field() ?><input type="hidden" name="is_active" value="<?= (int) $category['is_active'] ? '0' : '1' ?>"><button class="linklike"><?= (int) $category['is_active'] ? 'Deactivate' : 'Restore' ?></button></form> ·
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'] . '/delete')) ?>" onsubmit="return OK.confirmDialog('Delete this category? Only possible when no expense uses it.')"><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'] . '/delete')) ?>" data-confirm="Delete this category? Only possible when no expense uses it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>
             </tr>
         <?php endforeach; ?>

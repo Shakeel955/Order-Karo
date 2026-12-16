@@ -12,7 +12,7 @@ $tables = $tables ?? [];
     <section class="card stack">
         <h2>Merge tables</h2>
         <form method="post" action="<?= e(url('/counter/tables/merge')) ?>" class="inline-action-form"
-              onsubmit="return OK.confirmDialog('Merge these tables? Active orders move onto the second table.')">
+              data-confirm="Merge these tables? Active orders move onto the second table.">
             <?= csrf_field() ?>
             <label for="merge-from">From table</label>
             <select id="merge-from" name="from_table" required>
