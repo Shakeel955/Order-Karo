@@ -82,6 +82,20 @@ function run_phase1_security_tests(): void
     }
     check('no inline scripts without nonce and no inline event handlers in views', $bad === 0, "found $bad");
 
+    // Admin "switch off demo accounts" page.
+    $demoCountBefore = count(FirstRunService::demoAccounts());
+    $adm = fp_user('admin', 'Security Admin');
+    signInAs($adm); Auth::resume();
+    $page = http('GET', '/admin/security');
+    check('admin security page lists demo accounts', $page->status === 200 && str_contains($page->content, 'Switch off'));
+    http('POST', '/admin/security/disable-demo', ['_csrf' => Csrf::token()]);
+    check('demo accounts are switched off from the admin page', $demoCountBefore > 0 && FirstRunService::demoAccounts() === []);
+    Auth::logout();
+    signInAs(fp_customer('Sec Customer')); Auth::resume();
+    check('customers cannot open the security page', http('GET', '/admin/security')->status === 403);
+    Auth::logout();
+    Database::run('UPDATE users SET is_active = TRUE'); // restore the seed state for the first-run tests below
+
     // First-run admin setup.
     check('demo accounts are detected', FirstRunService::demoAccounts() !== []);
     // Other tests created real admins; switch them off so this test starts from a fresh install.

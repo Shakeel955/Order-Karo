@@ -26,6 +26,23 @@ final class FirstRunService
         return $found;
     }
 
+    /** Switches every demo account off except the signed-in admin. Returns how many were switched off. */
+    public static function disableDemoAccounts(?int $exceptUserId): int
+    {
+        $count = 0;
+        foreach (self::demoAccounts() as $row) {
+            if ($exceptUserId !== null && (int) $row['id'] === $exceptUserId) {
+                continue;
+            }
+            Database::update('users', ['is_active' => false, 'updated_at' => now_utc()], ['id' => (int) $row['id']]);
+            $count++;
+        }
+        if ($count > 0) {
+            AuditLog::record('demo_accounts_disabled', 'user', null, null, ['count' => $count]);
+        }
+        return $count;
+    }
+
     public static function hasRealAdmin(): bool
     {
         foreach (Database::fetchAll("SELECT password_hash FROM users WHERE role = 'admin' AND is_active = TRUE") as $row) {
