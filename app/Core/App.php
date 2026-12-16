@@ -108,7 +108,7 @@ final class App
             ->withHeader('X-Frame-Options', 'DENY')
             ->withHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
             ->withHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=(self)')
-            ->withHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . Csp::nonce() . "'; connect-src 'self'; object-src 'none'");
+            ->withHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:" . self::storageImageHost() . "; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . Csp::nonce() . "'; connect-src 'self'; object-src 'none'");
         if ($request->isSecure()) {
             $response = $response->withHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
@@ -133,6 +133,16 @@ final class App
             return self::backWithError($request, $e);
         }
         return Response::html(View::render('errors/error', ['status' => $e->status, 'message' => $e->getMessage()], null), $e->status);
+    }
+
+    /** Menu photos live on Supabase Storage in production: allow that one host to load images. */
+    private static function storageImageHost(): string
+    {
+        if (strtolower((string) Env::get('STORAGE_DRIVER', 'local')) !== 'supabase') {
+            return '';
+        }
+        $parts = parse_url(trim((string) Env::get('SUPABASE_URL', '')));
+        return isset($parts['scheme'], $parts['host']) && $parts['scheme'] === 'https' ? ' https://' . $parts['host'] : '';
     }
 
     private static function backWithError(Request $request, \RuntimeException $e): Response

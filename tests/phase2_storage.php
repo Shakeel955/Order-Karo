@@ -73,6 +73,12 @@ function run_phase2_storage_tests(): void
     check('Vercel production refuses local storage', $threw);
     putenv('VERCEL'); putenv('STORAGE_DRIVER'); putenv('APP_ENV=' . $oldEnv);
 
+    // Photos on Supabase must be allowed by the Content-Security-Policy (img-src), and only that host.
+    putenv('STORAGE_DRIVER=supabase');
+    $csp = (string) (http('GET', '/sign-in')->headers['Content-Security-Policy'] ?? '');
+    putenv('STORAGE_DRIVER');
+    check('CSP lets images load from the Supabase host only', str_contains($csp, "img-src 'self' data: blob: https://example.supabase.co;") && !str_contains($csp, '*'));
+
     // Menu image: processed in temp, stored through the driver, thumbnail made
     if (function_exists('imagecreatetruecolor')) {
         $img = imagecreatetruecolor(1200, 900);
