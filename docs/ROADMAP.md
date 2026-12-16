@@ -84,6 +84,7 @@ Goal: know exactly what works today before changing anything.
 
 ### Phase 1 – Security and launch blockers  (≈ 2–3 days)
 - **Email verification fix (decision 12):** Brevo blocks API/SMTP calls from IPs not on its "Authorised IPs" list, and Vercel uses changing IPs, so new sign-ups get no code. Fix in Brevo (owner, no code): Security > Authorised IPs > Deactivate blocking, then create a new API key (the old one was exposed). In code: send the verification mail with a clear error log and an in-app "resend code" button, show the customer a message if sending fails (never a silent failure), add a test with a mocked Brevo failure, and verify the sender address/domain in Brevo.
+- **Sign up / sign in with Google (decision 13):** the code already exists (buttons appear when the keys are set). Owner steps (free, no card): Google Cloud Console > new project > APIs & Services > OAuth consent screen (External, app name Order Karo, support email) > Credentials > Create OAuth client ID (Web application) > Authorised redirect URI `https://<your-vercel-domain>/auth/google/callback` (add the preview and localhost URIs too) > put Client ID and Secret into Vercel as `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`. Publish the consent screen to "In production" so any Google account can sign in. Code work: test the full round trip on the Vercel preview, make sure a Google sign-up still collects the missing details, and keep the same button in the Android app. Never store Google tokens beyond the user id and email.
 - Throw an error in production if `PAYMENT_GATEWAY_SECRET` is empty; remove the hard-coded fallback.
 - Make the production validator **fail** CI (remove `|| true`); refuse to boot with `APP_DEBUG=true` in production.
 - Lock down web root: only `public/` is served; deny rules for `.env`, `app/`, `database/`, `storage/`, `scripts/`.
@@ -255,6 +256,8 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 11. **Repository:** https://github.com/Shakeel955/Order-Karo (branch `main`). One branch per phase, pull requests, tag `baseline` before Phase 1; push only when the owner says so.
 
 12. **Database hosting (2026-12-17): fully online, no XAMPP in production.** Production and previews use Supabase Postgres (free) on Vercel, so the site works 24/7 without any local PC. XAMPP/MySQL is only an optional local test copy. Firebase is rejected: it is a NoSQL database, and this app is built on relational SQL (orders, money, stock), so using it would mean a rewrite. Both the Brevo fix and this decision are in Phase 1.
+
+13. **Google sign-in (2026-12-17):** sign up and sign in with Google are offered next to email/ID sign-in, on the website and in the app. Uses the free Google OAuth client; no paid service.
 
 ### Still open
 None. All planning decisions are settled; the plan is ready to start at Phase 0.
