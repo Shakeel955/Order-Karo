@@ -1,0 +1,35 @@
+/*
+ * Customer screens inside the installed Android app (html.surface-app).
+ * No website chrome: a native-style header, safe-area spacing for the notch and gesture bar,
+ * a pill-highlight tab bar, and no hover or text-selection behaviour.
+ */
+html.surface-app { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+html.surface-app body.customer-page { user-select: none; -webkit-user-select: none; background: var(--color-bg); }
+html.surface-app input, html.surface-app textarea { user-select: text; -webkit-user-select: text; }
+
+/* Header: status-bar safe area, large title, round actions. */
+html.surface-app .customer-hero { padding: calc(env(safe-area-inset-top, 0px) + var(--space-3)) var(--space-4) var(--space-2); background: var(--color-bg); }
+html.surface-app .customer-hero .brand { display: none; }
+html.surface-app .customer-hero .hero-title { margin-top: var(--space-1); font-size: 1.75rem; font-weight: var(--weight-bold); }
+html.surface-app .customer-hero .hero-sub { font-size: var(--text-small); }
+html.surface-app .hero-mobile-actions { inset-block-start: calc(env(safe-area-inset-top, 0px) + var(--space-3)); }
+html.surface-app .hero-icon { width: 44px; height: 44px; border: 0; background: var(--color-surface); box-shadow: var(--shadow-sm); }
+html.surface-app .customer-hero .hero-actions { display: none; }
+
+/* Content: more air, rounded cards with soft depth instead of outlines. */
+html.surface-app .customer-main { padding: var(--space-2) var(--space-4) var(--space-6); }
+html.surface-app .menu-card, html.surface-app .card, html.surface-app .choice-card, html.surface-app .account-card, html.surface-app .popular-card { border: 0; border-radius: 20px; box-shadow: var(--shadow-card); }
+html.surface-app .menu-card { grid-template-columns: minmax(0, 1fr) 104px; }
+html.surface-app .menu-card .menu-thumb { width: 104px; height: 104px; border-radius: 16px; }
+html.surface-app .btn { min-height: 48px; border-radius: var(--radius-pill); }
+
+/* Tab bar: pill behind the active icon, no top line. */
+html.surface-app .bottom-nav { border-top: 0; box-shadow: 0 -6px 24px rgba(23, 26, 24, 0.08); background: var(--color-surface); }
+html.surface-app .bottom-nav__item { border-top: 0; gap: 2px; }
+html.surface-app .bottom-nav__item .icon { width: 56px; height: 30px; padding: 4px 16px; border-radius: var(--radius-pill); box-sizing: border-box; }
+html.surface-app .bottom-nav__item.is-active .icon { background: var(--color-primary-soft); }
+
+/* Phone-sized floating bars sit clear of the gesture area. */
+html.surface-app .cart-bar { inset-block-end: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-3)); }
+html.surface-app .no-app { display: none; }
+html.surface-app .favourite-btn { width: 36px; height: 36px; min-height: 36px; }

@@ -28,7 +28,7 @@ $nav = [
 ];
 ?>
 <!doctype html>
-<html lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>" data-theme="light">
+<html class="surface-<?= e(\App\Core\Surface::name()) ?>" lang="<?= e(\App\Core\I18n::locale()) ?>" dir="<?= \App\Core\I18n::isRtl() ? 'rtl' : 'ltr' ?>" data-base="<?= e(\App\Core\App::basePath()) ?>" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,9 +37,10 @@ $nav = [
 <?= partial('partials/brand-head') ?>
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/customer.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
-<link rel="stylesheet" href="<?= e(asset('css/customer-ui.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/customer.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/customer-web.css')) ?>">
+<link rel="stylesheet" href="<?= e(asset('css/customer-app.css')) ?>">
 </head>
 <body class="customer-page">
 <div class="customer-hero">

@@ -1,0 +1,58 @@
+/*
+ * Customer screens in a browser on tablets and desktops (min-width queries only).
+ * Phones in a browser use customer.css as is. Everything here is skipped inside the installed app.
+ */
+
+/* ---- Tablet and up: two columns, header actions visible ----------------------------------- */
+@media (min-width: 768px) {
+    html:not(.surface-app) .customer-hero { grid-template-columns: 1fr auto; align-items: center; padding: var(--space-4) var(--space-6) var(--space-2); }
+    html:not(.surface-app) .customer-hero .hero-copy { grid-column: 1; }
+    html:not(.surface-app) .customer-hero .hero-title { margin-top: 0; font-size: var(--text-display); }
+    html:not(.surface-app) .customer-hero .hero-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: flex-end; }
+    html:not(.surface-app) .hero-mobile-actions { display: none; }
+    html:not(.surface-app) .customer-hero .hero-actions a,
+    html:not(.surface-app) .customer-hero .hero-actions button {
+        display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; padding: 0 var(--space-4);
+        border: 1px solid var(--color-border); border-radius: var(--radius-pill); background: var(--color-surface);
+        color: var(--color-text); font: var(--weight-medium) var(--text-small) var(--font); text-decoration: none; cursor: pointer;
+    }
+    html:not(.surface-app) .customer-hero .language-switch { display: inline-flex; gap: var(--space-1); }
+    html:not(.surface-app) .customer-hero .language-switch .is-active { background: var(--color-text-strong); color: var(--color-text-inverse); border-color: var(--color-text-strong); }
+    html:not(.surface-app) .customer-main { padding: var(--space-5) var(--space-6) var(--space-7); }
+    html:not(.surface-app) .menu-grid,
+    html:not(.surface-app) .choice-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html:not(.surface-app) .account-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    html:not(.surface-app) .filter-row { margin-inline: 0; padding-inline: 0; flex-wrap: wrap; }
+}
+
+/* ---- Desktop: tab bar moves to the top, three columns, floating cart ----------------------- */
+@media (min-width: 1024px) {
+    html:not(.surface-app) .customer-page { display: flex; flex-direction: column; padding-bottom: var(--space-6); }
+    html:not(.surface-app) .customer-hero { order: 1; padding-inline: var(--space-7); }
+    html:not(.surface-app) .bottom-nav {
+        order: 2; position: sticky; inset-block-start: 0; inset-block-end: auto; z-index: var(--z-sticky);
+        justify-content: center; gap: var(--space-2); height: 56px; padding: 0 var(--space-7);
+        border-top: 0; border-bottom: 1px solid var(--color-border);
+    }
+    html:not(.surface-app) .bottom-nav__item { flex: 0 0 auto; flex-direction: row; gap: var(--space-2); min-height: 56px; padding: 0 var(--space-4); border-top: 0; border-bottom: 2px solid transparent; font-size: var(--text-small); }
+    html:not(.surface-app) .bottom-nav__item.is-active { border-bottom-color: var(--color-primary); }
+    html:not(.surface-app) .customer-main { order: 3; width: min(100%, 1200px); }
+    html:not(.surface-app) .menu-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html:not(.surface-app) .account-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    html:not(.surface-app) .popular-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+    html:not(.surface-app) .popular-card { flex: none; min-height: 116px; }
+    html:not(.surface-app) .cart-bar { position: fixed; inset-inline-end: var(--space-6); inset-block-end: var(--space-6); width: auto; padding-inline: var(--space-5); margin: 0; }
+    html:not(.surface-app) #add-to-cart #add-btn { position: static; box-shadow: none; }
+}
+
+/* Desktop menu cards: photo on top, text below (wider cards have room for it). */
+@media (min-width: 1024px) {
+    html:not(.surface-app) .menu-card { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3); }
+    html:not(.surface-app) .menu-card .menu-thumb { grid-column: 1; grid-row: 1; width: 100%; height: 160px; }
+    html:not(.surface-app) .menu-card-body > h3 { grid-row: 2; }
+    html:not(.surface-app) .menu-card-body > p.muted { grid-row: 3; }
+    html:not(.surface-app) .menu-card-body > .tag-row { grid-row: 4; }
+    html:not(.surface-app) .menu-card-body > .row-between { grid-row: 5; }
+    html:not(.surface-app) .menu-card .favourite-form { inset-block-start: calc(var(--space-3) + var(--space-2)); inset-inline-end: calc(var(--space-3) + var(--space-2)); }
+    html:not(.surface-app) .menu-thumb--icon { background: var(--color-primary-soft); color: var(--color-primary); }
+}

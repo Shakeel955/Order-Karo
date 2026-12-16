@@ -3,6 +3,19 @@
  * All HTML built in JavaScript goes through esc(): user data can never inject markup (NFR-06).
  */
 (function () {
+    // Installed app: remember it (cookie) so every page uses the app look, even without ?source=app.
+    try {
+        var root = document.documentElement;
+        var fromUrl = /[?&]source=app\b/.test(location.search);
+        var standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches;
+        if (fromUrl || standalone) {
+            document.cookie = 'ok_surface=app; path=/; max-age=31536000; samesite=lax';
+            root.classList.remove('surface-web'); root.classList.add('surface-app');
+        } else if (/[?&]surface=web\b/.test(location.search)) {
+            document.cookie = 'ok_surface=; path=/; max-age=0';
+        }
+    } catch (e) { /* surface detection is optional */ }
+
     'use strict';
 
     const CSRF = document.querySelector('meta[name="csrf-token"]');
