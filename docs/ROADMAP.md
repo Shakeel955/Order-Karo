@@ -209,7 +209,7 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 | 1 | Security and launch blockers | Done 2026-12-17 (live; Google keys and 2FA enrolment still owner tasks) | |
 | 2 | Free persistent storage | Done 2026-12-17 (live on Vercel + Supabase; photo-survives-redeploy check pending owner confirmation) | |
 | 3 | Scheduler, monitoring, health | Code done 2026-12-17; owner steps in docs/PHASE3_STEPS.md | |
-| 3.5 | Design system and full redesign | Not started | |
+| 3.5 | Design system and full redesign | Started 2026-12-17: Bowl brand assets, manifest, new palette, logo in headers done; Inter fonts and per-screen redesign remaining | |
 | 4 | Manual payments with counter approval | Not started | |
 | 5 | Customer experience | Not started | |
 | 6 | Kitchen, counter, operations | Not started | |

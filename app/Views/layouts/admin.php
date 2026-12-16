@@ -51,7 +51,7 @@ $sections = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($title ?? 'Order Karo Admin') ?></title>
-<link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
+<?= partial('partials/brand-head') ?>
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
@@ -59,7 +59,7 @@ $sections = [
 </head>
 <body class="admin-page">
 <aside class="admin-side">
-    <div class="brand brand--side"><span class="brand-name">ORDER KARO</span></div>
+    <div class="brand brand--side"><img class="brand-logo" src="<?= e(asset('brand/icon.svg')) ?>" alt="" width="28" height="28"><span class="brand-name">ORDER KARO</span></div>
     <nav class="side-nav" aria-label="Admin">
         <?php foreach ($sections as $group => $items): ?>
             <p class="side-nav__group"><?= e($group) ?></p>

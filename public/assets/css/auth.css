@@ -306,3 +306,9 @@
         padding: var(--space-5) var(--space-4);
     }
 }
+
+/* Phone and tablet: the side panel is hidden, so show the logo above the form. */
+.brand--mobile { margin-block-end: var(--space-5); color: var(--color-text-strong); }
+.brand--mobile .brand-logo { width: 36px; height: 36px; border-radius: 10px; }
+.brand--mobile .brand-name { font-size: var(--text-h3); letter-spacing: -0.01em; }
+@media (min-width: 1024px) { .brand--mobile { display: none; } }

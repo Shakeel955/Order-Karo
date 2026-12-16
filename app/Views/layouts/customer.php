@@ -34,7 +34,7 @@ $nav = [
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($title ?? 'Order Karo') ?></title>
-<link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
+<?= partial('partials/brand-head') ?>
 <link rel="stylesheet" href="<?= e(asset('css/tokens.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/components.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/customer.css')) ?>">
@@ -42,7 +42,7 @@ $nav = [
 </head>
 <body class="customer-page">
 <div class="customer-hero">
-    <div class="brand"><span class="brand-name">ORDER KARO</span></div>
+    <div class="brand"><img class="brand-logo" src="<?= e(asset('brand/icon.svg')) ?>" alt="" width="28" height="28"><span class="brand-name">ORDER KARO</span></div>
     <div class="hero-mobile-actions" aria-label="<?= e(__('Quick actions')) ?>">
         <a class="hero-icon" href="<?= e(url('/notifications')) ?>" aria-label="<?= e(__('Notifications')) ?>">
             <?= icon('bell') ?>
