@@ -168,3 +168,16 @@ function run_table_admin_tests(): void
     http('POST', '/admin/tables/areas/' . $area['id'] . '/delete', ['_csrf' => $csrf]);
     check('an empty area can be deleted', !Database::exists('SELECT 1 FROM table_areas WHERE id = ?', [(int) $area['id']]));
 }
+
+/** Staff sign in with their username however it is capitalised, and the admin edit page loads. */
+function run_staff_login_tests(): void
+{
+    section('Staff username sign-in and user edit page');
+    $name = 'Mixed.' . fp_suffix();
+    $staff = fp_user('order_taker', 'Mixed case staff', ['username' => $name]);
+    check('username lookup ignores case', (int) (\App\Services\UserService::findByIdentifier(strtoupper($name))['id'] ?? 0) === (int) $staff['id']
+        && (int) (\App\Services\UserService::findByIdentifier(strtolower($name))['id'] ?? 0) === (int) $staff['id']);
+    signInAs(fp_admin());
+    $page = http('GET', '/admin/users/' . $staff['id']);
+    check('the admin edit-user page loads', $page->status === 200 && str_contains($page->content, 'Mixed case staff'), (string) $page->status);
+}

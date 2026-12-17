@@ -144,7 +144,7 @@ final class UsersController extends Controller
             $this->notFound('No such user.');
         }
         $methods = Database::fetchAll(
-            'SELECT lm.code, lm.name, COALESCE(ulm.is_enabled, 1) AS user_enabled
+            'SELECT lm.code, lm.name, COALESCE(ulm.is_enabled, TRUE) AS user_enabled
              FROM login_methods lm LEFT JOIN user_login_methods ulm
                ON ulm.method_code = lm.code AND ulm.user_id = ?
              ORDER BY lm.sort_order', [(int) $id]);

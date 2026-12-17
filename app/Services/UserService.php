@@ -81,7 +81,8 @@ final class UserService
                 return $user;
             }
         }
-        return Database::fetch('SELECT * FROM users WHERE student_id = ? OR username = ?', [$identifier, $identifier]);
+        // Usernames are not case-sensitive: Postgres compares exactly, MySQL does not, so fold both.
+        return Database::fetch('SELECT * FROM users WHERE student_id = ? OR LOWER(username) = LOWER(?)', [$identifier, $identifier]);
     }
 
     /**

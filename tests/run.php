@@ -552,6 +552,7 @@ run_phase9_tests();
 require __DIR__ . '/order_changes.php';
 run_order_change_tests();
 run_table_admin_tests();
+run_staff_login_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 
