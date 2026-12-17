@@ -64,10 +64,10 @@ final class PushService
                 } elseif ($status >= 200 && $status < 300) {
                     $sent++;
                 } else {
-                    Logger::info('Push refused', ['status' => $status]);
+                    Logger::error('Push refused', ['status' => $status, 'host' => parse_url((string) $sub['endpoint'], PHP_URL_HOST)]);
                 }
             } catch (\Throwable $e) {
-                Logger::info('Push failed', ['error' => $e->getMessage()]);
+                Logger::error('Push failed', ['error' => $e->getMessage(), 'at' => basename($e->getFile()) . ':' . $e->getLine()]);
             }
         }
         return $sent;
