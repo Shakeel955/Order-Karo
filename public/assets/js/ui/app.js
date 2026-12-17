@@ -340,7 +340,8 @@
         on.addEventListener("click", async () => {
             try {
                 if ((await Notification.requestPermission()) !== "granted") { toast("Notifications are blocked in your browser settings.", "error"); return; }
-                const reg = await navigator.serviceWorker.ready;
+                // Never wait forever: if the worker cannot start, say so instead of leaving the button silent.
+                const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('worker')), 10000))]);
                 const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(card.dataset.pushKey) });
                 await api("/push/subscribe", { method: "POST", data: { subscription: sub.toJSON() } });
                 refresh(sub); toast("Order ready alerts are on.");

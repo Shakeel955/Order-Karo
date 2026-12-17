@@ -28,7 +28,11 @@ const OFFLINE_URL = '/offline-shell';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL).then((cache) => cache.addAll([OFFLINE_URL, '/assets/brand/icon-192.png'])).then(() => self.skipWaiting())
+    // A damaged shell cache must never stop the worker installing (phone alerts depend on it): start clean and ignore cache errors.
+    caches.delete(SHELL).then(() => caches.open(SHELL))
+      .then((cache) => cache.addAll([OFFLINE_URL, '/assets/brand/icon-192.png']))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
 });
 

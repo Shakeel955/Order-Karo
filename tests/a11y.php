@@ -174,6 +174,8 @@ function run_phase9_tests(): void
     check('the hidden attribute always hides an element (update banner bug)', str_contains($css, '[hidden] { display: none !important; }'));
     $appCss = (string) file_get_contents(BASE_PATH . '/public/assets/css/customer.css');
     check('the phone-alerts card is not hidden inside the installed app', str_contains($appCss, 'html.surface-app .get-app:not([data-push-card])'));
+    $pwa = (string) file_get_contents(BASE_PATH . '/app/Controllers/PwaController.php');
+    check('service worker install survives a damaged cache', str_contains($pwa, 'caches.delete(SHELL)') && str_contains($pwa, '.catch(() => {})'));
     check('unread-notification link colour skips buttons', str_contains($css, '.notification-card.is-unread a:not(.btn)'));
 
     $scan = shell_exec('"' . PHP_BINARY . '" ' . escapeshellarg(BASE_PATH . '/scripts/secret-scan.php') . ' 2>&1');
