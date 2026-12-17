@@ -346,3 +346,9 @@ html[lang="ur"] .landing__lead { line-height: 2.1; }
 .landing__menu ul { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
 .landing__menu li, .landing__hours dl > div { display: flex; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
 .landing__hours dd { margin: 0; }
+
+/* Kitchen ticket (thermal, 80mm) */
+.kitchen-ticket { font-family: ui-monospace, "Courier New", monospace; color: #000; background: #fff; padding: var(--space-3); max-width: 72mm; margin-inline: auto; }
+.kitchen-ticket__number { font-size: 2rem; margin: 0 0 var(--space-1); }
+.kitchen-ticket__items { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+.kitchen-ticket hr { border: 0; border-top: 1px dashed #000; margin: var(--space-2) 0; }

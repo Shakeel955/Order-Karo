@@ -209,6 +209,7 @@ return [
 
     // Kitchen board (Kitchen Staff, and the Admin through ADO-06)
     ['GET', '/kitchen', [KitchenController::class, 'board'], ['roles' => ['kitchen_staff', 'admin']]],
+    ['GET', '/kitchen/orders/{id}/ticket', [KitchenController::class, 'ticket'], ['roles' => ['kitchen_staff', 'admin']]],
     ['GET', '/kitchen/stock', [KitchenController::class, 'stock'], ['roles' => ['kitchen_staff', 'admin']]],
     ['GET', '/kitchen/wastage', [KitchenController::class, 'wastage'], ['roles' => ['kitchen_staff', 'admin']]],
     ...$group('/kitchen', ['roles' => ['kitchen_staff']], [
@@ -394,6 +395,7 @@ return [
 
         ['GET', '/feedback', [AdminFeedbackController::class, 'index']],
         ['GET', '/insights', [InsightsController::class, 'index']],
+        ['GET', '/margins', [\App\Controllers\Admin\MarginController::class, 'index']],
         ['POST', '/insights/reorder/draft-po', [InsightsController::class, 'draftPo']],
         ['POST', '/insights/fraud/{id}/review', [InsightsController::class, 'reviewFlag']],
         ['POST', '/insights/fraud/scan', [InsightsController::class, 'scanFraud']],

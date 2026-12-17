@@ -21,7 +21,7 @@ $card = function (array $entry) use ($isAdmin): void {
             <span class="kds-table"><?= $order['table_number'] ? 'Table ' . e($order['table_number']) : 'Counter' ?> · <?= e($order['customer_name'] ?? 'Walk-in') ?></span>
             <?= status_badge($order['status']) ?>
         </div>
-        <p><?= partial('partials/order-badges', ['order' => $order]) ?></p>
+        <p><?= partial('partials/order-badges', ['order' => $order]) ?> <a class="btn btn--ghost btn--small" href="<?= e(url('/kitchen/orders/' . $order['id'] . '/ticket')) ?>">Print ticket</a></p>
         <?php if (!empty($entry['call_alert'])): ?>
             <div class="allergen-banner" role="alert"><?= icon('bell') ?> Call: <?= e($entry['call_alert']['reason']) ?>
                 <form method="post" action="<?= e(url('/api/kitchen/orders/' . $order['id'] . '/call/acknowledge')) ?>" class="inline-form">

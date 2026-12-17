@@ -49,6 +49,19 @@ final class KitchenController extends Controller
         return $this->view('kitchen/board', $data);
     }
 
+    public function ticket(Request $request, string $id): Response
+    {
+        $user = Auth::require(['kitchen_staff', 'admin']);
+        $detail = OrderService::detail(OrderService::byId((int) $id));
+        $order = $detail['order'];
+        return $this->view('kitchen/ticket', [
+            'title' => 'Ticket ' . ($order['number'] ?? ''),
+            'order' => $order,
+            'items' => $detail['items'],
+            'back' => $user['role'] === 'admin' ? '/admin/kitchen' : '/kitchen',
+        ], 'plain');
+    }
+
     public function boardData(Request $request): Response
     {
         Auth::require(['kitchen_staff', 'admin']);

@@ -110,7 +110,7 @@ final class App
             ->withHeader('X-Content-Type-Options', 'nosniff')
             ->withHeader('X-Frame-Options', 'DENY')
             ->withHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
-            ->withHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self), payment=(self)')
+            ->withHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(self), payment=(self)')
             ->withHeader('Content-Security-Policy', "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; img-src 'self' data: blob:" . self::storageImageHost() . "; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'nonce-" . Csp::nonce() . "'; connect-src 'self'; object-src 'none'");
         if ($request->isSecure()) {
             $response = $response->withHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');

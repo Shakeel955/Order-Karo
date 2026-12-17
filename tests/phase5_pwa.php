@@ -122,3 +122,34 @@ function run_phase5_push_tests(): void
     \App\Core\Env::set('VAPID_PUBLIC_KEY', '');
     \App\Core\Env::set('VAPID_PRIVATE_KEY', '');
 }
+
+function run_phase6_tests(): void
+{
+    section('Phase 6 margins, tickets, scanning');
+    $admin = fp_admin();
+    signInAs($admin);
+    $stockId = fp_stock('Margin flour', 10, 2, false, 'kg');
+    \App\Core\Database::insert('stock_batches', [
+        'stock_item_id' => $stockId, 'batch_number' => 'M1', 'expiry_date' => null, 'quantity_received_milli' => 1000,
+        'quantity_remaining_milli' => 0, 'unit_cost_paisa' => 20000, 'supplier_id' => null, 'received_at' => now_utc(), 'created_at' => now_utc(),
+    ]);
+    $itemId = fp_item('Margin dish', 100);
+    \App\Services\StockService::saveRecipe($itemId, [$stockId => 0.25], $admin);
+    $dish = null;
+    foreach (\App\Services\MarginService::dishMargins() as $d) { if ($d['id'] === $itemId) { $dish = $d; } }
+    check('dish food cost is recipe quantity times latest price', $dish !== null && $dish['cost_paisa'] === 5000);
+    check('dish margin and percent are calculated', $dish !== null && $dish['margin_paisa'] === 5000 && $dish['margin_percent'] === 50.0);
+
+    $page = http('GET', '/admin/margins');
+    check('admin margins page opens', $page->status === 200 && str_contains((string) $page->content, 'Margin dish'));
+
+    $customer = fp_customer();
+    [$placed] = fp_customer_order($customer, $itemId, 1, 'cash', [], [], false);
+    $id = (int) $placed['id'];
+    signInAs(fp_kitchen());
+    $ticket = http('GET', '/kitchen/orders/' . $id . '/ticket');
+    check('kitchen ticket prints items without prices', $ticket->status === 200 && str_contains((string) $ticket->content, 'Margin dish') && !str_contains((string) $ticket->content, 'Rs '));
+    signInAs($customer);
+    check('customers cannot open kitchen tickets', http('GET', '/kitchen/orders/' . $id . '/ticket')->status === 403);
+    check('camera is allowed for scanning on this site', str_contains((string) file_get_contents(BASE_PATH . '/app/Core/App.php'), 'camera=(self)'));
+}

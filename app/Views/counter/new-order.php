@@ -26,7 +26,12 @@ $pricesIncludeTax = !empty($pricesIncludeTax);
             <label for="barcode">Barcode</label>
             <input id="barcode" name="barcode" placeholder="Scan or type a barcode, then Enter" autocomplete="off">
             <button class="btn btn--secondary btn--small">Find</button>
+            <button type="button" class="btn btn--secondary btn--small" id="scan-camera" hidden>Scan with camera</button>
         </form>
+        <div id="scan-box" hidden>
+            <video id="scan-video" playsinline muted style="width:100%;max-width:360px;border-radius:12px"></video>
+            <button type="button" class="btn btn--ghost btn--small" id="scan-stop">Stop scanning</button>
+        </div>
         <p class="field-error" id="barcode-error" role="alert"></p>
 
         <h2 class="section-title">Quick Add — counter shelf</h2>
@@ -303,6 +308,30 @@ $pricesIncludeTax = !empty($pricesIncludeTax);
             OK.toast(data.item.name + ' added.');
         }).catch(function () { error.textContent = 'Item not found'; });
     });
+    // Camera barcode scan where the browser supports it (Chrome on Android and desktop).
+    (function () {
+        var btn = document.getElementById('scan-camera');
+        if (!btn || !('BarcodeDetector' in window) || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        btn.hidden = false;
+        var box = document.getElementById('scan-box'), video = document.getElementById('scan-video'), stream = null, timer = null;
+        function stop() { if (timer) { clearInterval(timer); timer = null; } if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } box.hidden = true; }
+        document.getElementById('scan-stop').addEventListener('click', stop);
+        btn.addEventListener('click', function () {
+            var detector = new BarcodeDetector({formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'qr_code']});
+            navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}}).then(function (s) {
+                stream = s; video.srcObject = s; box.hidden = false; return video.play();
+            }).then(function () {
+                timer = setInterval(function () {
+                    detector.detect(video).then(function (codes) {
+                        if (!codes.length) return;
+                        document.getElementById('barcode').value = codes[0].rawValue;
+                        stop();
+                        document.getElementById('barcode-form').dispatchEvent(new Event('submit', {cancelable: true}));
+                    }).catch(function () {});
+                }, 400);
+            }).catch(function () { stop(); document.getElementById('barcode-error').textContent = 'Camera is not available or permission was refused.'; });
+        });
+    })();
     document.getElementById('menu-q').addEventListener('input', function (event) {
         var q = event.target.value.trim().toLowerCase();
         document.querySelectorAll('[data-item-name]').forEach(function (card) {
