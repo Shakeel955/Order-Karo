@@ -22,6 +22,9 @@ h2 { font-size: clamp(1.25rem, 3vw, var(--text-h2)); font-weight: var(--weight-e
 h3 { font-size: var(--text-h3); font-weight: var(--weight-bold); }
 p { margin: 0 0 var(--space-3); }
 a { color: var(--color-primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+/* The hidden attribute must always win (banners and buttons the scripts reveal later were showing from the start). */
+[hidden] { display: none !important; }
+
 /* Plain text links only: a class-less link darkens on hover. Buttons and other styled links keep their own colours. */
 a:not([class]):hover { color: var(--color-primary-hover); }
 ::selection { background: var(--primary-100); color: var(--color-text-strong); }
