@@ -115,6 +115,7 @@ final class UsersController extends Controller
             throw new \App\Core\ValidationException(['password' => $policyError], $input);
         }
         $userId = Database::insert('users', [
+            'custom_role_id' => \App\Services\PermissionService::assign(0, (string) $input['role'], (int) $request->input('custom_role_id', 0)),
             'role' => (string) $input['role'],
             'full_name' => trim((string) $input['full_name']),
             'username' => trim((string) ($input['username'] ?? '')) ?: null,
@@ -182,7 +183,11 @@ final class UsersController extends Controller
         if ($mobile !== null && Database::exists('SELECT 1 FROM users WHERE mobile_number = ? AND id <> ?', [$mobile, (int) $id])) {
             throw new \App\Core\ValidationException(['mobile_number' => 'That mobile number is already used by another account.'], $input);
         }
+        if ((int) $id === Auth::id() && (int) $request->input('custom_role_id', 0) !== (int) ($user['custom_role_id'] ?? 0)) {
+            throw new \App\Core\DomainException('You cannot change your own custom role. Ask another Admin.');
+        }
         $new = [
+            'custom_role_id' => \App\Services\PermissionService::assign((int) $id, (string) $input['role'], (int) $request->input('custom_role_id', 0)),
             'role' => (string) $input['role'],
             'full_name' => trim((string) $input['full_name']),
             'username' => trim((string) ($input['username'] ?? '')) ?: null,

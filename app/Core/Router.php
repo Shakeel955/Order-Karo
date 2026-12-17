@@ -77,7 +77,8 @@ final class Router
             Auth::requireGuest();
         }
         if (!empty($options['roles'])) {
-            Auth::require($options['roles']);
+            $signedIn = Auth::require($options['roles']);
+            \App\Services\PermissionService::enforce($signedIn, $request->path);
             $this->enforcePasswordChange($options, $request);
         }
         if ($request->method !== 'GET' && ($options['csrf'] ?? true) !== false) {

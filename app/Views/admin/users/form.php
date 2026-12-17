@@ -25,6 +25,15 @@ $values = array_map(fn ($v) => (string) ($v ?? ''), $values);
                 <?php endforeach; ?>
             </select>
         </div>
+        <?php $customRoles = \App\Services\PermissionService::all(); if ($customRoles !== []): ?>
+        <div class="field">
+            <label for="custom_role_id">Custom role <span class="muted">(optional, must match the role above)</span></label>
+            <select id="custom_role_id" name="custom_role_id">
+                <option value="0">None, full built-in role</option>
+                <?php foreach ($customRoles as $cr): ?><option value="<?= e($cr['id']) ?>" <?= selected((int) ($user['custom_role_id'] ?? 0) === (int) $cr['id']) ?>><?= e($cr['name']) ?> (<?= e(\App\Core\Auth::roleName($cr['base_role'])) ?>)</option><?php endforeach; ?>
+            </select>
+        </div>
+        <?php endif; ?>
         <div class="grid-2">
             <div class="field">
                 <label for="username">Username <span class="muted">(staff)</span></label>

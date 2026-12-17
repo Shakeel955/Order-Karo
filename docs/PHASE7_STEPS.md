@@ -14,5 +14,9 @@ Run `docs/supabase-phase7b.sql` in Supabase once (adds the "offers by email" cho
 ## CI on Postgres
 The workflow now has a second job that runs the whole suite on Postgres. It is advisory (it will not block pushes) until it passes; check the Actions tab on GitHub.
 
+## Custom roles (third SQL step)
+Run `docs/supabase-phase7c.sql` in Supabase once. **Do this before creating or editing users**, because the user form now saves a custom role column.
+Admin > Custom roles: a custom role is a built-in role (Admin, Order Taker or Kitchen Staff) with some features switched off. Example: "Manager" = Admin without Users, Settings and Security; "Junior cashier" = Order Taker who can take cash but not refund or manage shifts. Assign it on the user's edit page. A custom role can only narrow access; people without one keep the full built-in role, and you cannot change your own custom role. Blocked pages return "forbidden" and disappear from the admin sidebar.
+
 ## Not built
-Custom roles and permissions (they touch every screen's access check; recommended after the final acceptance test unless you need them now). Cost of goods is not journalled.
+Birthday offers (no birthday is collected) and cost of goods in the journal.

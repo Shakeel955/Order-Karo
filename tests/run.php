@@ -544,6 +544,7 @@ run_phase6_tests();
 run_phase7_tests();
 run_schema_drift_tests();
 run_campaign_tests();
+run_custom_role_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 

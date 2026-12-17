@@ -252,3 +252,43 @@ function run_campaign_tests(): void
     $res = http('POST', '/profile/offers', ['_csrf' => \App\Core\Csrf::token(), 'offers' => '']);
     check('customer can turn offers off', (int) \App\Core\Database::value('SELECT marketing_opt_in FROM users WHERE id = ?', [(int) $c1['id']]) === 0);
 }
+
+function run_custom_role_tests(): void
+{
+    section('Phase 7 custom roles');
+    $admin = fp_admin();
+    signInAs($admin);
+    $mgr = \App\Services\PermissionService::save(null, 'Test Manager', 'admin', ['admin_menu', 'admin_stock']);
+    $cashier = \App\Services\PermissionService::save(null, 'Test Junior', 'order_taker', ['counter_cash']);
+    $bad = false;
+    try { \App\Services\PermissionService::save(null, 'Test Manager', 'admin', []); } catch (\App\Core\DomainException) { $bad = true; }
+    check('role names must be unique', $bad);
+    $g = \App\Services\PermissionService::save(null, 'Test Bogus', 'admin', ['counter_cash', 'admin_menu']);
+    $bogus = \App\Core\Database::fetch('SELECT * FROM custom_roles WHERE id = ?', [$g]);
+    check('features from another base role are ignored', \App\Services\PermissionService::granted($bogus) === ['admin_menu']);
+
+    check('admin without a custom role is unchanged', http('GET', '/admin/users')->status === 200);
+
+    \App\Core\Database::run('UPDATE users SET custom_role_id = ? WHERE id = ?', [$mgr, (int) $admin['id']]);
+    $fresh = \App\Core\Database::fetch('SELECT * FROM users WHERE id = ?', [(int) $admin['id']]);
+    signInAs($fresh);
+    check('manager cannot open Users', http('GET', '/admin/users')->status === 403);
+    check('manager cannot open Settings', http('GET', '/admin/settings')->status === 403);
+    check('manager can open Menu', http('GET', '/admin/menu')->status === 200);
+    check('manager can open Stock', http('GET', '/admin/stock')->status === 200);
+    check('manager menu hides Users from the sidebar', !str_contains((string) http('GET', '/admin/menu')->content, 'href="/admin/users"'));
+    \App\Core\Database::run('UPDATE users SET custom_role_id = NULL WHERE id = ?', [(int) $admin['id']]);
+    signInAs(\App\Core\Database::fetch('SELECT * FROM users WHERE id = ?', [(int) $admin['id']]));
+    check('removing the custom role restores full access', http('GET', '/admin/users')->status === 200);
+
+    $taker = fp_taker('2468', 'Junior');
+    \App\Core\Database::run('UPDATE users SET custom_role_id = ? WHERE id = ?', [$cashier, (int) $taker['id']]);
+    signInAs(\App\Core\Database::fetch('SELECT * FROM users WHERE id = ?', [(int) $taker['id']]));
+    check('junior cashier can open the cash screen', http('GET', '/counter/cash')->status === 200);
+    check('junior cashier cannot open the shift screen', http('GET', '/counter/shift')->status === 403);
+    check('junior cashier cannot refund', http('POST', '/counter/orders/1/refund', ['_csrf' => \App\Core\Csrf::token()])->status === 403);
+
+    check('assign ignores a role of a different base', \App\Services\PermissionService::assign(1, 'order_taker', $mgr) === null);
+    \App\Services\PermissionService::delete($mgr);
+    check('deleting a role clears it from people', (int) \App\Core\Database::value('SELECT COUNT(*) FROM users WHERE custom_role_id = ?', [$mgr]) === 0);
+}

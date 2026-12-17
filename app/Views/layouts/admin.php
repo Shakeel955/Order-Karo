@@ -31,6 +31,7 @@ $sections = [
     ],
     'Setup' => [
         'users' => ['/admin/users', 'users', 'Users and access'],
+        'roles' => ['/admin/roles', 'shield', 'Custom roles'],
         'menu' => ['/admin/menu', 'menu', 'Menu and master data'],
         'tables' => ['/admin/tables', 'table', 'Tables'],
         'qr_sheet' => ['/admin/tables/qr-sheet', 'table', 'Table QR sheet'],
@@ -68,6 +69,7 @@ $sections = [
         <?php foreach ($sections as $group => $items): ?>
             <p class="side-nav__group"><?= e($group) ?></p>
             <?php foreach ($items as $key => [$path, $iconName, $label]): ?>
+                <?php if (!\App\Services\PermissionService::allowsPath($user, $path)) continue; ?>
                 <a href="<?= e(url($path)) ?>" class="side-nav__item<?= $active === $key ? ' is-active' : '' ?>" <?= $active === $key ? 'aria-current="page"' : '' ?>>
                     <?= icon($iconName) ?><span><?= e($label) ?></span>
                     <?php if ($key === 'notifications' && $unread > 0): ?><span class="badge badge--terracotta"><?= $unread ?></span><?php endif; ?>
