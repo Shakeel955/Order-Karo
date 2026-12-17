@@ -174,7 +174,8 @@ function run_staff_login_tests(): void
 {
     section('Staff username sign-in and user edit page');
     $name = 'Mixed.' . fp_suffix();
-    $staff = fp_user('order_taker', 'Mixed case staff', ['username' => $name]);
+    $staff = fp_user('order_taker', 'Mixed case staff');
+    Database::update('users', ['username' => $name], ['id' => (int) $staff['id']]);
     check('username lookup ignores case', (int) (\App\Services\UserService::findByIdentifier(strtoupper($name))['id'] ?? 0) === (int) $staff['id']
         && (int) (\App\Services\UserService::findByIdentifier(strtolower($name))['id'] ?? 0) === (int) $staff['id']);
     signInAs(fp_admin());
