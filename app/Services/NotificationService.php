@@ -151,6 +151,9 @@ final class NotificationService
             return null;
         }
         Events::push('notification.created', ['id' => $id, 'type' => $type], 'user', $userId);
+        if (in_array($type, ['order_ready', 'order_cancelled', 'payment_rejected'], true)) {
+            PushService::sendToUser($userId, $title, $body, $link ?? '/');
+        }
         return $id;
     }
 

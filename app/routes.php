@@ -158,6 +158,8 @@ return [
         ['POST', '/groups/{token}/pay', [CustomerAccountController::class, 'groupPay']],
         ['POST', '/groups/{token}/close', [CustomerAccountController::class, 'groupClose']],
     ]),
+    ['POST', '/push/subscribe', [\App\Controllers\PushController::class, 'subscribe'], ['roles' => ['customer']]],
+    ['POST', '/push/unsubscribe', [\App\Controllers\PushController::class, 'unsubscribe'], ['roles' => ['customer']]],
     ['POST', '/language', [CustomerAccountController::class, 'language'], ['roles' => ['customer', 'order_taker', 'kitchen_staff', 'admin']]],
 
     // Payment gateway (mock gateway pages and the signed server-to-server callback)

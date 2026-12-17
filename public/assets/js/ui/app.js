@@ -312,5 +312,49 @@
         });
     })();
 
+    // Update notice inside the installed app: the APK is built with start URL /?source=app&av=<version>.
+    (function () {
+        const notice = document.querySelector("[data-update-notice]");
+        const standalone = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches;
+        if (!notice || !standalone) return;
+        let installed = "";
+        try {
+            const fromUrl = new URLSearchParams(location.search).get("av");
+            if (fromUrl) localStorage.setItem("ok-app-version", fromUrl);
+            installed = localStorage.getItem("ok-app-version") || "";
+        } catch (e) { /* ignore */ }
+        const parts = (v) => v.split(".").map((n) => parseInt(n, 10) || 0);
+        const older = (a, b) => { const x = parts(a), y = parts(b); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
+        if (installed && older(installed, notice.dataset.latest)) notice.hidden = false;
+    })();
+
+    // Phone alerts (Web Push): Turn on / Turn off on the Profile page.
+    (function () {
+        const card = document.querySelector("[data-push-card]");
+        if (!card || !("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
+        const on = card.querySelector("[data-push-on]"), off = card.querySelector("[data-push-off]"), status = card.querySelector("[data-push-status]");
+        const toKey = (b64) => { const pad = "=".repeat((4 - b64.length % 4) % 4); const raw = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(raw, (c) => c.charCodeAt(0)); };
+        const refresh = (sub) => { on.hidden = !!sub; off.hidden = !sub; if (sub && status) status.textContent = status.dataset.onText || "On for this phone."; };
+        card.hidden = false;
+        navigator.serviceWorker.ready.then((reg) => reg.pushManager.getSubscription()).then(refresh).catch(() => {});
+        on.addEventListener("click", async () => {
+            try {
+                if ((await Notification.requestPermission()) !== "granted") { toast("Notifications are blocked in your browser settings.", "error"); return; }
+                const reg = await navigator.serviceWorker.ready;
+                const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(card.dataset.pushKey) });
+                await api("/push/subscribe", { method: "POST", data: { subscription: sub.toJSON() } });
+                refresh(sub); toast("Order ready alerts are on.");
+            } catch (e) { toast("Could not turn on alerts on this device.", "error"); }
+        });
+        off.addEventListener("click", async () => {
+            try {
+                const reg = await navigator.serviceWorker.ready;
+                const sub = await reg.pushManager.getSubscription();
+                if (sub) { await api("/push/unsubscribe", { method: "POST", data: { endpoint: sub.endpoint } }); await sub.unsubscribe(); }
+                refresh(null); if (status) status.textContent = status.dataset.offText || "Alerts are off.";
+            } catch (e) { /* ignore */ }
+        });
+    })();
+
     window.OK = { esc, url, api, toast, confirmDialog, createPoller, submitForm, setConnection, sound };
 })();

@@ -475,4 +475,8 @@ return [
     'Thursday' => 'جمعرات',
     'Friday' => 'جمعہ',
     'Saturday' => 'ہفتہ',
+    'Order ready alerts' => 'آرڈر تیار ہونے کی اطلاع',
+    'Get a notification on this phone when your order is ready.' => 'آرڈر تیار ہونے پر اس فون پر اطلاع حاصل کریں۔',
+    'A new version of the app is available.' => 'ایپ کا نیا ورژن دستیاب ہے۔',
+    'Download update' => 'اپڈیٹ ڈاؤن لوڈ کریں',
 ];

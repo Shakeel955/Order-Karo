@@ -22,5 +22,13 @@ Scanning a table QR code when signed out now offers Order as guest (name optiona
 ## Landing page
 How it works, a menu preview and opening hours now show for signed-out visitors.
 
-## Still to do in Phase 5
-Guest ordering from a table QR, Web Push for "order ready", the in-app "update available" notice, and the end-to-end test on a real Android phone and iPhone.
+## Phone alerts (Web Push) - owner steps
+1. Supabase SQL editor: run the whole of `docs/supabase-phase5.sql` once.
+2. On your computer run: `php scripts/vapid.php`. It prints VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY. Add both in Vercel > Settings > Environment Variables (Production), then redeploy. Do not share the private one.
+3. A customer opens Profile > Order ready alerts > Turn on. When the kitchen marks their order ready they get a notification even with the app closed. Until the keys exist the card stays hidden and nothing changes.
+
+## Update notice inside the app
+When you build the APK in PWABuilder set the start URL to `/?source=app&av=1.0.0` (the version of that build). After you publish 1.1.0 and change the version in Admin > Settings, phones with the older app see "A new version of the app is available" with a download link.
+
+## Still to do
+Real-phone test of the APK, push and install on Android and iPhone (owner, at the end).
