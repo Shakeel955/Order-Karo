@@ -27,6 +27,7 @@ $awaiting = in_array($order['status'], ['placed', 'awaiting_payment'], true);
         <?php if ((int) ($order['refunded_paisa'] ?? 0) > 0): ?> · <span class="badge badge--slate">Refunded <?= e(money($order['refunded_paisa'])) ?></span><?php endif; ?></p>
     </div>
     <div class="page-actions">
+        <?php if (\App\Services\OrderChangeService::staffCanAdd($order)): ?><a class="btn btn--secondary" href="<?= e(url('/admin/orders/' . $order['public_id'] . '/add-items')) ?>">Add items</a><?php endif; ?>
         <a class="btn btn--secondary" href="<?= e(url('/admin/orders/' . $order['public_id'] . '/receipt')) ?>">Receipt</a>
         <a class="btn btn--secondary" href="<?= e(url('/admin/orders')) ?>">All orders</a>
     </div>

@@ -4,6 +4,8 @@ $cart = $cart ?? ['lines' => [], 'total_paisa' => 0, 'item_count' => 0];
 $problems = $problems ?? [];
 $suggestions = $suggestions ?? [];
 $favouriteIds = $favouriteIds ?? [];
+$addingTo = $addingTo ?? null;
+$addingUnpaid = $addingTo !== null && \App\Services\OrderChangeService::canEdit($addingTo);
 ?>
 <?php if ($cart['lines'] === []): ?>
     <div class="empty"><?= icon('box') ?><p><?= e(__('Your cart is empty.')) ?></p>
@@ -91,7 +93,20 @@ $favouriteIds = $favouriteIds ?? [];
     <section class="card stack">
         <div class="row-between"><span><?= e(__('Subtotal')) ?></span><strong><?= e(money($cart['total_paisa'])) ?></strong></div>
         <p class="muted"><?= e(__('Discounts, promo codes, loyalty points and tax are worked out at checkout.')) ?></p>
+        <?php if ($addingTo !== null): ?>
+            <p class="banner banner--info" role="status"><?= icon('receipt') ?> <?= e(__('Adding to order')) ?> <strong><?= e($addingTo['number']) ?></strong>.
+                <?= $addingUnpaid ? e(__('These items join that order and its total goes up. Nothing else changes.')) : e(__('You pay for these items now. They are placed as a linked order and shown on the same bill.')) ?></p>
+            <form method="post" action="<?= e(url('/orders/' . $addingTo['public_id'] . '/add-cart')) ?>">
+                <?= csrf_field() ?>
+                <button class="btn btn--primary btn--block"><?= e(__('Add to order')) ?> <?= e($addingTo['number']) ?></button>
+            </form>
+            <form method="post" action="<?= e(url('/orders/' . $addingTo['public_id'] . '/add-stop')) ?>">
+                <?= csrf_field() ?>
+                <button class="btn btn--secondary btn--block"><?= e(__('Place a separate order instead')) ?></button>
+            </form>
+        <?php else: ?>
         <a class="btn btn--primary btn--block" href="<?= e(url('/checkout')) ?>"><?= e(__('Check out')) ?></a>
+        <?php endif; ?>
         <div class="row-between">
             <a href="<?= e(url('/menu')) ?>"><?= e(__('Add more items')) ?></a>
             <form method="post" action="<?= e(url('/cart/empty')) ?>" class="inline-form" data-confirm="<?= e(__('Empty your cart?')) ?>">

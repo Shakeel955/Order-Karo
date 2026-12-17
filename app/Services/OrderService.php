@@ -77,58 +77,7 @@ final class OrderService
             }
         }
 
-        $lines = [];
-        $pricingLines = [];
-        $stockLines = [];
-        foreach ($cart['lines'] as $line) {
-            if (!empty($line['combo_id'])) {
-                $combo = PromoService::combo((int) $line['combo_id']);
-                $snapshot = json_decode((string) $line['combo_choices'], true) ?: [];
-                $lines[] = [
-                    'item' => null,
-                    'combo_id' => (int) $line['combo_id'],
-                    'combo_snapshot' => $snapshot,
-                    'name' => $combo['name'] ?? $line['name'],
-                    'unit_price_paisa' => (int) $line['unit_paisa'],
-                    'fulfilment_source' => 'kitchen',
-                    'quantity' => (int) $line['quantity'],
-                    'note' => $line['note'],
-                    'options' => [],
-                    'options_paisa' => 0,
-                ];
-                $pricingLines[] = [
-                    'menu_item_id' => null, 'category_id' => null,
-                    'quantity' => (int) $line['quantity'],
-                    'unit_paisa' => (int) $line['unit_paisa'],
-                    'line_total_paisa' => (int) $line['line_total_paisa'],
-                ];
-                $stockLines[] = [
-                    'menu_item_id' => null, 'quantity' => (int) $line['quantity'],
-                    'option_ids' => [], 'combo_snapshot' => $snapshot,
-                ];
-                continue;
-            }
-            $item = MenuService::itemForSale((int) $line['menu_item_id']);
-            $lines[] = [
-                'item' => $item,
-                'quantity' => (int) $line['quantity'],
-                'note' => $line['note'],
-                'options' => $line['options'],
-                'options_paisa' => $line['options_paisa'],
-            ];
-            $pricingLines[] = [
-                'menu_item_id' => (int) $item['id'],
-                'category_id' => (int) $item['category_id'],
-                'quantity' => (int) $line['quantity'],
-                'unit_paisa' => (int) $line['unit_paisa'],
-                'line_total_paisa' => (int) $line['line_total_paisa'],
-            ];
-            $stockLines[] = [
-                'menu_item_id' => (int) $item['id'],
-                'quantity' => (int) $line['quantity'],
-                'option_ids' => CartService::optionIdsOf($line),
-            ];
-        }
+        [$lines, $pricingLines, $stockLines] = self::linesFromCart($cart);
         // Refuse when stock cannot cover the order (P2-STK-07); pre-orders are
         // checked at booking and deducted at queue entry (P2-PRE-04).
         StockService::assertCovered($stockLines);
@@ -363,37 +312,7 @@ final class OrderService
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            foreach ($lines as $index => $line) {
-                $item = $line['item'] ?? null;
-                $unit = isset($line['unit_price_paisa'])
-                    ? (int) $line['unit_price_paisa'] - (int) $line['options_paisa']
-                    : (int) $item['price_paisa'];
-                $orderItemId = Database::insert('order_items', [
-                    'order_id' => $orderId,
-                    'menu_item_id' => $item === null ? null : (int) $item['id'],
-                    'combo_id' => $line['combo_id'] ?? null,
-                    'combo_snapshot' => isset($line['combo_snapshot'])
-                        ? json_encode($line['combo_snapshot'], JSON_UNESCAPED_UNICODE) : null,
-                    'name' => $line['name'] ?? $item['name'],
-                    'unit_price_paisa' => $unit,
-                    'quantity' => (int) $line['quantity'],
-                    'options_paisa' => (int) $line['options_paisa'],
-                    'line_total_paisa' => ($unit + (int) $line['options_paisa']) * (int) $line['quantity'],
-                    'note' => $line['note'],
-                    'fulfilment_source' => $line['fulfilment_source'] ?? $item['fulfilment_source'],
-                    'is_counter_shelf' => (bool) ($item['is_counter_shelf'] ?? false),
-                    'status' => 'pending',
-                    'sort_order' => $index,
-                ]);
-                foreach ($line['options'] as $option) {
-                    Database::insert('order_item_options', [
-                        'order_item_id' => $orderItemId,
-                        'group_name' => $option['group_name'],
-                        'option_name' => $option['option_name'],
-                        'price_add_on_paisa' => (int) $option['price_add_on_paisa'],
-                    ]);
-                }
-            }
+            self::insertLines($orderId, $lines, 0);
             $order = self::byId($orderId);
             self::recordHistory($order, null, 'placed', null);
             // Placed, then straight to Awaiting payment with a pending payment record.
@@ -407,6 +326,104 @@ final class OrderService
             Events::orderChanged($order);
             return [$order, $payment];
         });
+    }
+
+    /**
+     * Turns cart lines into order lines, pricing lines and stock lines.
+     * Shared by checkout and by adding items to an open order.
+     * @return array{0:array,1:array,2:array}
+     */
+    public static function linesFromCart(array $cart): array
+    {
+        $lines = [];
+        $pricingLines = [];
+        $stockLines = [];
+        foreach ($cart['lines'] as $line) {
+            if (!empty($line['combo_id'])) {
+                $combo = PromoService::combo((int) $line['combo_id']);
+                $snapshot = json_decode((string) $line['combo_choices'], true) ?: [];
+                $lines[] = [
+                    'item' => null,
+                    'combo_id' => (int) $line['combo_id'],
+                    'combo_snapshot' => $snapshot,
+                    'name' => $combo['name'] ?? $line['name'],
+                    'unit_price_paisa' => (int) $line['unit_paisa'],
+                    'fulfilment_source' => 'kitchen',
+                    'quantity' => (int) $line['quantity'],
+                    'note' => $line['note'],
+                    'options' => [],
+                    'options_paisa' => 0,
+                ];
+                $pricingLines[] = [
+                    'menu_item_id' => null, 'category_id' => null,
+                    'quantity' => (int) $line['quantity'],
+                    'unit_paisa' => (int) $line['unit_paisa'],
+                    'line_total_paisa' => (int) $line['line_total_paisa'],
+                ];
+                $stockLines[] = [
+                    'menu_item_id' => null, 'quantity' => (int) $line['quantity'],
+                    'option_ids' => [], 'combo_snapshot' => $snapshot,
+                ];
+                continue;
+            }
+            $item = MenuService::itemForSale((int) $line['menu_item_id']);
+            $lines[] = [
+                'item' => $item,
+                'quantity' => (int) $line['quantity'],
+                'note' => $line['note'],
+                'options' => $line['options'],
+                'options_paisa' => $line['options_paisa'],
+            ];
+            $pricingLines[] = [
+                'menu_item_id' => (int) $item['id'],
+                'category_id' => (int) $item['category_id'],
+                'quantity' => (int) $line['quantity'],
+                'unit_paisa' => (int) $line['unit_paisa'],
+                'line_total_paisa' => (int) $line['line_total_paisa'],
+            ];
+            $stockLines[] = [
+                'menu_item_id' => (int) $item['id'],
+                'quantity' => (int) $line['quantity'],
+                'option_ids' => CartService::optionIdsOf($line),
+            ];
+        }
+        return [$lines, $pricingLines, $stockLines];
+    }
+
+    /** Inserts order lines (and their options) for an order, after $startIndex existing lines. */
+    public static function insertLines(int $orderId, array $lines, int $startIndex = 0): void
+    {
+        foreach ($lines as $index => $line) {
+            $item = $line['item'] ?? null;
+            $unit = isset($line['unit_price_paisa'])
+                ? (int) $line['unit_price_paisa'] - (int) $line['options_paisa']
+                : (int) $item['price_paisa'];
+            $orderItemId = Database::insert('order_items', [
+                'order_id' => $orderId,
+                'menu_item_id' => $item === null ? null : (int) $item['id'],
+                'combo_id' => $line['combo_id'] ?? null,
+                'combo_snapshot' => isset($line['combo_snapshot'])
+                    ? json_encode($line['combo_snapshot'], JSON_UNESCAPED_UNICODE) : null,
+                'name' => $line['name'] ?? $item['name'],
+                'unit_price_paisa' => $unit,
+                'quantity' => (int) $line['quantity'],
+                'options_paisa' => (int) $line['options_paisa'],
+                'line_total_paisa' => ($unit + (int) $line['options_paisa']) * (int) $line['quantity'],
+                'note' => $line['note'],
+                'fulfilment_source' => $line['fulfilment_source'] ?? $item['fulfilment_source'],
+                'is_counter_shelf' => (bool) ($item['is_counter_shelf'] ?? false),
+                'status' => 'pending',
+                'sort_order' => $startIndex + $index,
+            ]);
+            foreach ($line['options'] as $option) {
+                Database::insert('order_item_options', [
+                    'order_item_id' => $orderItemId,
+                    'group_name' => $option['group_name'],
+                    'option_name' => $option['option_name'],
+                    'price_add_on_paisa' => (int) $option['price_add_on_paisa'],
+                ]);
+            }
+        }
     }
 
     /** Daily number such as A-042, restarting each cafe day (BR-13). */

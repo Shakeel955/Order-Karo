@@ -23,6 +23,10 @@ $paidStatuses = ['scheduled', 'confirmed', 'preparing'];
             <?php endif; ?>
         </div>
 
+        <?php if (\App\Services\OrderChangeService::staffCanAdd($order)): ?>
+            <a class="btn btn--secondary btn--small" href="<?= e(url('/counter/orders/' . $order['id'] . '/add-items')) ?>">Add items to this order</a>
+        <?php endif; ?>
+
         <form method="post" action="<?= e(url('/counter/orders/' . $order['id'] . '/move-table')) ?>" class="inline-action-form">
             <?= csrf_field() ?>
             <label for="move-table-<?= e($order['id']) ?>">Move to table</label>

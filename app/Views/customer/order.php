@@ -13,6 +13,11 @@ $canRate = !empty($canRate);
 $methods = $methods ?? [];
 $walletBalance = (int) ($walletBalance ?? 0);
 $cancelReasons = $cancelReasons ?? [];
+$canEdit = !empty($canEdit);
+$editBlocker = $editBlocker ?? null;
+$canAddMore = !empty($canAddMore);
+$addOns = $addOns ?? [];
+$parentOrder = $parentOrder ?? null;
 $steps = ['placed', 'awaiting_payment', 'confirmed', 'preparing', 'ready', 'completed'];
 if (($order['status'] ?? '') === 'scheduled') {
     $steps = ['placed', 'awaiting_payment', 'scheduled', 'confirmed', 'preparing', 'ready', 'completed'];
@@ -84,6 +89,16 @@ $pricing = [
                 <span><?= e($item['quantity']) ?> × <?= e($item['name']) ?><?php if (!empty($item['combo_id'])): ?> <span class="badge badge--group"><?= e(__('Combo')) ?></span><?php endif; ?></span>
                 <span><?= status_badge($item['status']) ?> <?= e(money($item['line_total_paisa'])) ?></span>
             </div>
+            <?php if ($canEdit): ?>
+                <form method="post" action="<?= e(url('/orders/' . $order['public_id'] . '/items/' . $item['id'])) ?>" class="row-between">
+                    <?= csrf_field() ?>
+                    <span style="display:flex;gap:8px">
+                        <button class="btn btn--secondary btn--small" name="quantity" value="<?= e(max(0, (int) $item['quantity'] - 1)) ?>" aria-label="<?= e(__('One less')) ?> <?= e($item['name']) ?>" <?= (int) $item['quantity'] <= 1 ? 'disabled' : '' ?>>−</button>
+                        <button class="btn btn--secondary btn--small" name="quantity" value="<?= e(min(20, (int) $item['quantity'] + 1)) ?>" aria-label="<?= e(__('One more')) ?> <?= e($item['name']) ?>" <?= (int) $item['quantity'] >= 20 ? 'disabled' : '' ?>>+</button>
+                    </span>
+                    <?php if (count($items) > 1): ?><button class="linklike linklike--danger" name="quantity" value="0"><?= e(__('Remove')) ?></button><?php endif; ?>
+                </form>
+            <?php endif; ?>
             <?php foreach ($item['options'] as $option): ?>
                 <p class="muted"><?= e($option['group_name']) ?>: <?= e($option['option_name']) ?></p>
             <?php endforeach; ?>
@@ -93,6 +108,21 @@ $pricing = [
             <?php if (!empty($item['note'])): ?><p class="muted"><?= e(__('Note')) ?>: <?= e($item['note']) ?></p><?php endif; ?>
         <?php endforeach; ?>
         <?= partial('partials/pricing-breakdown', ['pricing' => $pricing]) ?>
+        <?php if ($addOns !== []): ?>
+            <h3><?= e(__('Added later')) ?></h3>
+            <?php $combined = (int) $order['total_paisa']; ?>
+            <?php foreach ($addOns as $addOn): ?>
+                <?php if (!in_array($addOn['status'], ['cancelled', 'refunded'], true)) { $combined += (int) $addOn['total_paisa']; } ?>
+                <div class="row-between">
+                    <a href="<?= e(url('/orders/' . $addOn['public_id'])) ?>"><?= e($addOn['number']) ?></a>
+                    <span><?= status_badge($addOn['status']) ?> <?= e(money($addOn['total_paisa'])) ?></span>
+                </div>
+            <?php endforeach; ?>
+            <div class="row-between"><strong><?= e(__('Total with add-ons')) ?></strong><strong><?= e(money($combined)) ?></strong></div>
+        <?php endif; ?>
+        <?php if ($parentOrder !== null): ?>
+            <p class="muted"><?= icon('alert-circle') ?> <?= e(__('Added to order')) ?> <a href="<?= e(url('/orders/' . $parentOrder['public_id'])) ?>"><?= e($parentOrder['number']) ?></a>.</p>
+        <?php endif; ?>
         <?php if ($paid !== null): ?>
             <p class="muted"><?= icon('check-circle') ?> <?= e(__('Paid')) ?> <?= e(money($paid['amount_paisa'])) ?> <?= e(__('by')) ?> <?= e(__(payment_method_label($paid['method']))) ?>, <?= e(\App\Core\Clock::format($paid['confirmed_at'])) ?>.</p>
         <?php elseif ($active): ?>
@@ -148,6 +178,24 @@ $pricing = [
                 ]) ?>
                 <button class="btn btn--primary btn--block" <?= $methods === [] ? 'disabled' : '' ?>><?= e(__('Continue to pay')) ?> · <?= e(money($order['total_paisa'])) ?></button>
             </form>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($active && $canAddMore): ?>
+        <section class="card stack">
+            <h2><?= e(__('Change this order')) ?></h2>
+            <p class="muted"><?= e(__('Use − and + above to change a quantity or remove an item, or add more items. You can change it until the cafe confirms it.')) ?></p>
+            <a class="btn btn--secondary btn--block" href="<?= e(url('/orders/' . $order['public_id'] . '/add-more')) ?>"><?= icon('receipt') ?> <?= e(__('Add more items')) ?></a>
+        </section>
+    <?php elseif ($active && in_array($order['status'], ['scheduled', 'confirmed', 'preparing', 'ready'], true)): ?>
+        <section class="card stack-small">
+            <h2><?= e(__('Need to change something?')) ?></h2>
+            <p class="muted"><?= e(__('This order is confirmed, so it can no longer be changed from your phone. Please ask at the counter. The counter or an Admin can add or remove items.')) ?></p>
+        </section>
+    <?php elseif ($active && $editBlocker !== null && in_array($order['status'], ['placed', 'awaiting_payment'], true)): ?>
+        <section class="card stack-small">
+            <h2><?= e(__('Change this order')) ?></h2>
+            <p class="muted"><?= e($editBlocker) ?></p>
         </section>
     <?php endif; ?>
 

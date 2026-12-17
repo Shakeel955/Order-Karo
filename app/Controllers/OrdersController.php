@@ -8,6 +8,8 @@ use App\Core\Events;
 use App\Core\Request;
 use App\Core\Response;
 use App\Services\CartService;
+use App\Core\Session;
+use App\Services\OrderChangeService;
 use App\Services\OrderService;
 use App\Services\FeedbackService;
 use App\Services\PaymentService;
@@ -57,30 +59,48 @@ final class OrdersController extends Controller
             )),
             'walletBalance' => WalletService::balance((int) $user['id']),
             'cancelReasons' => (array) \App\Core\Config::get('cancel_reasons', []),
+            'canEdit' => OrderChangeService::canEdit($order),
+            'editBlocker' => OrderChangeService::editBlocker($order),
+            'canAddMore' => OrderChangeService::canAddMore($order),
+            'addOns' => OrderChangeService::addOns($order),
+            'parentOrder' => OrderChangeService::parentOf($order),
         ]);
     }
 
-    public function cancel(Request $request, string $token): Response
+    /** Change one line of an order that is not paid yet (quantity, or 0 to remove). */
+    public function updateItem(Request $request, string $token, string $id): Response
     {
         $user = Auth::require(['customer']);
-        $reason = trim((string) $request->input('reason', ''));
-        $other = trim((string) $request->input('reason_other', ''));
-        if ($other !== '') {
-            $reason = $reason === '' || $reason === 'Other' ? $other : $reason . ': ' . $other;
+        $order = OrderChangeService::setQuantity($user, $token, (int) $id, (int) $request->input('quantity', 1));
+        return $this->redirect('/orders/' . $order['public_id'], 'Order ' . $order['number'] . ' updated. New total ' . money($order['total_paisa']) . '.');
+    }
+
+    /** Start adding items to an order that is not confirmed yet: pick from the menu, then add the cart. */
+    public function addMore(Request $request, string $token): Response
+    {
+        $user = Auth::require(['customer']);
+        $order = OrderChangeService::ownOrder($user, $token);
+        if (!OrderChangeService::canAddMore($order)) {
+            throw new \App\Core\DomainException(OrderChangeService::editBlocker($order) ?? 'Items cannot be added to this order.');
         }
-        $refundMethod = (string) $request->input('refund_method', 'wallet');
-        if (!in_array($refundMethod, ['wallet', 'original'], true)) {
-            $refundMethod = 'wallet';
-        }
-        $order = OrderService::cancelByCustomer($user, $token, $reason !== '' ? $reason : null, $refundMethod);
-        if ($request->wantsJson()) {
-            return $this->json(['ok' => true, 'order' => OrderService::present($order)]);
-        }
-        $message = $order['status'] === 'refunded'
-            ? 'Order ' . $order['number'] . ' was cancelled and refunded to '
-                . ($refundMethod === 'wallet' ? 'your wallet.' : 'your original payment method.')
-            : 'Order ' . $order['number'] . ' was cancelled. No money was taken.';
-        return $this->redirect('/orders/' . $order['public_id'], $message);
+        Session::put('add_to_order', $order['public_id']);
+        return $this->redirect('/menu', 'Pick what you want to add to order ' . $order['number'] . ', then open your cart.', 'info');
+    }
+
+    /** Add the cart to an order that is not confirmed yet. */
+    public function addCart(Request $request, string $token): Response
+    {
+        $user = Auth::require(['customer']);
+        $order = OrderChangeService::addCartToOrder($user, $token);
+        Session::forget('add_to_order');
+        return $this->redirect('/orders/' . $order['public_id'], 'Added to order ' . $order['number'] . '. New total ' . money($order['total_paisa']) . '.');
+    }
+
+    public function addStop(Request $request, string $token): Response
+    {
+        Auth::require(['customer']);
+        Session::forget('add_to_order');
+        return $this->redirect('/cart', 'Back to a normal order.', 'info');
     }
 
     /** JSON status for the tracking screen poll (P1-ORD-07). Own orders only. */

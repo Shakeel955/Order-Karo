@@ -29,7 +29,24 @@ final class CartController extends Controller
             'problems' => CartService::checkoutProblems((int) $user['id']),
             'suggestions' => InsightService::alsoAdded($itemIds),
             'favouriteIds' => OrderService::favouriteIds((int) $user['id']),
+            'addingTo' => $this->addingTo($user),
         ]);
+    }
+
+    /** The open order the customer is adding items to, if any. */
+    private function addingTo(array $user): ?array
+    {
+        $token = (string) \App\Core\Session::get('add_to_order', '');
+        if ($token === '') {
+            return null;
+        }
+        try {
+            $order = \App\Services\OrderChangeService::ownOrder($user, $token);
+            return \App\Services\OrderChangeService::canAddMore($order) ? $order : null;
+        } catch (\App\Core\DomainException) {
+            \App\Core\Session::forget('add_to_order');
+            return null;
+        }
     }
 
     public function add(Request $request): Response
