@@ -142,3 +142,29 @@ function run_order_change_tests(): void
     $done = fp_complete((int) fp_customer_order($late, $burger, 1, 'card')[0]['id']);
     check('a completed order takes no add-on', !OrderChangeService::staffCanAdd($done));
 }
+
+/** Admin tables and areas through the real routes (adding an area used to hit the table-rename route). */
+function run_table_admin_tests(): void
+{
+    section('Admin tables and areas over HTTP');
+    signInAs(fp_admin());
+    $csrf = \App\Core\Csrf::token();
+    $name = 'HTTP area ' . fp_suffix();
+    $r = http('POST', '/admin/tables/areas', ['name' => $name, '_csrf' => $csrf]);
+    $area = Database::fetch('SELECT * FROM table_areas WHERE name = ?', [$name]);
+    check('an area can be added', in_array($r->status, [302, 303], true) && $area !== null);
+    $r = http('POST', '/admin/tables/areas/' . $area['id'], ['name' => $name . ' renamed', '_csrf' => $csrf]);
+    check('an area can be renamed', Database::value('SELECT name FROM table_areas WHERE id = ?', [(int) $area['id']]) === $name . ' renamed');
+    $number = 'T' . fp_suffix();
+    http('POST', '/admin/tables', ['number' => $number, 'area_id' => $area['id'], '_csrf' => $csrf]);
+    $table = Database::fetch('SELECT * FROM cafe_tables WHERE number = ?', [$number]);
+    check('a table can be added to the area', $table !== null && (int) $table['area_id'] === (int) $area['id']);
+    http('POST', '/admin/tables/areas/' . $area['id'] . '/delete', ['_csrf' => $csrf]);
+    check('an area in use cannot be deleted', Database::exists('SELECT 1 FROM table_areas WHERE id = ?', [(int) $area['id']]));
+    http('POST', '/admin/tables/' . $table['id'] . '/deactivate', ['_csrf' => $csrf]);
+    check('a table can be deactivated', (int) Database::value('SELECT is_active FROM cafe_tables WHERE id = ?', [(int) $table['id']]) === 0);
+    http('POST', '/admin/tables/' . $table['id'] . '/delete', ['_csrf' => $csrf]);
+    check('an unused table can be deleted', !Database::exists('SELECT 1 FROM cafe_tables WHERE id = ?', [(int) $table['id']]));
+    http('POST', '/admin/tables/areas/' . $area['id'] . '/delete', ['_csrf' => $csrf]);
+    check('an empty area can be deleted', !Database::exists('SELECT 1 FROM table_areas WHERE id = ?', [(int) $area['id']]));
+}

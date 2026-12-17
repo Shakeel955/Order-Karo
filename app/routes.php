@@ -309,13 +309,14 @@ return [
 
         ['GET', '/tables', [AdminTablesController::class, 'index']],
         ['POST', '/tables', [AdminTablesController::class, 'store']],
+        // Area routes first: '/tables/{id}' would otherwise swallow '/tables/areas'.
+        ['POST', '/tables/areas', [AdminTablesController::class, 'storeArea']],
+        ['POST', '/tables/areas/{id}', [AdminTablesController::class, 'updateArea']],
+        ['POST', '/tables/areas/{id}/delete', [AdminTablesController::class, 'deleteArea']],
         ['POST', '/tables/{id}', [AdminTablesController::class, 'update']],
         ['POST', '/tables/{id}/deactivate', [AdminTablesController::class, 'deactivate']],
         ['POST', '/tables/{id}/reactivate', [AdminTablesController::class, 'reactivate']],
         ['POST', '/tables/{id}/delete', [AdminTablesController::class, 'delete']],
-        ['POST', '/tables/areas', [AdminTablesController::class, 'storeArea']],
-        ['POST', '/tables/areas/{id}', [AdminTablesController::class, 'updateArea']],
-        ['POST', '/tables/areas/{id}/delete', [AdminTablesController::class, 'deleteArea']],
 
         ['GET', '/messages', [MessagesController::class, 'index']],
         ['POST', '/messages', [MessagesController::class, 'send']],
