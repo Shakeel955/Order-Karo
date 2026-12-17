@@ -13,9 +13,9 @@ $formError = \App\Core\View::errors();
     <form method="post" action="<?= e(url('/sign-in')) ?>" novalidate>
         <?= csrf_field() ?>
         <div class="field">
-            <label for="identifier"><?= e(__('Email, student ID or phone')) ?></label>
+            <label for="identifier"><?= e(__('Username, student ID, email or phone')) ?></label>
             <input type="text" id="identifier" name="identifier" inputmode="text" autocomplete="username"
-                   placeholder="e.g. 2024-0153" value="<?= old('identifier') ?>" <?= invalid('identifier') ?>
+                   placeholder="<?= e(__('Staff: username. Students: student ID')) ?>" value="<?= old('identifier') ?>" <?= invalid('identifier') ?>
                    <?= isset($formError['identifier']) ? 'aria-invalid="true" aria-describedby="identifier-error"' : '' ?>>
             <?= error('identifier') ?>
         </div>

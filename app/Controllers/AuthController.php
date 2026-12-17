@@ -57,7 +57,7 @@ final class AuthController extends Controller
             && (string) ($user['mobile_number'] ?? '') === \App\Core\Phone::normalize($identifier);
         if ($isMobile) {
             if ($user['mobile_verified_at'] === null) {
-                throw new DomainException('That mobile number is not verified yet. Sign in with your student ID or username.');
+                throw new DomainException('That mobile number is not verified yet, so it cannot be used to sign in. Type your username (staff) or student ID (students) in the first box instead.');
             }
             $this->assertMethodAllowed($user, 'mobile_password');
         } else {
