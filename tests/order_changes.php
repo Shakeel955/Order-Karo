@@ -182,3 +182,18 @@ function run_staff_login_tests(): void
     $page = http('GET', '/admin/users/' . $staff['id']);
     check('the admin edit-user page loads', $page->status === 200 && str_contains($page->content, 'Mixed case staff'), (string) $page->status);
 }
+
+/** Public legal pages. */
+function run_legal_tests(): void
+{
+    section('Privacy, terms and robots');
+    \App\Core\Auth::logout();
+    $privacy = http('GET', '/privacy');
+    $terms = http('GET', '/terms');
+    $robots = http('GET', '/robots.txt');
+    check('the privacy policy is public', $privacy->status === 200 && str_contains($privacy->content, 'Privacy policy') && str_contains($privacy->content, 'What we collect'));
+    check('the terms are public', $terms->status === 200 && str_contains($terms->content, 'Terms of use') && str_contains($terms->content, 'Payments and refunds'));
+    check('robots.txt hides staff areas', $robots->status === 200 && str_contains((string) $robots->content, 'Disallow: /admin'));
+    check('sign-in links to both pages', str_contains(http('GET', '/sign-in')->content, '/privacy') && str_contains(http('GET', '/sign-in')->content, '/terms'));
+    check('sign-up links to both pages', str_contains(http('GET', '/sign-up')->content, '/terms') && str_contains(http('GET', '/sign-up')->content, '/privacy'));
+}

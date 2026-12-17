@@ -59,6 +59,9 @@ return [
     ['GET', '/offline-shell', [\App\Controllers\PwaController::class, 'offline']],
     ['GET', '/.well-known/assetlinks.json', [\App\Controllers\PwaController::class, 'assetLinks']],
     ['GET', '/internal/jobs/run', [\App\Controllers\JobsController::class, 'run']],
+    ['GET', '/privacy', [\App\Controllers\LegalController::class, 'privacy']],
+    ['GET', '/terms', [\App\Controllers\LegalController::class, 'terms']],
+    ['GET', '/robots.txt', [\App\Controllers\LegalController::class, 'robots']],
 
     // Table link and QR landing (P2-QR-01): /t/A3
     ['GET', '/t/{number}', [TableLinkController::class, 'open']],

@@ -46,6 +46,7 @@ $errors = \App\Core\View::errors();
                 <li id="pw-rule-3" data-rule="notid"><span class="pw-mark" aria-hidden="true"></span>Different from your ID</li>
             </ul>
         </div>
+        <p class="field-hint"><?= e(__('By creating an account you agree to the')) ?> <a href="<?= e(url('/terms')) ?>"><?= e(__('Terms')) ?></a> <?= e(__('and')) ?> <a href="<?= e(url('/privacy')) ?>"><?= e(__('Privacy policy')) ?></a>.</p>
         <button class="btn btn--primary btn--block"><?= e(__('Send verification code')) ?></button>
     </form>
     <?php if ($googleEnabled): ?>

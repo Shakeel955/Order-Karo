@@ -51,5 +51,6 @@ $formError = \App\Core\View::errors();
             Sign in with Google
         </a>
     <?php endif; ?>
+    <p class="field-hint"><a href="<?= e(url('/privacy')) ?>"><?= e(__('Privacy')) ?></a> · <a href="<?= e(url('/terms')) ?>"><?= e(__('Terms')) ?></a></p>
     <p class="auth-switch"><?= e(__('New to Order Karo?')) ?> <a href="<?= e(url('/sign-up')) ?>"><?= e(__('Create an account')) ?></a></p>
 </section>
