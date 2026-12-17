@@ -94,7 +94,7 @@ final class PushService
         $uaPublic = self::b64d($p256dhB64);
         $authSecret = self::b64d($authB64);
 
-        $ephemeral = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC]);
+        $ephemeral = openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC, 'private_key_bits' => 2048]);
         $d = openssl_pkey_get_details($ephemeral)['ec'];
         $asPublic = "\x04" . str_pad($d['x'], 32, "\0", STR_PAD_LEFT) . str_pad($d['y'], 32, "\0", STR_PAD_LEFT);
 

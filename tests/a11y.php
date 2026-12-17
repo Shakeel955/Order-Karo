@@ -176,6 +176,10 @@ function run_phase9_tests(): void
     check('the phone-alerts card is not hidden inside the installed app', str_contains($appCss, 'html.surface-app .get-app:not([data-push-card])'));
     $pwa = (string) file_get_contents(BASE_PATH . '/app/Controllers/PwaController.php');
     check('service worker install survives a damaged cache', str_contains($pwa, 'caches.delete(SHELL)') && str_contains($pwa, '.catch(() => {})'));
+    $push = (string) file_get_contents(BASE_PATH . '/app/Services/PushService.php');
+    check('push key generation does not depend on the server openssl config', str_contains($push, "'private_key_bits' => 2048"));
+    $insight = (string) file_get_contents(BASE_PATH . '/app/Services/InsightService.php');
+    check('fraud checks use HAVING COUNT(*) (works on MySQL and Postgres)', !preg_match('/HAVING\\s+(shortages|total)\\b/', $insight));
     check('unread-notification link colour skips buttons', str_contains($css, '.notification-card.is-unread a:not(.btn)'));
 
     $scan = shell_exec('"' . PHP_BINARY . '" ' . escapeshellarg(BASE_PATH . '/scripts/secret-scan.php') . ' 2>&1');

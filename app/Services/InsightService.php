@@ -312,7 +312,7 @@ final class InsightService
             "SELECT u.id, u.full_name, COUNT(*) AS shortages FROM shifts s
              JOIN users u ON u.id = s.user_id
              WHERE s.difference_paisa < 0 AND s.closed_at >= ?
-             GROUP BY u.id, u.full_name HAVING shortages >= ?",
+             GROUP BY u.id, u.full_name HAVING COUNT(*) >= ?",
             [$since, Settings::int('fraud_cash_shortages')]
         ) as $row) {
             $raised += self::raise('repeated_cash_shortages', 'user', (int) $row['id'], $row['full_name'],
@@ -335,7 +335,7 @@ final class InsightService
         foreach (Database::fetchAll(
             "SELECT confirmed_by_user_id AS id, confirmed_by_name AS name, COUNT(*) AS total
              FROM payments WHERE confirmation_type = 'manual' AND status = 'paid' AND confirmed_at >= ?
-             GROUP BY confirmed_by_user_id, confirmed_by_name HAVING total >= ?",
+             GROUP BY confirmed_by_user_id, confirmed_by_name HAVING COUNT(*) >= ?",
             [$since, Settings::int('fraud_manual_confirmations')]
         ) as $row) {
             $raised += self::raise('many_manual_confirmations', 'user',
@@ -347,7 +347,7 @@ final class InsightService
         foreach (Database::fetchAll(
             "SELECT actor_user_id AS id, actor_name AS name, COUNT(*) AS total
              FROM wallet_transactions WHERE type = 'correction' AND created_at >= ?
-             GROUP BY actor_user_id, actor_name HAVING total >= ?",
+             GROUP BY actor_user_id, actor_name HAVING COUNT(*) >= ?",
             [$since, Settings::int('fraud_wallet_corrections')]
         ) as $row) {
             $raised += self::raise('many_wallet_corrections', 'user',
