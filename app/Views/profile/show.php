@@ -42,6 +42,15 @@ $unreadNotifications = (int) ($unreadNotifications ?? 0);
         <?= partial('partials/get-app', ['variant' => 'card']) ?>
         <?= partial('partials/push-card') ?>
     <?php endif; ?>
+    <?php if (!$isCustomer): $open = \App\Services\StaffHrService::openShift((int) $user['id']); ?>
+        <section class="card stack">
+            <h2>Attendance</h2>
+            <p class="muted"><?= $open ? 'You clocked in at ' . e(\App\Core\Clock::format($open['clock_in'], 'H:i')) . '.' : 'You are not clocked in.' ?></p>
+            <form method="post" action="<?= e(url('/staff/clock')) ?>"><?= csrf_field() ?>
+                <input type="hidden" name="action" value="<?= $open ? 'out' : 'in' ?>">
+                <button class="btn btn--primary"><?= $open ? 'Clock out' : 'Clock in' ?></button></form>
+        </section>
+    <?php endif; ?>
     <section class="card">
         <h2><?= e($tr('Your details')) ?></h2>
         <form method="post" action="<?= e(url('/profile/details')) ?>" class="form-grid">

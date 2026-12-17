@@ -28,7 +28,7 @@ final class PushService
     {
         if (!str_starts_with($endpoint, 'https://') || strlen($endpoint) > 1000 || $p256dh === '' || $auth === ''
             || strlen(self::b64d($p256dh)) !== 65 || strlen(self::b64d($auth)) < 16) {
-            throw new \DomainException('That notification subscription is not valid.');
+            throw new \App\Core\DomainException('That notification subscription is not valid.');
         }
         $hash = hash('sha256', $endpoint);
         Database::run('DELETE FROM push_subscriptions WHERE endpoint_hash = ?', [$hash]);

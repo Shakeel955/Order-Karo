@@ -17,6 +17,8 @@ $sections = [
         'payments' => ['/admin/payments', 'card', 'Payments'],
         'kitchen_board' => ['/admin/kitchen', 'flame', 'Kitchen board'],
         'stock' => ['/admin/stock', 'box', 'Stock'],
+        'staff_hr' => ['/admin/staff-hr', 'users', 'Staff and payroll'],
+        'accounting' => ['/admin/accounting', 'receipt', 'Accounting'],
         'margins' => ['/admin/margins', 'receipt', 'Food cost and margins'],
         'purchasing' => ['/admin/purchasing', 'archive', 'Purchasing'],
     ],

@@ -115,7 +115,7 @@ function run_phase5_push_tests(): void
     \App\Services\PushService::subscribe((int) $customer['id'], 'https://push.example.com/send/abc', $b64($phonePublic), $b64(random_bytes(16)));
     check('subscribing again does not duplicate', (int) \App\Core\Database::value('SELECT COUNT(*) FROM push_subscriptions WHERE user_id = ?', [(int) $customer['id']]) === 1);
     $bad = false;
-    try { \App\Services\PushService::subscribe((int) $customer['id'], 'http://bad', 'x', 'y'); } catch (\DomainException) { $bad = true; }
+    try { \App\Services\PushService::subscribe((int) $customer['id'], 'http://bad', 'x', 'y'); } catch (\App\Core\DomainException) { $bad = true; }
     check('invalid subscriptions are refused', $bad);
     \App\Services\PushService::unsubscribe((int) $customer['id'], 'https://push.example.com/send/abc');
     check('unsubscribe removes it', !\App\Services\PushService::hasSubscription((int) $customer['id']));
@@ -152,4 +152,76 @@ function run_phase6_tests(): void
     signInAs($customer);
     check('customers cannot open kitchen tickets', http('GET', '/kitchen/orders/' . $id . '/ticket')->status === 403);
     check('camera is allowed for scanning on this site', str_contains((string) file_get_contents(BASE_PATH . '/app/Core/App.php'), 'camera=(self)'));
+}
+
+function run_phase7_tests(): void
+{
+    section('Phase 7 accounting and staff');
+    $admin = fp_admin();
+    signInAs($admin);
+    fp_settings(['tax_rate_bp' => 0, 'student_discount_pct' => 0, 'staff_discount_pct' => 0]);
+    $itemId = fp_item('Ledger dish', 200);
+    $customer = fp_customer();
+    [$order] = fp_customer_order($customer, $itemId, 1, 'card', [], [], true);
+    $from = \App\Core\Clock::today();
+    $before = \App\Services\AccountingService::profitAndLoss($from, $from);
+    $posted = \App\Services\AccountingService::post();
+    check('paid order is posted to the journal', $posted >= 1);
+    $after = \App\Services\AccountingService::profitAndLoss($from, $from);
+    check('sales rise by the order amount (net of tax)', $after['sales'] - $before['sales'] >= 20000 - 1 && $after['sales'] > $before['sales']);
+    check('posting twice adds nothing', \App\Services\AccountingService::post() === 0);
+    $tb = \App\Services\AccountingService::trialBalance('2000-01-01', '2100-01-01');
+    check('trial balance debits equal credits', array_sum(array_column($tb, 'debit')) === array_sum(array_column($tb, 'credit')) && array_sum(array_column($tb, 'debit')) > 0);
+
+    $cat = (int) \App\Core\Database::value('SELECT id FROM expense_categories ORDER BY id LIMIT 1');
+    if ($cat === 0) { \App\Services\ExpenseService::ensureDefaults(); $cat = (int) \App\Core\Database::value('SELECT id FROM expense_categories ORDER BY id LIMIT 1'); }
+    \App\Core\Database::insert('expenses', ['expense_date' => $from, 'amount_paisa' => 5000, 'category_id' => $cat, 'description' => 'Test gas', 'created_at' => now_utc(), 'updated_at' => now_utc()]);
+    \App\Services\AccountingService::post();
+    $pl = \App\Services\AccountingService::profitAndLoss($from, $from);
+    check('expenses reduce profit', $pl['expenses'] >= 5000 && $pl['profit'] === $pl['net_sales'] - $pl['expenses']);
+    $book = \App\Services\AccountingService::cashBook($from, $from);
+    check('cash book shows the expense going out', $book['rows'] !== [] && $book['closing'] === $book['opening'] + array_sum(array_column($book['rows'], 'debit_paisa')) - array_sum(array_column($book['rows'], 'credit_paisa')));
+    check('accounting page opens for admin', http('GET', '/admin/accounting')->status === 200);
+
+    // Staff HR
+    $kitchen = fp_kitchen();
+    signInAs($kitchen);
+    \App\Services\StaffHrService::clockIn((int) $kitchen['id']);
+    $twice = false;
+    try { \App\Services\StaffHrService::clockIn((int) $kitchen['id']); } catch (\App\Core\DomainException) { $twice = true; }
+    check('cannot clock in twice', $twice);
+    \App\Core\Database::run('UPDATE staff_attendance SET clock_in = ? WHERE user_id = ? AND clock_out IS NULL', [\App\Core\Clock::addMinutes(-120), (int) $kitchen['id']]);
+    \App\Services\StaffHrService::clockOut((int) $kitchen['id']);
+    \App\Services\StaffHrService::setRate((int) $kitchen['id'], 10000);
+    $sheet = \App\Services\StaffHrService::payroll(substr(\App\Core\Clock::today(), 0, 7));
+    $mine = array_values(array_filter($sheet, fn ($r) => $r['name'] === $kitchen['full_name']))[0] ?? null;
+    check('payroll counts hours times rate', $mine !== null && $mine['hours'] >= 2.0 && $mine['pay_paisa'] >= 20000);
+    \App\Services\StaffHrService::addRoster((int) $kitchen['id'], $from, '08:00', '16:00');
+    check('roster shows the planned shift', count(\App\Services\StaffHrService::roster($from, $from)) >= 1);
+    signInAs($customer);
+    check('customers cannot open staff pages', http('GET', '/admin/staff-hr')->status === 403 && http('GET', '/admin/accounting')->status === 403);
+    signInAs($admin);
+    check('payroll CSV downloads', str_contains((string) http('GET', '/admin/staff-hr/payroll.csv')->content, 'name,role,hours'));
+}
+
+function run_schema_drift_tests(): void
+{
+    section('Schema drift between MySQL and Postgres migrations');
+    $tables = function (string $dir): array {
+        $found = [];
+        foreach (glob(BASE_PATH . '/database/' . $dir . '/*.sql') as $file) {
+            if (preg_match_all('/CREATE TABLE\s+`?"?(\w+)/i', (string) file_get_contents($file), $m)) {
+                foreach ($m[1] as $t) { $found[$t] = true; }
+            }
+        }
+        $names = array_keys($found);
+        sort($names);
+        return $names;
+    };
+    $mysql = $tables('migrations');
+    $pg = $tables('migrations-pgsql');
+    check('both migration sets create the same tables', $mysql === $pg);
+    if ($mysql !== $pg) {
+        echo '    only MySQL: ' . implode(', ', array_diff($mysql, $pg)) . ' | only Postgres: ' . implode(', ', array_diff($pg, $mysql)) . "\n";
+    }
 }

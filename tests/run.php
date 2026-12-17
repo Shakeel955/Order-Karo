@@ -541,6 +541,8 @@ run_phase5_pwa_tests();
 run_phase5_guest_tests();
 run_phase5_push_tests();
 run_phase6_tests();
+run_phase7_tests();
+run_schema_drift_tests();
 require __DIR__ . '/phase1_security.php';
 run_phase1_security_tests();
 
