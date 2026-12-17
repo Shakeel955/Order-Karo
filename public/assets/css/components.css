@@ -22,7 +22,8 @@ h2 { font-size: clamp(1.25rem, 3vw, var(--text-h2)); font-weight: var(--weight-e
 h3 { font-size: var(--text-h3); font-weight: var(--weight-bold); }
 p { margin: 0 0 var(--space-3); }
 a { color: var(--color-primary); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { color: var(--color-primary-hover); }
+/* Plain text links only: a class-less link darkens on hover. Buttons and other styled links keep their own colours. */
+a:not([class]):hover { color: var(--color-primary-hover); }
 ::selection { background: var(--primary-100); color: var(--color-text-strong); }
 img { max-width: 100%; }
 .icon { width: 1.15em; height: 1.15em; fill: currentColor; vertical-align: -0.2em; flex: none; }
@@ -51,6 +52,13 @@ img { max-width: 100%; }
 .btn--block { width: 100%; }
 .btn--google { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border-strong); }
 .btn--google:hover:not(:disabled) { background: var(--color-bg-subtle); }
+
+/* Text colour in every state (links styled as buttons must never inherit the plain-link hover colour). */
+.btn--primary, .btn--primary:hover, .btn--primary:focus, .btn--primary:active, .btn--primary:visited { color: var(--color-text-inverse); }
+.btn--danger, .btn--danger:hover, .btn--danger:focus, .btn--danger:active, .btn--danger:visited { color: var(--color-text-inverse); }
+.btn--secondary, .btn--secondary:hover, .btn--secondary:focus, .btn--secondary:active, .btn--secondary:visited { color: var(--color-primary); }
+.btn--secondary:active:not(:disabled) { background: var(--color-primary-soft); }
+.btn--ghost, .btn--ghost:hover, .btn--ghost:focus, .btn--ghost:active, .btn--ghost:visited, .btn--google, .btn--google:hover, .btn--google:focus, .btn--google:active, .btn--google:visited { color: var(--color-text); }
 
 .inline-form { display: inline; }
 
@@ -332,7 +340,7 @@ html[lang="ur"] .btn { padding-block: var(--space-2); }
 
 /* Contrast: placeholders and text on the soft brand tint meet 4.5:1 */
 ::placeholder { color: var(--neutral-600); opacity: 0.85; }
-.is-active, .bottom-nav__item.is-active, .notification-card.is-unread a { color: var(--color-primary-hover); }
+.is-active, .bottom-nav__item.is-active, .notification-card.is-unread a:not(.btn) { color: var(--color-primary-hover); }
 html[lang="ur"] h1, html[lang="ur"] h2 { letter-spacing: 0; }
 html[lang="ur"] .landing h1 { line-height: 1.6; font-size: clamp(2rem, 8vw, 3.5rem); }
 html[lang="ur"] .landing__lead { line-height: 2.1; }

@@ -168,6 +168,11 @@ function run_phase9_tests(): void
     check('customer profile has a Sign out button', str_contains((string) $prof->content, '/sign-out'));
     \App\Core\Auth::logout();
 
+    $css = (string) file_get_contents(BASE_PATH . '/public/assets/css/components.css');
+    check('plain-link hover colour no longer applies to buttons styled as links', !preg_match('/^a:hover\\s*\\{/m', $css) && str_contains($css, 'a:not([class]):hover'));
+    check('every button variant fixes its text colour in the hover state', str_contains($css, '.btn--primary:hover, .btn--primary:focus') && str_contains($css, '.btn--danger:hover') && str_contains($css, '.btn--ghost:hover'));
+    check('unread-notification link colour skips buttons', str_contains($css, '.notification-card.is-unread a:not(.btn)'));
+
     $scan = shell_exec('"' . PHP_BINARY . '" ' . escapeshellarg(BASE_PATH . '/scripts/secret-scan.php') . ' 2>&1');
     check('secret scan finds nothing in the repository', str_contains((string) $scan, 'clean'));
 }
