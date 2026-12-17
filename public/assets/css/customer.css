@@ -543,7 +543,7 @@
 .get-app__steps { grid-column: 1 / -1; font-size: var(--text-small); }
 .get-app__steps summary { cursor: pointer; padding-block: var(--space-2); color: var(--color-primary-hover); font-weight: var(--weight-medium); }
 .get-app__sha code { overflow-wrap: anywhere; font-size: 0.75rem; }
-html.surface-app .get-app { display: none; }
+html.surface-app .get-app:not([data-push-card]) { display: none; }
 
 /* ---- Digital receipt (customer app and web) ---- */
 .digital-receipt { background: var(--color-surface, #fff); border: 1px solid var(--color-border); border-radius: var(--radius-card, 16px);
