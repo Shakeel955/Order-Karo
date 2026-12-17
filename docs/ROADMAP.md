@@ -214,7 +214,7 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 | 5 | Customer experience | In progress 2026-12-17: service worker, offline page, install + Get-the-app prompt, APK download settings, assetlinks, sign-in UX done; guest table-QR ordering (guest_ordering_enabled setting) and landing page sections done; Web Push (order ready, needs owner SQL + VAPID keys) and in-app update notice done; only the real-phone test remains (docs/PHASE5_STEPS.md) | |
 | 6 | Kitchen, counter, operations | Done 2026-12-17 except station routing (see docs/PHASE6_STEPS.md): margins and price history, kitchen tickets, camera barcode scan; the rest already existed | |
 | 7 | ERP depth and data quality | Done 2026-12-17 except birthday offers; custom roles built as restrictions on built-in roles: accounting journal and reports, staff attendance/roster/payroll, segments and email campaigns, schema-drift test, advisory Postgres CI. Owner runs docs/supabase-phase7.sql, 7b and 7c (docs/PHASE7_STEPS.md) | |
-| 8 | Final UI/UX and accessibility pass | Not started | |
+| 8 | Final UI/UX and accessibility pass | Done 2026-12-17 (automated scan in the test suite, phone overflow fixes, skip links, contrast); screen-reader and cross-browser checks left for Phase 10 (docs/PHASE8_STEPS.md) | |
 | 9 | Hardening and handover | Not started | |
 | 10 | Final full-system acceptance test | Not started | |
 

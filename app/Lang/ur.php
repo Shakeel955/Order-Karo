@@ -481,4 +481,5 @@ return [
     'Download update' => 'اپڈیٹ ڈاؤن لوڈ کریں',
     'Send me offers by email' => 'مجھے ای میل پر آفرز بھیجیں',
     'Save' => 'محفوظ کریں',
+    'Skip to main content' => 'مرکزی مواد پر جائیں',
 ];

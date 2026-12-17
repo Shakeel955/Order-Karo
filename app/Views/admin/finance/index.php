@@ -115,7 +115,7 @@ $openShifts = count(array_filter($shifts, fn (array $s) => $s['status'] === 'ope
                 <td><strong><?= e($category['name']) ?></strong></td>
                 <td><?= (int) $category['is_active'] ? '<span class="badge badge--olive">Active</span>' : '<span class="badge badge--terracotta">Deactivated</span>' ?></td>
                 <td>
-                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($category['name']) ?>" style="width:150px" required maxlength="60"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
+                    <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($category['name']) ?>" style="width:150px" required maxlength="60" aria-label="Category name"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
                     <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'] . '/active')) ?>"><?= csrf_field() ?><input type="hidden" name="is_active" value="<?= (int) $category['is_active'] ? '0' : '1' ?>"><button class="linklike"><?= (int) $category['is_active'] ? 'Deactivate' : 'Restore' ?></button></form> ·
                     <form class="inline-form" method="post" action="<?= e(url('/admin/finance/expense-categories/' . $category['id'] . '/delete')) ?>" data-confirm="Delete this category? Only possible when no expense uses it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                 </td>

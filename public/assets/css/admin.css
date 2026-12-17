@@ -599,3 +599,6 @@
         padding: var(--space-7);
     }
 }
+
+/* Grid children may shrink below their content so wide tables scroll inside their card instead of the page */
+.admin-panels > * { min-width: 0; }

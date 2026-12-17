@@ -352,3 +352,15 @@ html[lang="ur"] .landing__lead { line-height: 2.1; }
 .kitchen-ticket__number { font-size: 2rem; margin: 0 0 var(--space-1); }
 .kitchen-ticket__items { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
 .kitchen-ticket hr { border: 0; border-top: 1px dashed #000; margin: var(--space-2) 0; }
+
+/* Phone: inline filter/add forms stack so each label sits above its field */
+@media (max-width: 639px) {
+  .search-form { flex-direction: column; align-items: stretch; gap: var(--space-1); }
+  .search-form input:not([type="hidden"]), .search-form select { flex: none; width: 100%; }
+  .search-form label { margin-top: var(--space-2); }
+  .search-form .btn { margin-top: var(--space-2); }
+}
+
+/* Skip link: first Tab stop on every screen, visible only when focused */
+.skip-link { position: absolute; inset-inline-start: var(--space-3); inset-block-start: -64px; z-index: 1000; background: var(--color-primary-hover); color: #fff; padding: var(--space-3) var(--space-4); border-radius: var(--radius-input); font-weight: var(--weight-medium); text-decoration: none; }
+.skip-link:focus { inset-block-start: var(--space-3); }

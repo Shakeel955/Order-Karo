@@ -24,6 +24,7 @@ $toast = $flashes['toast'] ?? null;
 <link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="auth-page">
+<a class="skip-link" href="#main"><?= e(__('Skip to main content')) ?></a>
 <div class="auth-shell">
     <aside class="auth-aside" aria-label="Order Karo">
         <div class="brand"><img class="brand-logo" src="<?= e(asset('brand/icon.svg')) ?>" alt="" width="28" height="28"><span class="brand-name">ORDER KARO</span></div>

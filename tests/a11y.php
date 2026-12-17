@@ -1,0 +1,100 @@
+<?php
+declare(strict_types=1);
+
+/** Phase 8: automated accessibility scan of every static screen, for each role and both languages. */
+function a11y_issues(string $html): array
+{
+    $issues = [];
+    $dom = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $dom->loadHTML('<?xml encoding="utf-8"?>' . $html);
+    libxml_clear_errors();
+    $x = new DOMXPath($dom);
+
+    $root = $dom->getElementsByTagName('html')->item(0);
+    if ($root === null || !$root->getAttribute('lang')) { $issues[] = 'html has no lang'; }
+    if ($x->query('//h1')->length === 0) { $issues[] = 'no h1'; }
+
+    $ids = [];
+    foreach ($x->query('//*[@id]') as $n) {
+        $id = $n->getAttribute('id');
+        if (isset($ids[$id])) { $issues[] = "duplicate id #$id"; }
+        $ids[$id] = true;
+    }
+    $labelFor = [];
+    foreach ($x->query('//label[@for]') as $l) { $labelFor[$l->getAttribute('for')] = true; }
+
+    foreach ($x->query('//input|//select|//textarea') as $f) {
+        $type = strtolower($f->getAttribute('type'));
+        if (in_array($type, ['hidden', 'submit', 'button', 'image', 'reset'], true)) { continue; }
+        $named = $f->getAttribute('aria-label') !== '' || $f->getAttribute('aria-labelledby') !== '' || $f->getAttribute('title') !== ''
+            || ($f->getAttribute('id') !== '' && isset($labelFor[$f->getAttribute('id')]));
+        for ($p = $f->parentNode; !$named && $p instanceof DOMElement; $p = $p->parentNode) {
+            if ($p->tagName === 'label') { $named = true; }
+        }
+        if (!$named) { $issues[] = 'form field without a label: ' . ($f->getAttribute('name') ?: $f->getAttribute('id') ?: $type); }
+    }
+    foreach ($x->query('//img') as $i) {
+        if (!$i->hasAttribute('alt')) { $issues[] = 'img without alt: ' . $i->getAttribute('src'); }
+    }
+    foreach ($x->query('//button|//a[@href]') as $b) {
+        $text = trim(preg_replace('/\s+/u', ' ', $b->textContent));
+        $named = $text !== '' || $b->getAttribute('aria-label') !== '' || $b->getAttribute('title') !== '' || $b->getAttribute('aria-labelledby') !== ''
+            || $x->query('.//img[@alt!=""]', $b)->length > 0;
+        if (!$named) { $issues[] = ($b->tagName === 'a' ? 'link' : 'button') . ' without a name: ' . ($b->getAttribute('href') ?: $b->getAttribute('class')); }
+    }
+    foreach ($x->query('//table') as $t) {
+        if ($x->query('.//th', $t)->length === 0) { $issues[] = 'table without header cells'; }
+    }
+    foreach ($x->query('//*[@aria-labelledby or @aria-describedby]') as $n) {
+        foreach (['aria-labelledby', 'aria-describedby'] as $a) {
+            foreach (preg_split('/\s+/', $n->getAttribute($a), -1, PREG_SPLIT_NO_EMPTY) as $ref) {
+                if (!isset($ids[$ref])) { $issues[] = "$a points to missing #$ref"; }
+            }
+        }
+    }
+    return array_values(array_unique($issues));
+}
+
+function run_a11y_tests(): void
+{
+    section('Phase 8 accessibility scan');
+    $screens = [
+        'guest' => ['/', '/sign-in', '/sign-up', '/forgot-password'],
+        'customer' => ['/home', '/menu', '/cart', '/orders', '/profile', '/wallet', '/notifications', '/favourites', '/groups', '/loyalty'],
+        'order_taker' => ['/counter', '/counter/orders/new', '/counter/cash', '/counter/menu', '/counter/shift', '/counter/tables', '/counter/offline', '/profile'],
+        'kitchen_staff' => ['/kitchen', '/kitchen/stock', '/kitchen/wastage', '/profile'],
+        'admin' => ['/admin', '/admin/orders', '/admin/payments', '/admin/kitchen', '/admin/stock', '/admin/staff-hr', '/admin/campaigns', '/admin/accounting',
+            '/admin/margins', '/admin/purchasing', '/admin/finance', '/admin/approvals', '/admin/promotions', '/admin/reports', '/admin/users', '/admin/roles',
+            '/admin/menu', '/admin/tables', '/admin/insights', '/admin/feedback', '/admin/messages', '/admin/audit', '/admin/notifications', '/admin/backups', '/admin/security', '/admin/settings'],
+    ];
+    $users = ['customer' => fp_customer(), 'order_taker' => fp_taker('2468', 'A11y'), 'kitchen_staff' => fp_kitchen(), 'admin' => fp_admin()];
+    $failures = 0;
+    foreach (['en', 'ur'] as $lang) {
+        foreach ($screens as $role => $paths) {
+            if ($lang === 'ur' && !in_array($role, ['guest', 'customer'], true)) { continue; } // staff screens are English only by design
+            \App\Core\Auth::logout();
+            if ($role !== 'guest') { signInAs($users[$role]); }
+            \App\Core\I18n::setLocale($lang);
+            foreach ($paths as $path) {
+                $res = http('GET', $path);
+                if ($res->status >= 300) { continue; } // redirects (e.g. shift required) are not screens
+                $issues = a11y_issues((string) $res->content);
+                if ($lang === 'ur' && !str_contains((string) $res->content, 'dir="rtl"')) { $issues[] = 'Urdu page is not right-to-left'; }
+                if ($issues !== []) { $failures++; }
+                check("a11y $lang $role $path", $issues === []);
+                foreach ($issues as $i) { echo "      - $i\n"; }
+            }
+        }
+    }
+    \App\Core\I18n::setLocale('en');
+    \App\Core\Auth::logout();
+}
+
+function run_a11y_layout_tests(): void
+{
+    foreach (['admin', 'auth', 'customer', 'staff'] as $layout) {
+        $src = (string) file_get_contents(BASE_PATH . '/app/Views/layouts/' . $layout . '.php');
+        check("layout $layout has a skip link to #main", str_contains($src, 'class="skip-link" href="#main"') && str_contains($src, 'id="main"'));
+    }
+}

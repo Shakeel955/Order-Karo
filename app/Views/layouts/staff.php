@@ -24,6 +24,7 @@ $toast = $flashes['toast'] ?? null;
 <link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="staff-page">
+<a class="skip-link" href="#main"><?= e(__('Skip to main content')) ?></a>
 <header class="staff-bar">
     <h1 class="staff-title"><?= e($screenTitle ?? 'Order Karo') ?></h1>
     <span class="connection" id="connection" data-state="on" role="status"><?= icon('wifi') ?> <span>Connected</span></span>

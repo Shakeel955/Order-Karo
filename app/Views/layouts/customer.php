@@ -43,6 +43,7 @@ $nav = [
 <link rel="stylesheet" href="<?= e(asset('css/customer-app.css')) ?>">
 </head>
 <body class="customer-page">
+<a class="skip-link" href="#main"><?= e(__('Skip to main content')) ?></a>
 <div class="customer-hero">
     <div class="brand"><img class="brand-logo" src="<?= e(asset('brand/icon.svg')) ?>" alt="" width="28" height="28"><span class="brand-name">ORDER KARO</span></div>
     <div class="hero-mobile-actions" aria-label="<?= e(__('Quick actions')) ?>">

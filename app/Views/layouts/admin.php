@@ -63,6 +63,7 @@ $sections = [
 <link rel="stylesheet" href="<?= e(asset('css/modern.css')) ?>">
 </head>
 <body class="admin-page">
+<a class="skip-link" href="#main"><?= e(__('Skip to main content')) ?></a>
 <aside class="admin-side">
     <div class="brand brand--side"><img class="brand-logo" src="<?= e(asset('brand/icon.svg')) ?>" alt="" width="28" height="28"><span class="brand-name">ORDER KARO</span></div>
     <nav class="side-nav" aria-label="Admin">

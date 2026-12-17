@@ -11,20 +11,21 @@ $areas = $areas ?? [];
         <section class="card">
             <h2>Areas</h2>
             <p class="field-hint">Areas are optional; customers and the counter can filter by area (TBL-04).</p>
-            <table class="table">
+            <div class="table-wrap"><table class="table">
+                <thead class="visually-hidden"><tr><th scope="col">Area</th><th scope="col">Tables</th><th scope="col">Actions</th></tr></thead>
                 <tbody>
                 <?php foreach ($areas as $area): ?>
                     <tr>
                         <td><strong><?= e($area['name']) ?></strong></td>
                         <td class="num"><?= (int) $area['table_count'] ?> tables</td>
                         <td>
-                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($area['name']) ?>" style="width:130px"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
+                            <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'])) ?>"><?= csrf_field() ?><input type="text" name="name" value="<?= e($area['name']) ?>" style="width:130px" aria-label="Area name"> <button class="btn btn--ghost btn--small">Rename</button></form> ·
                             <form class="inline-form" method="post" action="<?= e(url('/admin/tables/areas/' . $area['id'] . '/delete')) ?>" data-confirm="Delete this area? Only possible when no table uses it."><?= csrf_field() ?><button class="linklike linklike--danger">Delete</button></form>
                         </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
-            </table>
+            </table></div>
             <form method="post" action="<?= e(url('/admin/tables/areas')) ?>" class="form-grid grid-2" style="align-items:end">
                 <?= csrf_field() ?>
                 <div class="field"><label for="area-name">Add area</label><input type="text" id="area-name" name="name" placeholder="e.g. Indoor"></div>
@@ -52,8 +53,8 @@ $areas = $areas ?? [];
                             <br><a href="<?= e(url('/admin/tables/qr-sheet#table-' . $table['id'])) ?>">Print QR</a></td>
                         <td>
                             <form class="inline-form" method="post" action="<?= e(url('/admin/tables/' . $table['id'])) ?>"><?= csrf_field() ?>
-                                <input type="text" name="number" value="<?= e($table['number']) ?>" style="width:110px">
-                                <select name="area_id" style="width:110px"><option value="">No area</option>
+                                <input type="text" name="number" value="<?= e($table['number']) ?>" style="width:110px" aria-label="Table number">
+                                <select name="area_id" style="width:110px" aria-label="Area"><option value="">No area</option>
                                     <?php foreach ($areas as $area): ?><option value="<?= (int) $area['id'] ?>" <?= selected((string) ($table['area_id'] ?? '') === (string) $area['id']) ?>><?= e($area['name']) ?></option><?php endforeach; ?>
                                 </select>
                                 <button class="btn btn--ghost btn--small">Save</button>

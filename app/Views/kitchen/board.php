@@ -82,6 +82,7 @@ $card = function (array $entry) use ($isAdmin): void {
     <?php if (!$isAdmin): ?>
         <?= partial('partials/staff-banners', ['messages' => $messages, 'handover' => $handover, 'acknowledgePath' => '/kitchen/acknowledge']) ?>
     <?php else: ?>
+        <h1>Kitchen board</h1>
         <p class="muted">Admin view — actions here are audited as Admin.</p>
     <?php endif; ?>
 
