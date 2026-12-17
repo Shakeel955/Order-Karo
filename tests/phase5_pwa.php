@@ -225,3 +225,30 @@ function run_schema_drift_tests(): void
         echo '    only MySQL: ' . implode(', ', array_diff($mysql, $pg)) . ' | only Postgres: ' . implode(', ', array_diff($pg, $mysql)) . "\n";
     }
 }
+
+function run_campaign_tests(): void
+{
+    section('Phase 7 campaigns');
+    $admin = fp_admin();
+    signInAs($admin);
+    $c1 = fp_customer();
+    $c2 = fp_customer();
+    \App\Core\Database::run('UPDATE users SET email = ?, marketing_opt_in = TRUE WHERE id = ?', ['optin@example.test', (int) $c1['id']]);
+    \App\Core\Database::run('UPDATE users SET email = ?, marketing_opt_in = FALSE WHERE id = ?', ['optout@example.test', (int) $c2['id']]);
+    $emails = array_column(\App\Services\CampaignService::recipients('all'), 'email');
+    check('only opted-in customers are recipients', in_array('optin@example.test', $emails, true) && !in_array('optout@example.test', $emails, true));
+    check('a customer without orders is in the new group', in_array('optin@example.test', array_column(\App\Services\CampaignService::recipients('new'), 'email'), true));
+    $r = \App\Services\CampaignService::send('all', 'Test offer', 'Free chai today', $admin);
+    check('campaign sends and is logged', $r['sent'] >= 1 && \App\Services\CampaignService::sentToday() >= $r['sent']);
+    $empty = false;
+    try { \App\Services\CampaignService::send('all', '', 'x', $admin); } catch (\App\Core\DomainException) { $empty = true; }
+    check('campaign needs a subject', $empty);
+    \App\Core\Database::run('UPDATE campaigns SET sent_count = ?', [\App\Services\CampaignService::DAILY_CAP]);
+    $capped = false;
+    try { \App\Services\CampaignService::send('all', 'More', 'More offers', $admin); } catch (\App\Core\DomainException) { $capped = true; }
+    check('daily email cap stops more campaigns', $capped);
+    check('campaign page opens for admin', http('GET', '/admin/campaigns')->status === 200);
+    signInAs($c1);
+    $res = http('POST', '/profile/offers', ['_csrf' => \App\Core\Csrf::token(), 'offers' => '']);
+    check('customer can turn offers off', (int) \App\Core\Database::value('SELECT marketing_opt_in FROM users WHERE id = ?', [(int) $c1['id']]) === 0);
+}

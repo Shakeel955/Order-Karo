@@ -479,4 +479,6 @@ return [
     'Get a notification on this phone when your order is ready.' => 'آرڈر تیار ہونے پر اس فون پر اطلاع حاصل کریں۔',
     'A new version of the app is available.' => 'ایپ کا نیا ورژن دستیاب ہے۔',
     'Download update' => 'اپڈیٹ ڈاؤن لوڈ کریں',
+    'Send me offers by email' => 'مجھے ای میل پر آفرز بھیجیں',
+    'Save' => 'محفوظ کریں',
 ];

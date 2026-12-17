@@ -67,3 +67,47 @@ jobs:
           APP_DEBUG: true
           SMS_PROVIDER: log
         run: php scripts/test.php
+
+  test-postgres:
+    # Same suite on Postgres (the production database). Advisory for now: it reports Postgres-only problems
+    # without blocking pushes. Remove continue-on-error once it is green.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: order_karo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, pdo_pgsql, intl, gd, zip
+          coverage: none
+
+      - name: Run test suite on Postgres
+        env:
+          DB_DRIVER: pgsql
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: order_karo_test
+          DB_USERNAME: postgres
+          DB_PASSWORD: postgres
+          DB_SSLMODE: disable
+          TEST_DB_DATABASE: order_karo_test
+          APP_ENV: testing
+          APP_DEBUG: true
+          SMS_PROVIDER: log
+        run: php scripts/test.php

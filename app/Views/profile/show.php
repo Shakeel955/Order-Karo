@@ -41,6 +41,11 @@ $unreadNotifications = (int) ($unreadNotifications ?? 0);
         </nav>
         <?= partial('partials/get-app', ['variant' => 'card']) ?>
         <?= partial('partials/push-card') ?>
+        <form method="post" action="<?= e(url('/profile/offers')) ?>" class="account-card stack-small">
+            <?= csrf_field() ?>
+            <label class="checkbox"><input type="checkbox" name="offers" value="1" <?= !empty($user['marketing_opt_in']) ? 'checked' : '' ?>> <?= e(__('Send me offers by email')) ?></label>
+            <button class="btn btn--secondary btn--small"><?= e(__('Save')) ?></button>
+        </form>
     <?php endif; ?>
     <?php if (!$isCustomer): $open = \App\Services\StaffHrService::openShift((int) $user['id']); ?>
         <section class="card stack">
