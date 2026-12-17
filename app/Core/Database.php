@@ -207,27 +207,69 @@ final class Database
         $pdo = self::pdo();
         if ($pdo->inTransaction()) {
             $savepoint = 'sp' . (++self::$depth);
-            $pdo->exec("SAVEPOINT $savepoint");
             try {
+                $pdo->exec("SAVEPOINT $savepoint");
                 $result = $work();
+                if (!$pdo->inTransaction()) {
+                    // The database rolled everything back (a deadlock) and some code inside swallowed the error.
+                    throw self::deadlock('The database rolled back this transaction.');
+                }
                 $pdo->exec("RELEASE SAVEPOINT $savepoint");
                 return $result;
             } catch (\Throwable $e) {
-                $pdo->exec("ROLLBACK TO SAVEPOINT $savepoint");
+                if ($pdo->inTransaction()) {
+                    try {
+                        $pdo->exec("ROLLBACK TO SAVEPOINT $savepoint");
+                    } catch (\Throwable) {
+                        // keep the original error
+                    }
+                }
                 throw $e;
             } finally {
                 self::$depth--;
             }
         }
-        $pdo->beginTransaction();
-        try {
-            $result = $work();
-            $pdo->commit();
-            return $result;
-        } catch (\Throwable $e) {
-            $pdo->rollBack();
-            throw $e;
+        // Outermost transaction. A deadlock rolls the whole transaction back, so it is safe to run it again:
+        // under a lunch rush two orders can lock the same rows in opposite order (standard database behaviour).
+        for ($attempt = 1; ; $attempt++) {
+            $pdo->beginTransaction();
+            try {
+                $result = $work();
+                $pdo->commit();
+                return $result;
+            } catch (\Throwable $e) {
+                if ($pdo->inTransaction()) {
+                    $pdo->rollBack();
+                }
+                if ($attempt < 6 && self::isDeadlock($e)) {
+                    self::$depth = 0;
+                    usleep(random_int(15000, 90000) * $attempt);
+                    continue;
+                }
+                throw $e;
+            }
         }
+    }
+
+    private static function deadlock(string $message): \PDOException
+    {
+        $e = new \PDOException($message);
+        $e->errorInfo = ['40001', 1213, $message];
+        return $e;
+    }
+
+    /** True for a deadlock or serialization failure (MySQL 1213 / SQLSTATE 40001, Postgres 40P01). */
+    public static function isDeadlock(\Throwable $e): bool
+    {
+        for ($x = $e; $x !== null; $x = $x->getPrevious()) {
+            if ($x instanceof \PDOException) {
+                $state = (string) ($x->errorInfo[0] ?? $x->getCode());
+                if ($state === '40001' || $state === '40P01') {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** Turns ['a' => 1, 'b' => null] into "a = ? AND b IS NULL" with its values. */

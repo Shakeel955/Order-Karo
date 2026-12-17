@@ -408,6 +408,7 @@ return [
         ['POST', '/roles', [\App\Controllers\Admin\RolesController::class, 'store']],
         ['POST', '/roles/{id}', [\App\Controllers\Admin\RolesController::class, 'update']],
         ['POST', '/roles/{id}/delete', [\App\Controllers\Admin\RolesController::class, 'delete']],
+        ['GET', '/limits', [\App\Controllers\Admin\LimitsController::class, 'index']],
         ['GET', '/accounting', [\App\Controllers\Admin\AccountingController::class, 'index']],
         ['POST', '/accounting/post', [\App\Controllers\Admin\AccountingController::class, 'post']],
         ['GET', '/margins', [\App\Controllers\Admin\MarginController::class, 'index']],

@@ -215,7 +215,7 @@ Runs only when every other phase is ticked. Nothing new is built here; this phas
 | 6 | Kitchen, counter, operations | Done 2026-12-17 except station routing (see docs/PHASE6_STEPS.md): margins and price history, kitchen tickets, camera barcode scan; the rest already existed | |
 | 7 | ERP depth and data quality | Done 2026-12-17 except birthday offers; custom roles built as restrictions on built-in roles: accounting journal and reports, staff attendance/roster/payroll, segments and email campaigns, schema-drift test, advisory Postgres CI. Owner runs docs/supabase-phase7.sql, 7b and 7c (docs/PHASE7_STEPS.md) | |
 | 8 | Final UI/UX and accessibility pass | Done 2026-12-17 (automated scan in the test suite, phone overflow fixes, skip links, contrast); screen-reader and cross-browser checks left for Phase 10 (docs/PHASE8_STEPS.md) | |
-| 9 | Hardening and handover | Not started | |
+| 9 | Hardening, performance and handover | Done 2026-12-17 except browser end-to-end tests (Phase 10) and the four-service refactor (deliberately skipped, see docs/PHASE9_STEPS.md): deadlock-safe transactions found by a rush load test, secret scan in CI, limits dashboard, restore drill, runbook, user guides | |
 | 10 | Final full-system acceptance test | Not started | |
 
 ## 7. Decisions

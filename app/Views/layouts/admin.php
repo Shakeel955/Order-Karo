@@ -42,6 +42,7 @@ $sections = [
         'messages' => ['/admin/messages', 'chat', 'Messages'],
         'audit' => ['/admin/audit', 'shield', 'Audit and security'],
         'notifications' => ['/admin/notifications', 'bell', 'Notifications'],
+        'limits' => ['/admin/limits', 'dashboard', 'Limits and health'],
         'backups' => ['/admin/backups', 'archive', 'Backups'],
         'errors' => ['/admin/errors', 'alert-circle', 'Errors'],
         'security' => ['/admin/security', 'shield', 'Security'],

@@ -35,6 +35,9 @@ jobs:
         run: |
           find app public scripts tests database -name '*.php' -print0 | xargs -0 -n1 php -l
 
+      - name: Secret scan (blocking)
+        run: php scripts/secret-scan.php
+
       - name: Verify required scripts
         run: |
           php scripts/smoke.php >/tmp/smoke.log 2>&1 || true

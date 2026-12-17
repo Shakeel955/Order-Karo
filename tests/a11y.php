@@ -66,7 +66,7 @@ function run_a11y_tests(): void
         'kitchen_staff' => ['/kitchen', '/kitchen/stock', '/kitchen/wastage', '/profile'],
         'admin' => ['/admin', '/admin/orders', '/admin/payments', '/admin/kitchen', '/admin/stock', '/admin/staff-hr', '/admin/campaigns', '/admin/accounting',
             '/admin/margins', '/admin/purchasing', '/admin/finance', '/admin/approvals', '/admin/promotions', '/admin/reports', '/admin/users', '/admin/roles',
-            '/admin/menu', '/admin/tables', '/admin/insights', '/admin/feedback', '/admin/messages', '/admin/audit', '/admin/notifications', '/admin/backups', '/admin/security', '/admin/settings'],
+            '/admin/menu', '/admin/tables', '/admin/insights', '/admin/feedback', '/admin/messages', '/admin/audit', '/admin/notifications', '/admin/backups', '/admin/security', '/admin/limits', '/admin/settings'],
     ];
     $users = ['customer' => fp_customer(), 'order_taker' => fp_taker('2468', 'A11y'), 'kitchen_staff' => fp_kitchen(), 'admin' => fp_admin()];
     $failures = 0;
@@ -97,4 +97,48 @@ function run_a11y_layout_tests(): void
         $src = (string) file_get_contents(BASE_PATH . '/app/Views/layouts/' . $layout . '.php');
         check("layout $layout has a skip link to #main", str_contains($src, 'class="skip-link" href="#main"') && str_contains($src, 'id="main"'));
     }
+}
+
+function run_phase9_tests(): void
+{
+    section('Phase 9 hardening');
+    $attempts = 0;
+    $result = \App\Core\Database::transaction(function () use (&$attempts): string {
+        $attempts++;
+        if ($attempts < 3) {
+            $e = new \PDOException('Deadlock found');
+            $e->errorInfo = ['40001', 1213, 'Deadlock found'];
+            throw $e;
+        }
+        return 'done';
+    });
+    check('a deadlock is retried and then succeeds', $result === 'done' && $attempts === 3);
+
+    $other = 0;
+    try {
+        \App\Core\Database::transaction(function () use (&$other): void { $other++; throw new \RuntimeException('real bug'); });
+    } catch (\RuntimeException) {
+    }
+    check('other errors are never retried', $other === 1);
+
+    $always = 0;
+    try {
+        \App\Core\Database::transaction(function () use (&$always): void {
+            $always++;
+            $e = new \PDOException('Deadlock found');
+            $e->errorInfo = ['40001', 1213, 'Deadlock found'];
+            throw $e;
+        });
+    } catch (\PDOException) {
+    }
+    check('retrying gives up after a few attempts', $always === 6);
+
+    signInAs(fp_admin());
+    $page = http('GET', '/admin/limits');
+    check('limits page opens for admin', $page->status === 200 && str_contains((string) $page->content, 'Free-plan usage'));
+    check('limits meters are reported', count(\App\Services\LimitsService::meters()) === 4 && \App\Services\LimitsService::databaseBytes() > 0);
+    \App\Core\Auth::logout();
+
+    $scan = shell_exec('"' . PHP_BINARY . '" ' . escapeshellarg(BASE_PATH . '/scripts/secret-scan.php') . ' 2>&1');
+    check('secret scan finds nothing in the repository', str_contains((string) $scan, 'clean'));
 }

@@ -19,7 +19,7 @@ final class PermissionService
     public const FEATURES = [
         'admin_users' => ['Users and access', 'admin', ['#^/admin/users#', '#^/admin/roles#']],
         'admin_settings' => ['Settings', 'admin', ['#^/admin/settings#']],
-        'admin_security' => ['Security, audit, backups and logs', 'admin', ['#^/admin/(security|audit|errors|backups|files)#']],
+        'admin_security' => ['Security, audit, backups and logs', 'admin', ['#^/admin/(security|audit|errors|backups|files|limits)#']],
         'admin_finance' => ['Finance, accounting, reports and approvals', 'admin', ['#^/admin/(finance|accounting|reports|approvals|margins)#']],
         'admin_stock' => ['Stock, purchasing and insights', 'admin', ['#^/admin/(stock|purchasing|insights)#']],
         'admin_menu' => ['Menu and tables', 'admin', ['#^/admin/(menu|tables)#']],
