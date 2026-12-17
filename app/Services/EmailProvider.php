@@ -8,20 +8,20 @@ use App\Core\Logger;
 
 final class EmailProvider
 {
-    public static function send(string $email, string $subject, string $text): array
+    public static function send(string $email, string $subject, string $text, ?string $html = null): array
     {
         $provider = strtolower((string) (Env::get('EMAIL_PROVIDER', 'log') ?: 'log'));
 
         try {
             if ($provider === 'brevo') {
-                [$status, $messageId, $error] = self::sendBrevo($email, $subject, $text);
+                [$status, $messageId, $error] = self::sendBrevo($email, $subject, $text, $html);
             } elseif ($provider === 'http') {
                 [$status, $messageId, $error] = self::sendHttp($email, $subject, $text);
             } else {
                 if ((string) Env::get('APP_ENV', 'development') === 'production') {
                     throw new \RuntimeException('EMAIL_PROVIDER=log is disabled in production.');
                 }
-                self::writeLog($email, $subject, $text);
+                self::writeLog($email, $subject, $text . ($html !== null ? "\n[HTML version attached: " . strlen($html) . " bytes]" : ''));
                 $status = 'sent';
                 $messageId = 'log-' . bin2hex(random_bytes(6));
                 $error = null;
@@ -50,7 +50,7 @@ final class EmailProvider
         return (string) Env::get('APP_ENV', 'development') !== 'production';
     }
 
-    private static function sendBrevo(string $email, string $subject, string $text): array
+    private static function sendBrevo(string $email, string $subject, string $text, ?string $html = null): array
     {
         $apiKey = trim((string) Env::get('BREVO_API_KEY', ''));
         $senderEmail = trim((string) Env::get('BREVO_SENDER_EMAIL', ''));
@@ -59,12 +59,16 @@ final class EmailProvider
             throw new \RuntimeException('Brevo API key or sender email is missing.');
         }
 
-        $payload = json_encode([
+        $body = [
             'sender' => ['name' => $senderName, 'email' => $senderEmail],
             'to' => [['email' => $email]],
             'subject' => $subject,
             'textContent' => $text,
-        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        ];
+        if ($html !== null) {
+            $body['htmlContent'] = $html;
+        }
+        $payload = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
 
         $ch = curl_init('https://api.brevo.com/v3/smtp/email');
         curl_setopt_array($ch, [

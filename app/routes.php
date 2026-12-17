@@ -141,6 +141,7 @@ return [
         ['POST', '/cart/combos', [CartController::class, 'addCombo']],
         ['POST', '/orders/{token}/reorder', [OrdersController::class, 'reorder']],
         ['GET', '/orders/{token}/receipt', [CustomerAccountController::class, 'receipt']],
+        ['POST', '/orders/{token}/receipt/email', [CustomerAccountController::class, 'emailReceipt']],
         ['POST', '/orders/{token}/feedback', [CustomerAccountController::class, 'feedback']],
         ['GET', '/wallet', [CustomerAccountController::class, 'wallet']],
         ['POST', '/wallet/top-up', [CustomerAccountController::class, 'topUp']],

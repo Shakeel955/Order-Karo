@@ -131,7 +131,7 @@ $pricing = [
         </section>
     <?php endif; ?>
 
-    <?php if ($active && $paid === null && in_array($order['status'], ['placed', 'awaiting_payment'], true)): ?>
+    <?php if ($active && $paid === null && in_array($order['status'], ['placed', 'awaiting_payment'], true) && !array_filter($payments, fn ($p) => ($p['status'] ?? '') === 'submitted')): ?>
         <section class="card stack">
             <h2><?= e(__('Pay for this order')) ?></h2>
             <?php if ($isPreorder): ?>

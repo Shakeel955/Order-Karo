@@ -110,7 +110,7 @@ $v = $isEdit ? [
                 <p class="field-error" id="image-error" hidden></p>
             </div>
             <img id="image-preview" alt="Preview of the chosen image" style="max-width:280px;border-radius:var(--radius-input)<?= $isEdit && $item['image_path'] ? '' : ';display:none' ?>"
-                 src="<?= $isEdit && $item['image_path'] ? e(url('/uploads/' . $item['image_path'])) : '' ?>">
+                 src="<?= $isEdit && $item['image_path'] ? e(image_url($item['image_path'])) : '' ?>">
         </section>
         <section class="card">
             <h2>Tags</h2>

@@ -5,6 +5,7 @@ namespace App\Services;
 
 use App\Core\Clock;
 use App\Core\Database;
+use App\Core\Logger;
 use App\Core\Settings;
 
 /**
@@ -83,7 +84,84 @@ final class ReceiptService
             }
             throw new \RuntimeException('Receipt could not be generated.');
         }
-        return self::decode(Database::fetch('SELECT * FROM receipts WHERE id = ?', [$id]));
+        $receipt = self::decode(Database::fetch('SELECT * FROM receipts WHERE id = ?', [$id]));
+        self::emailToCustomer($order, $receipt); // first generation only, so it is sent once
+        return $receipt;
+    }
+
+    /** Emails the receipt to the customer's own email address. Never blocks or fails an order. */
+    public static function emailToCustomer(array $order, array $receipt): bool
+    {
+        try {
+            $userId = (int) ($order['customer_user_id'] ?? 0);
+            $user = $userId > 0 ? Database::fetch('SELECT email, full_name FROM users WHERE id = ?', [$userId]) : null;
+            $email = trim((string) ($user['email'] ?? ''));
+            if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                return false;
+            }
+            $d = $receipt['data'];
+            $subject = 'Your Order Karo receipt ' . $receipt['number'] . ' · ' . money($d['total_paisa']);
+            $result = EmailProvider::send($email, $subject, self::emailText($receipt), self::emailHtml($receipt));
+            return $result['status'] === 'sent';
+        } catch (\Throwable $e) {
+            Logger::error('Receipt email failed: ' . substr($e->getMessage(), 0, 200));
+            return false;
+        }
+    }
+
+    public static function emailText(array $receipt): string
+    {
+        $d = $receipt['data'];
+        $lines = [(string) ($d['cafe_name'] ?? 'Order Karo'), 'Receipt ' . $receipt['number'] . ' · Order ' . $d['order_number'], (string) $d['date_time'], ''];
+        foreach ($d['items'] as $i) {
+            $lines[] = $i['quantity'] . ' x ' . $i['name'] . '  ' . money($i['line_total_paisa']);
+        }
+        $lines[] = '';
+        $lines[] = 'Total: ' . money($d['total_paisa']) . ' (' . ($d['payment_method_label'] ?? '') . ')';
+        if (!empty($d['footer'])) {
+            $lines[] = (string) $d['footer'];
+        }
+        return implode("\n", $lines);
+    }
+
+    /** Email-safe HTML (inline styles only: email apps ignore stylesheets). */
+    public static function emailHtml(array $receipt): string
+    {
+        $d = $receipt['data'];
+        $h = static fn ($v): string => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
+        $rows = '';
+        foreach ($d['items'] as $i) {
+            $opts = '';
+            foreach ($i['options'] ?? [] as $o) {
+                $opts .= '<br><span style="color:#777;font-size:12px">' . $h($o['group_name'] . ': ' . $o['option_name']) . '</span>';
+            }
+            $rows .= '<tr><td style="padding:6px 0;vertical-align:top">' . $h($i['quantity']) . ' × ' . $h($i['name']) . $opts . '</td><td style="padding:6px 0;text-align:right;vertical-align:top">' . $h(money($i['line_total_paisa'])) . '</td></tr>';
+        }
+        $extra = '';
+        foreach ([['Happy hour discount', 'happy_hour_discount_paisa'], ['Account discount', 'account_discount_paisa'], ['Promo discount', 'promo_discount_paisa'], ['Loyalty discount', 'loyalty_discount_paisa']] as [$label, $key]) {
+            if ((int) ($d[$key] ?? 0) > 0) {
+                $extra .= '<tr><td style="padding:3px 0;color:#555">' . $h($label) . '</td><td style="padding:3px 0;text-align:right;color:#555">−' . $h(money($d[$key])) . '</td></tr>';
+            }
+        }
+        if ((int) ($d['tax_paisa'] ?? 0) !== 0) {
+            $extra .= '<tr><td style="padding:3px 0;color:#555">Tax</td><td style="padding:3px 0;text-align:right;color:#555">' . $h(money($d['tax_paisa'])) . '</td></tr>';
+        }
+        $served = !empty($d['table_number']) ? 'Table ' . $d['table_number'] : 'Counter pickup';
+        return '<!doctype html><html><body style="margin:0;background:#f6f1ea;font-family:Arial,Helvetica,sans-serif;color:#222">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">'
+            . '<table role="presentation" width="440" cellpadding="0" cellspacing="0" style="max-width:100%;background:#ffffff;border-radius:16px;padding:24px">'
+            . '<tr><td align="center" style="padding-bottom:12px;border-bottom:2px dashed #ddd">'
+            . '<div style="font-size:18px;font-weight:700">' . $h($d['cafe_name'] ?? 'Order Karo') . '</div>'
+            . '<div style="color:#4a5d1f;font-weight:600;margin-top:8px">✔ Paid · ' . $h($d['payment_method_label'] ?? '') . '</div>'
+            . '<div style="font-size:32px;font-weight:800;margin:4px 0">' . $h(money($d['total_paisa'])) . '</div>'
+            . '<div style="color:#777;font-size:13px">' . $h($d['date_time']) . '</div></td></tr>'
+            . '<tr><td style="padding-top:14px;font-size:14px;color:#555">Receipt ' . $h($receipt['number']) . '<br>Order ' . $h($d['order_number']) . ' · ' . $h($served) . '</td></tr>'
+            . '<tr><td style="padding-top:10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;border-top:1px solid #eee;border-bottom:1px solid #eee">' . $rows . '</table></td></tr>'
+            . '<tr><td style="padding-top:10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:14px">'
+            . '<tr><td style="padding:3px 0;color:#555">Subtotal</td><td style="padding:3px 0;text-align:right;color:#555">' . $h(money($d['subtotal_paisa'])) . '</td></tr>' . $extra
+            . '<tr><td style="padding:8px 0 0;font-weight:700;font-size:16px">Total</td><td style="padding:8px 0 0;text-align:right;font-weight:700;font-size:16px">' . $h(money($d['total_paisa'])) . '</td></tr></table></td></tr>'
+            . '<tr><td align="center" style="padding-top:18px;color:#777;font-size:12px">' . $h($d['footer'] ?? 'Thank you for ordering.') . '</td></tr>'
+            . '</table></td></tr></table></body></html>';
     }
 
     public static function forOrder(array $order): ?array

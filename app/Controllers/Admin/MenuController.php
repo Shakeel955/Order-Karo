@@ -175,7 +175,7 @@ final class MenuController extends Controller
         }
         $storage = \App\Services\Storage\Storage::driver();
         foreach (['image_path', 'thumb_path'] as $key) {
-            if (!empty($paths[$key])) {
+            if (!empty($paths[$key]) && !str_starts_with((string) $paths[$key], 'assets/')) {
                 try {
                     $storage->delete(\App\Services\Storage\StorageDriver::PUBLIC, basename((string) $paths[$key]));
                 } catch (\Throwable) {

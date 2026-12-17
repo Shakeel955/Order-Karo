@@ -139,6 +139,35 @@ function run_phase9_tests(): void
     check('limits meters are reported', count(\App\Services\LimitsService::meters()) === 4 && \App\Services\LimitsService::databaseBytes() > 0);
     \App\Core\Auth::logout();
 
+    $mk = fn (array $server) => new \App\Core\Request('POST', '/api/kitchen/items/1/status', '', [], [], [], $server + ['HTTP_HOST' => 'localhost', 'REQUEST_METHOD' => 'POST'], [], null);
+    check('a browser form posted to an /api path gets a page, not JSON', $mk(['HTTP_ACCEPT' => 'text/html,application/xhtml+xml'])->wantsJson() === false);
+    check('a script posting to an /api path still gets JSON', $mk([])->wantsJson() === true);
+    check('fetch with Accept JSON gets JSON', $mk(['HTTP_ACCEPT' => 'application/json'])->wantsJson() === true);
+
+    // Receipts: digital view + emailed copy (never a real email in tests).
+    putenv('EMAIL_PROVIDER=log');
+    $logFile = BASE_PATH . '/storage/logs/email.log';
+    $customer = fp_customer('Receipt customer');
+    $email = 'receipt-' . bin2hex(random_bytes(3)) . '@example.test';
+    \App\Core\Database::run('UPDATE users SET email = ? WHERE id = ?', [$email, (int) $customer['id']]);
+    $customer = \App\Core\Database::fetch('SELECT * FROM users WHERE id = ?', [(int) $customer['id']]);
+    [$rOrder] = fp_customer_order($customer, fp_item('Receipt dish', 120));
+    $logText = is_file($logFile) ? (string) file_get_contents($logFile) : '';
+    check('receipt is emailed when the order is confirmed', str_contains($logText, 'TO ' . $email) && str_contains($logText, 'Your Order Karo receipt RCP-'));
+    $rOrder = fp_order((int) $rOrder['id']);
+    $receipt = \App\Services\ReceiptService::forOrder($rOrder);
+    $html = \App\Services\ReceiptService::emailHtml($receipt);
+    check('receipt email HTML has the total and inline styles', str_contains($html, 'Rs 120') && str_contains($html, 'style=') && !str_contains($html, '<link'));
+    signInAs($customer);
+    $page = http('GET', '/orders/' . $rOrder['public_id'] . '/receipt');
+    check('customer sees a digital receipt (no print button)', $page->status === 200 && str_contains((string) $page->content, 'digital-receipt') && !str_contains((string) $page->content, 'data-print'));
+    check('customer receipt has an email-me button', str_contains((string) $page->content, '/receipt/email'));
+    $resp = http('POST', '/orders/' . $rOrder['public_id'] . '/receipt/email');
+    check('emailing the receipt again redirects back to it', $resp->status === 303);
+    $prof = http('GET', '/profile');
+    check('customer profile has a Sign out button', str_contains((string) $prof->content, '/sign-out'));
+    \App\Core\Auth::logout();
+
     $scan = shell_exec('"' . PHP_BINARY . '" ' . escapeshellarg(BASE_PATH . '/scripts/secret-scan.php') . ' 2>&1');
     check('secret scan finds nothing in the repository', str_contains((string) $scan, 'clean'));
 }

@@ -544,3 +544,22 @@
 .get-app__steps summary { cursor: pointer; padding-block: var(--space-2); color: var(--color-primary-hover); font-weight: var(--weight-medium); }
 .get-app__sha code { overflow-wrap: anywhere; font-size: 0.75rem; }
 html.surface-app .get-app { display: none; }
+
+/* ---- Digital receipt (customer app and web) ---- */
+.digital-receipt { background: var(--color-surface, #fff); border: 1px solid var(--color-border); border-radius: var(--radius-card, 16px);
+  padding: 20px 18px; max-width: 460px; margin-inline: auto; position: relative; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+.digital-receipt__head { text-align: center; padding-bottom: 14px; border-bottom: 2px dashed var(--color-border); margin-bottom: 14px; }
+.digital-receipt__brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 1.05rem; }
+.digital-receipt__paid { display: inline-flex; align-items: center; gap: 6px; margin: 10px 0 2px; color: #4a5d1f; font-weight: 600; }
+.digital-receipt__total { font-size: 2rem; font-weight: 800; margin: 0; line-height: 1.1; }
+.digital-receipt__meta { display: grid; gap: 6px; margin: 0 0 14px; }
+.digital-receipt__meta > div { display: flex; justify-content: space-between; gap: 12px; }
+.digital-receipt__meta dt { color: var(--color-text-muted); }
+.digital-receipt__meta dd { margin: 0; font-weight: 600; text-align: end; overflow-wrap: anywhere; }
+.digital-receipt__items { list-style: none; margin: 0 0 12px; padding: 12px 0; border-block: 1px solid var(--color-border); display: grid; gap: 10px; }
+.digital-receipt__items li { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; }
+.digital-receipt__qty { color: var(--color-text-muted); }
+.digital-receipt__name small { display: block; color: var(--color-text-muted); }
+.digital-receipt__amt { font-weight: 600; }
+.digital-receipt__foot { text-align: center; color: var(--color-text-muted); margin: 14px 0 0; }
+.signout-row { display: flex; justify-content: flex-end; margin: 0; }

@@ -1,17 +1,13 @@
 <?php
-/** Customer receipt: printable, stays in English. */
+/** Customer receipt: a digital receipt you read on screen. It is also emailed when the order is confirmed. */
 $receipt = $receipt ?? [];
 $order = $order ?? [];
 ?>
-<section class="card stack no-print">
-    <div class="row-between">
-        <h2><?= e(__('Receipt')) ?> <?= e($receipt['number'] ?? '') ?></h2>
-        <?= status_badge($order['status'] ?? '') ?>
-    </div>
-    <p class="muted"><?= e(__('Receipts are printed in English.')) ?></p>
-    <div class="row-between">
-        <button type="button" class="btn btn--primary" data-print><?= e(__('Print receipt')) ?></button>
-        <a class="btn btn--secondary" href="<?= e(url('/orders/' . ($order['public_id'] ?? ''))) ?>"><?= e(__('Back to order')) ?></a>
-    </div>
+<section class="stack">
+    <?= partial('partials/receipt-digital', ['receipt' => $receipt]) ?>
+    <form method="post" action="<?= e(url('/orders/' . ($order['public_id'] ?? '') . '/receipt/email')) ?>">
+        <?= csrf_field() ?>
+        <button class="btn btn--primary btn--block"><?= e(__('Email me this receipt')) ?></button>
+    </form>
+    <a class="btn btn--secondary btn--block" href="<?= e(url('/orders/' . ($order['public_id'] ?? ''))) ?>"><?= e(__('Back to order')) ?></a>
 </section>
-<?= partial('partials/receipt-body', ['receipt' => $receipt, 'format' => 'a4']) ?>

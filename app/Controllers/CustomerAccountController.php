@@ -110,6 +110,22 @@ final class CustomerAccountController extends Controller
         return $this->back($request, '/menu', $isFavourite ? 'Added to favourites.' : 'Removed from favourites.');
     }
 
+    public function emailReceipt(Request $request, string $token): Response
+    {
+        $user = Auth::require(['customer']);
+        $order = OrderService::byPublicId($token);
+        if ($order === null || (int) ($order['customer_user_id'] ?? 0) !== (int) $user['id']) {
+            $this->notFound('That order does not exist.');
+        }
+        $receipt = ReceiptService::forOrder($order);
+        if ($receipt === null) {
+            return $this->redirect('/orders/' . $order['public_id'], 'The receipt is generated when the order is confirmed.', 'info');
+        }
+        \App\Services\RateLimitService::hit('receipt-email:' . $user['id'], 5, 3600);
+        $sent = ReceiptService::emailToCustomer($order, $receipt);
+        return $this->redirect('/orders/' . $order['public_id'] . '/receipt', $sent ? 'Receipt sent to your email.' : 'Add an email address to your profile to receive receipts by email.', $sent ? 'success' : 'info');
+    }
+
     public function receipt(Request $request, string $token): Response
     {
         $user = Auth::require(['customer']);

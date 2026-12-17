@@ -254,6 +254,7 @@ return [
     'Show the whole menu' => 'پورا مینیو دکھائیں',
     'Sign in' => 'سائن اِن',
     'Sign in to order from your table or the counter.' => 'اپنی میز یا کاؤنٹر سے آرڈر کے لیے سائن اِن کریں۔',
+    'Email me this receipt' => 'یہ رسید مجھے ای میل کریں',
     'Sign out' => 'سائن آؤٹ',
     'Simulate a slow gateway (timeout, then verification):' => 'سست گیٹ وے کی نقل کریں (ٹائم آؤٹ، پھر تصدیق):',
     'Simulate timeout, then failed' => 'ٹائم آؤٹ کی نقل، پھر ناکام',

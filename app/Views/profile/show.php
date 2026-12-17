@@ -13,6 +13,7 @@ $unreadNotifications = (int) ($unreadNotifications ?? 0);
 ?>
 <div class="stack">
     <?php if ($isCustomer): ?>
+        <form method="post" action="<?= e(url('/sign-out')) ?>" class="signout-row"><?= csrf_field() ?><button class="btn btn--secondary"><?= e(__('Sign out')) ?></button></form>
         <nav class="account-grid" aria-label="<?= e($tr('Your account')) ?>">
             <a class="account-card" href="<?= e(url('/wallet')) ?>">
                 <strong><?= e($tr('Wallet')) ?></strong><span><?= e(money($walletBalance)) ?></span>

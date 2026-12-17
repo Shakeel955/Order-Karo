@@ -140,9 +140,12 @@ final class Request
     /** True when the caller is JavaScript and expects JSON back. */
     public function wantsJson(): bool
     {
-        return $this->isApi()
-            || str_contains((string) $this->header('Accept'), 'application/json')
-            || $this->header('X-Requested-With') === 'fetch';
+        if (str_contains((string) $this->header('Accept'), 'application/json') || $this->header('X-Requested-With') === 'fetch') {
+            return true;
+        }
+        // A plain browser form posted to an /api/ path (kitchen Start, counter Complete...) asks for a page, not JSON.
+        // Scripts and tools send no Accept header or JSON, so they keep getting JSON.
+        return $this->isApi() && !str_contains((string) $this->header('Accept'), 'text/html');
     }
 
     public function isSecure(): bool
